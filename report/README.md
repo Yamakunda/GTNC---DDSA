@@ -43,7 +43,7 @@ Số liệu chép từ mục "Tóm tắt kết quả" của `goi/<X>/README.md`,
 
 ## Văn phong
 
-Mỗi phần theo một khung cố định và có số liệu ở mọi nhận xét, giống báo cáo Data Engineering của Sơn.
+Mỗi phần theo một khung cố định và có số liệu ở mọi nhận xét.
 
 **1. Mỗi thuật toán hoặc thành phần (mục 3.x, 4.x, 5.7, 5.8) viết theo khung `itemize` có nhãn in đậm:**
 

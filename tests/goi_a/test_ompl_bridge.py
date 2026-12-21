@@ -1,5 +1,4 @@
 """Gói phụ trách: Gói A – nền tảng, tích hợp - OMPL chạy được qua bridge và dùng chung collision checker."""
-import numpy as np
 import pytest
 
 ompl = pytest.importorskip("ompl")

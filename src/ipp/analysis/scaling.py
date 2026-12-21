@@ -1,4 +1,4 @@
-"""Kiểm chứng độ phức tạp (mục 6.3-6.4 của kế hoạch): log-log và profiling.
+"""Kiểm chứng độ phức tạp: log-log và profiling.
 
 Gói phụ trách: Gói B – RRT*, kd-tree
 

@@ -13,7 +13,7 @@ from ..geometry.world import BoxWorld
 
 @dataclass
 class Problem:
-    """Input của bài toán (mục 6.1 của kế hoạch).
+    """Input của bài toán.
 
     world : C = [bounds_lo, bounds_hi] và C_obs = hợp các hộp (phần trong mở)
     start, goal : trạng thái đầu và đích (goal là MỘT điểm để c* nhất quán)

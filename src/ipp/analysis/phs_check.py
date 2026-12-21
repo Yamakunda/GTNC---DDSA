@@ -1,4 +1,4 @@
-"""Kiểm chứng phần lý thuyết informed sampling (mục 6.2 của kế hoạch).
+"""Kiểm chứng phần lý thuyết informed sampling.
 
 Gói phụ trách: Gói C – Informed RRT*, lý thuyết
 

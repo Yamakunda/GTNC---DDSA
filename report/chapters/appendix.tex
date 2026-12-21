@@ -4,7 +4,7 @@ Mã nguồn ở \url{https://github.com/Yamakunda/GTNC---DDSA}. Cần Python 3.1
 \begin{lstlisting}[language=bash,numbers=none]
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,ompl]"
-make test           # 29 passed
+make test           # 31 passed
 make all            # test, thực nghiệm, đồ thị, animation
 \end{lstlisting}
 Ngân sách của mỗi lần chạy tính bằng giây, nên chạy lại cho số liệu lệch nhẹ so với báo cáo. Bản kết quả dùng trong báo cáo được chốt bằng SHA-256 trong \texttt{scripts/results.manifest}; lệnh \texttt{make check-results} đối chiếu với bản này. \todo{commit và tag của bản kết quả đã chốt}
@@ -32,4 +32,5 @@ Tỉa cây & bật; tắt & \texttt{ablation} \\
 Tham số của planner OMPL giữ mặc định, trừ độ dài bước tối đa đặt bằng 0,2 lần đường chéo miền cho các planner hỗ trợ. \todo{kết quả tập chỉnh và lý do chọn}
 
 \chapter{Bảng kết quả đầy đủ}
-\todo{\texttt{\textbackslash input\{../figures/main/summary.tex\}}}
+\todo{thay dòng này bằng lệnh trong chú thích ngay dưới}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\input{../figures/main/summary.tex}}

@@ -29,6 +29,7 @@ from . import stats as S  # noqa: E402
 
 PALETTE = ["#2a6fdb", "#e4572e", "#29a36a", "#8e5bd8", "#f2a541", "#6b6b6b", "#17becf", "#b5651d",
            "#d62f8c", "#7f7f00"]
+SUMMARY_COLS = ["problem", "planner", "success", "t_first_med", "cost_med", "gap_med", "edge_checks_med"]
 
 
 def _colors(planners):
@@ -156,6 +157,11 @@ def plot_problems(problems: dict, out: Path) -> None:
     plt.close(fig)
 
 
+def write_summary_tex(summ: pd.DataFrame, path: Path) -> None:
+    """Bảng chính cho báo cáo. escape=True vì tên bài toán và tên cột có dấu "_"."""
+    summ[SUMMARY_COLS].to_latex(path, index=False, float_format="%.4g", escape=True)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("results")
@@ -167,8 +173,7 @@ def main(argv=None) -> None:
 
     summ = S.summary_table(runs)
     summ.to_csv(out / "summary.csv", index=False)
-    cols = ["problem", "planner", "success", "t_first_med", "cost_med", "gap_med", "edge_checks_med"]
-    summ[cols].to_latex(out / "summary.tex", index=False, float_format="%.4g")
+    write_summary_tex(summ, out / "summary.tex")
     S.pairwise_tests(runs, "cost_final").to_csv(out / "tests_cost.csv", index=False)
     S.pairwise_tests(runs, "time_first").to_csv(out / "tests_time.csv", index=False)
 
@@ -179,7 +184,7 @@ def main(argv=None) -> None:
     plot_success_vs_w(runs, problems, out)
     plot_within_vs_d(events, runs, out)
     plot_problems(problems, out)
-    print(summ[cols].to_string(index=False))
+    print(summ[SUMMARY_COLS].to_string(index=False))
     print(f"Đã lưu bảng và đồ thị vào {out}")
 
 

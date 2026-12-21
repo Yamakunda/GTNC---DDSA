@@ -14,7 +14,7 @@ Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **
 > Số dưới đây là **lần chạy thử** (`make smoke`: 3 lần/planner, 1 s, máy 2 lõi). Thay bằng số từ `results/main` sau A3.
 
 - `make smoke`: 60 job (4 bài toán × 5 planner × 3 lần) xong trong 25 s, mọi đường đi trả về đều hợp lệ khi kiểm tra lại.
-- c*: P1 (seed 100) 1,3106; P2 (w = 0,02) 1,4482; bẫy chữ U 0,9384; P3 (mọi d) 0,9602.
+- c*: P1 (seed 100) 1,3098; P2 (w = 0,02) 1,4482; bẫy chữ U 0,9384; P3 (mọi d) 0,9602.
 - `results/main`: <số dòng runs.parquet> dòng, chạy trong <thời gian> trên <CPU, số lõi>.
 
 ## Quyết định đã chốt
@@ -36,7 +36,7 @@ Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **
 
 | File | Dùng để |
 |---|---|
-| `src/ipp/geometry/world.py` | `BoxWorld`: `is_valid`, `segment_valid`, bản batch, bộ đếm `state_checks`, `edge_checks`, `cc_time` |
+| `src/ipp/geometry/world.py` | `BoxWorld`: `is_valid`, `segment_valid`, `segments_valid` (theo lô), bộ đếm `state_checks`, `edge_checks`, `cc_time` |
 | `src/ipp/problems/generators.py` | `clutter_2d`, `wall_gap_2d`, `bugtrap_2d`, `single_box_nd`, `make_problem` |
 | `src/ipp/planners/base.py` | `Event`, `PlanResult`, `Planner`, `steer` |
 | `src/ipp/planners/ompl_bridge.py` | `OMPLPlanner` |

@@ -38,7 +38,8 @@ def visibility_graph_2d(world: BoxWorld, start, goal, chunk: int = 4096):
     corners = _box_corners_2d(world) if world.m else np.zeros((0, 2))
     if len(corners):
         corners = corners[world._points_free(corners)]          # bỏ góc nằm trong hộp khác/ngoài miền
-        corners = np.unique(np.round(corners, 12), axis=0)
+        # Không làm tròn: góc lệch 1e-13 có thể rơi vào trong chính hộp của nó, mất cạnh và c* bị lớn hơn thật.
+        corners = np.unique(corners, axis=0)
     nodes = np.vstack([start, goal, corners])
     V = len(nodes)
     I, J = np.triu_indices(V, k=1)

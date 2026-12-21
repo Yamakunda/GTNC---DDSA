@@ -59,7 +59,7 @@ Có hai giới hạn khi đọc kết quả của OMPL. Thứ nhất, bản Pyth
 
 \section{Kiểm tra tính đúng của kết quả}
 \label{sec:kiem_tra}
-Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đến từ lời giải hợp lệ và $c^*$ dùng để tính gap là đúng (Bảng~\ref{tab:kiem_tra}). Bộ kiểm thử gồm 29 test và đều đạt: gói A 10 test, gói B 7, gói C 8, gói D 4.
+Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đến từ lời giải hợp lệ và $c^*$ dùng để tính gap là đúng (Bảng~\ref{tab:kiem_tra}). Bộ kiểm thử gồm 31 test và đều đạt: gói A 10 test, gói B 7, gói C 8, gói D 6.
 \begin{table}[H]
 \centering\small
 \renewcommand{\arraystretch}{1.2}
@@ -91,8 +91,8 @@ Bảng~\ref{tab:bai_toan} liệt kê chín bài toán. Tỉ số $c^*/c_{min}$ c
 \toprule
 \textbf{Bài toán} & $d$ & \textbf{Số hộp} & $c^*$ & $c^*/c_{min}$ & \textbf{Khó khăn chính} \\
 \midrule
-P1, seed 100 & 2 & 50 & 1{,}3106 & 1{,}03 & Nhiều đường vòng, tập informed hẹp \\
-P1, seed 101 & 2 & 50 & 1{,}3958 & 1{,}10 & Nhiều đường vòng \\
+P1, seed 100 & 2 & 50 & 1{,}3098 & 1{,}03 & Nhiều đường vòng, tập informed hẹp \\
+P1, seed 101 & 2 & 50 & 1{,}3249 & 1{,}04 & Nhiều đường vòng \\
 P2, $w=0{,}04$ & 2 & 2 & 1{,}4313 & 1{,}79 & Khe hẹp \\
 P2, $w=0{,}02$ & 2 & 2 & 1{,}4482 & 1{,}81 & Khe hẹp hơn \\
 P2, $w=0{,}01$ & 2 & 2 & 1{,}4566 & 1{,}82 & Khe hẹp nhất \\

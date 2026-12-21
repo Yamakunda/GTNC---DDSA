@@ -1,4 +1,4 @@
-"""Kiểm tra kết quả benchmark trước khi phân tích, theo kiểu `make check-data` của repo Data Engineering.
+"""Kiểm tra kết quả benchmark trước khi phân tích.
 
 Gói phụ trách: Gói A – nền tảng, tái lập.
 

@@ -4,7 +4,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 
 ## 1. Bối cảnh
 
-- Môn CO5115 Giải thuật nâng cao, HCMUT, HK261. Đề tài chủ đề 1. Đề gốc: `../../00_De_bai/` (PDF).
+- Môn CO5115 Giải thuật nâng cao, HCMUT, HK261. Đề tài chủ đề 1. Đề gốc: `../BTL_Informed_Planning/00_De_bai/` (PDF).
 - Nhóm 4 người, làm trong 5 ngày, **hạn nộp dự kiến thứ Bảy 26/12/2026**:
   - Nguyễn Duy 2670274
   - Nguyễn Lê Thành Đạt 2670267
@@ -15,7 +15,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - Kế hoạch đầy đủ (Claude Docs, chỉ xem trên claude.ai):
   - Bản đầy đủ: https://claude.ai/artifact/B6NxfCeL9GFh2AGSnCLzvv
   - Bản ngắn: https://claude.ai/artifact/EeUepMQK3Uy5t9RjnvreMP
-- Thư mục chung của nhóm nằm ở cấp trên repo (`BTL_Informed_Planning/`):
+- Thư mục chung của nhóm là `../BTL_Informed_Planning/`, nằm cạnh repo (máy khác có thể đặt chỗ khác, khi đó hỏi người dùng):
   - `04_Ket_qua_chia_se/`: chép kết quả để chia sẻ
   - `05_Bao_cao/`, `06_Video/`, `07_Hop_nhom/`, `08_Nop_bai/`
 
@@ -27,8 +27,8 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - `goi/VIDEO.md`: thứ tự và quy định chung của video. Kịch bản từng gói ở `goi/<X>/VIDEO.md`.
 - `results/README.md`: các file kết quả, vì sao dùng chung một bản, cách chốt manifest.
 - `scripts/results.manifest` (có sau ngày 3): SHA-256 của bản kết quả đã chốt. `make check-results` kiểm tra kết quả đủ, hợp lệ và đúng bản đó.
-- `report/`: XeLaTeX theo mẫu HCMUT. **Văn phong viết theo mục "Văn phong" trong `report/README.md`** (học từ báo cáo repo DataEngineering_Project_261). `report/README.md` ghi gói nào viết mục nào. Chỗ còn thiếu đánh dấu `\todo{}`. Hình chèn bằng `\hinh{file.pdf}`: lệnh này tự tìm trong `../figures/*` và hiện khung TODO nếu chưa có hình.
-- Mã ở `src/ipp/`. Test ở `tests/goi_<x>/` (29 test), chạy riêng một gói bằng `make test GOI=<x>`.
+- `report/`: XeLaTeX theo mẫu HCMUT. **Văn phong viết theo mục "Văn phong" trong `report/README.md`**. `report/README.md` ghi gói nào viết mục nào. Chỗ còn thiếu đánh dấu `\todo{}`. Hình chèn bằng `\hinh{file.pdf}`: lệnh này tự tìm trong `../figures/*` và hiện khung TODO nếu chưa có hình.
+- Mã ở `src/ipp/`. Test ở `tests/goi_<x>/` (31 test), chạy riêng một gói bằng `make test GOI=<x>`.
 
 ## 3. Lưu ý kỹ thuật (đã gặp, đừng lặp lại)
 
@@ -55,10 +55,10 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 Đánh dấu `[x]` khi xong.
 
 ### Ngày 0–1 (21–22/12): khởi động
-- [ ] Người dùng tự `git push origin main` (môi trường Cowork không push được).
-- [ ] Dựng môi trường trên máy Mac:
+- [ ] Người dùng tự `git push origin main`.
+- [ ] Dựng môi trường:
   - `python3.12 -m venv .venv && source .venv/bin/activate && pip install -e ".[dev,ompl]"`
-  - `make test` → 29 passed
+  - `make test` → 31 passed
   - `make smoke JOBS=4` → mở `figures/smoke/cost_time_P3_box_d4.png` kiểm tra.
 - [ ] Bật branch protection cho `main` (GitHub → Settings → Branches). Việc này người dùng tự làm.
 - [ ] Nhóm chọn gói. Sau đó điền tên vào:
@@ -83,11 +83,11 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
   - `make scaling`
   - `make phs`
 - [ ] `make check-results` phải đạt. Sau đó `make manifest`, commit `scripts/results.manifest` (`goi-a: chốt kết quả main`).
-- [ ] `make figures`. Chép `results/` và `figures/` sang `../../04_Ket_qua_chia_se/`.
+- [ ] `make figures`. Chép `results/` và `figures/` sang `../BTL_Informed_Planning/04_Ket_qua_chia_se/`.
 - [ ] Các thành viên khác chép `results/` về máy, chạy `make check-results`: phải ra OK, không LỆCH.
 
 ### Ngày 4 (25/12): số liệu và báo cáo
-Trước khi viết: đọc mục "Văn phong" trong `report/README.md`. Mỗi thành phần viết theo khung Mục tiêu / Đầu vào / Xử lý / Cơ sở lý thuyết / Tham số đã chốt / Kiểm chứng và kết quả. Mỗi nhận xét phải có số lấy từ `results/` (đã qua `make check-results`). Có thể đối chiếu bản gốc: `/Users/yamakun/Desktop/Yamakun/DataEngineering_Project_261`, lệnh `git show 61f4183:report/main.tex`, mục 4.1 (chỉ đọc, không sửa repo đó).
+Trước khi viết: đọc mục "Văn phong" trong `report/README.md`. Mỗi thành phần viết theo khung Mục tiêu / Đầu vào / Xử lý / Cơ sở lý thuyết / Tham số đã chốt / Kiểm chứng và kết quả. Mỗi nhận xét phải có số lấy từ `results/` (đã qua `make check-results`).
 - [ ] Thay số chạy thử bằng số thật trong "Tóm tắt kết quả" của `goi/A–D/README.md`.
 - [ ] Điền bảng 5.2 "Kiểm tra tính đúng" trong `05_experiments.tex` bằng đầu ra của `make check-results`, `make phs` và `make test`.
 - [ ] Chương 5: dùng `\hinh{cost_time_<bài toán>.pdf}` và `\input{../figures/main/summary.tex}`. Kiểm định lấy từ `tests_*.csv`. Chỉ kết luận "A tốt hơn B" khi `significant = True` sau Holm.
@@ -98,7 +98,7 @@ Trước khi viết: đọc mục "Văn phong" trong `report/README.md`. Mỗi t
 - [ ] `make anim`. Quay video theo `goi/<X>/VIDEO.md`, mỗi đoạn có tên người trình bày.
 - [ ] Kiểm tra tái lập: clone sạch vào thư mục mới, rồi `make test && make smoke && make check-results DIRS=results/smoke`.
 - [ ] Báo cáo không còn `\todo` (lệnh kiểm tra ở `report/README.md`), và `goi/*/README.md` không còn chỗ `<...>` hay số chạy thử.
-- [ ] Biên dịch PDF cuối. Đóng gói vào `../../08_Nop_bai/`: PDF báo cáo, zip mã (không kèm `.venv`, `results`), link video.
+- [ ] Biên dịch PDF cuối. Đóng gói vào `../BTL_Informed_Planning/08_Nop_bai/`: PDF báo cáo, zip mã (không kèm `.venv`, `results`), link video.
 
 ### Thứ tự cắt bỏ nếu trễ
 1. VAMP / Panda (mục 6.3)

@@ -13,7 +13,7 @@ Quy ước:
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -28,9 +28,6 @@ class Counters:
         self.state_checks = 0
         self.edge_checks = 0
         self.cc_time = 0.0
-
-    def snapshot(self) -> dict:
-        return asdict(self)
 
 
 class BoxWorld:
@@ -76,9 +73,6 @@ class BoxWorld:
                         self.timed if timed is None else timed)
 
     # ---------------------------------------------------------------- states
-    def in_bounds(self, x: np.ndarray) -> bool:
-        return bool(np.all(x >= self.bounds_lo) and np.all(x <= self.bounds_hi))
-
     def _points_free(self, X: np.ndarray) -> np.ndarray:
         """X: (k, d) -> mảng bool (k,), không tăng bộ đếm."""
         ok = np.all((X >= self.bounds_lo) & (X <= self.bounds_hi), axis=1)
@@ -97,15 +91,6 @@ class BoxWorld:
             res = True
         else:
             res = not np.any(np.all((x > self.box_lo) & (x < self.box_hi), axis=1))
-        if self.timed:
-            self.counters.cc_time += time.perf_counter() - t0
-        return res
-
-    def is_valid_batch(self, X) -> np.ndarray:
-        t0 = time.perf_counter() if self.timed else 0.0
-        X = np.atleast_2d(np.asarray(X, dtype=float))
-        self.counters.state_checks += X.shape[0]
-        res = self._points_free(X)
         if self.timed:
             self.counters.cc_time += time.perf_counter() - t0
         return res

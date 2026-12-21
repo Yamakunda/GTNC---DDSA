@@ -1,4 +1,4 @@
-# Ablation và độ nhạy tham số (mục 6.5 của kế hoạch). Gói phụ trách: Gói C – Informed RRT*, lý thuyết
+# Ablation và độ nhạy tham số. Gói phụ trách: Gói C – Informed RRT*, lý thuyết
 # 30 lần chạy/cấu hình theo quy chuẩn 3.3 của đề.
 name: ablation
 runs: 30

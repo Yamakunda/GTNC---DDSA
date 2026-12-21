@@ -36,7 +36,7 @@ Việc trên đường găng: **D4** bảng, đồ thị, kiểm định từ `r
 | `src/ipp/analysis/stats.py` | `median_ci`, `curve_summary`, `summary_table`, `pairwise_tests`, `time_to_within` |
 | `src/ipp/analysis/make_figures.py` | Sinh `summary.tex`, `tests_*.csv`, `cost_time_*.pdf`, `success_vs_w.pdf`, `within5_vs_d.pdf`, `problems.pdf` |
 | `configs/extension.yaml` | Thí nghiệm mở rộng |
-| `tests/goi_d/` | c\* đúng trên các trường hợp biết trước |
+| `tests/goi_d/` | c\* đúng trên các trường hợp biết trước, `summary.tex` chèn được vào báo cáo |
 | `report/chapters/05_experiments.tex`, `06_extensions.tex`, `07_conclusion.tex` | Phần viết của gói D |
 | `VIDEO.md` | Kịch bản video của gói |
 
