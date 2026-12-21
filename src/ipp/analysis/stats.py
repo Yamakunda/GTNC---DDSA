@@ -87,6 +87,9 @@ def summary_table(runs: pd.DataFrame) -> pd.DataFrame:
             "edge_checks_med": np.median(g["edge_checks"]), "state_checks_med": np.median(g["state_checks"]),
             "iters_med": np.median(g["iterations"]), "valid_paths": (g["path_valid"] != False).mean(),  # noqa: E712
         })
+        for c in ("mem_peak_mb", "mem_solve_mb"):          # kết quả cũ (trước khi đo bộ nhớ) không có hai cột này
+            if c in g:
+                rows[-1][f"{c}_med"] = np.median(g[c])
     return pd.DataFrame(rows)
 
 

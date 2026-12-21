@@ -26,7 +26,7 @@ git clone https://github.com/Yamakunda/GTNC---DDSA.git
 cd GTNC---DDSA
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,ompl]"
-make test          # phải ra 31 passed
+make test          # phải ra 33 passed
 make smoke JOBS=4  # ~1 phút, sinh figures/smoke/*.png
 ```
 
@@ -99,7 +99,7 @@ Mỗi người chuẩn bị 3 câu: đã xong gì (link PR), đang làm gì, đa
 | `make` báo không có lệnh `python` | Kích hoạt `.venv`, hoặc chạy `make test PY=.venv/bin/python` |
 | `make figures` dừng với `LỆCH` hoặc `THIẾU` | `results/main` không phải bản đã chốt; chép lại từ `04_Ket_qua_chia_se/` (xem [results/README.md](results/README.md)) |
 | Planner OMPL chạy mãi không dừng | Không dùng AORRTC; planner này đã bị chặn trong `ompl_bridge.py` |
-| Kết quả OMPL đổi giữa hai lần chạy cùng seed | Bình thường: OMPL chỉ cho đặt seed một lần mỗi tiến trình |
+| Kết quả OMPL đổi giữa hai lần chạy cùng seed | Seed đã đặt riêng cho từng lần chạy, nhưng planner tối ưu dừng theo thời gian nên số vòng lặp vẫn khác. RRT-Connect dừng ở lời giải đầu nên phải ra đúng cùng chi phí |
 | Benchmark dừng giữa chừng hoặc thiếu dòng | Đọc `results/<tên>/worker_stderr.log`; trên macOS chạy kèm `caffeinate -i` |
 | `make report` lỗi font hoặc T5 | Phải dùng XeLaTeX, không dùng pdfLaTeX |
 | `make report` báo `File ... .sty not found` | BasicTeX thiếu gói: `sudo tlmgr install lastpage algorithm2e makecell multirow enumitem ifoddpage relsize` |

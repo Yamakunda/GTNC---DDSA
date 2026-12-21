@@ -14,11 +14,16 @@ Mỗi thư mục benchmark (`main`, `ablation`, `extension`, `tune`, `smoke`) c�
 
 | File | Nội dung |
 |---|---|
-| `runs.parquet` | Một dòng cho mỗi lần chạy: planner, bài toán, seed, thời gian tới lời giải đầu, chi phí cuối, số lần kiểm tra va chạm |
+| `runs.parquet` | Một dòng cho mỗi lần chạy: planner, bài toán, seed, thời gian tới lời giải đầu, chi phí cuối, số lần kiểm tra va chạm, bộ nhớ đỉnh |
 | `events.parquet` | Các mốc chi phí theo thời gian, dùng để vẽ đường cost–time |
 | `problems.json` | Hình học và c\* của từng bài toán |
 | `meta.json` | CPU, hệ điều hành, phiên bản thư viện, commit và config đã dùng |
 | `worker_stderr.log` | Lỗi của các tiến trình con |
+
+Hai cột bộ nhớ trong `runs.parquet`, đơn vị MB:
+
+- `mem_peak_mb`: RAM đỉnh của cả tiến trình, gồm Python, NumPy và OMPL.
+- `mem_solve_mb`: phần đỉnh tăng thêm trong lúc planner chạy. Dùng cột này khi so các planner.
 
 ## Vì sao cả nhóm phải dùng chung một bản
 
@@ -35,7 +40,7 @@ Mỗi lần chạy dừng theo ngân sách tính bằng giây, nên số vòng l
 ## Người chốt kết quả (gói A, sau khi config đã gắn tag `g3-config`)
 
 ```bash
-caffeinate -i make main JOBS=<số lõi - 1>     # Linux bỏ caffeinate -i
+caffeinate -i make main JOBS=<số lõi nhanh>   # Linux bỏ caffeinate -i
 make check-results DIRS=results/main          # phải đạt
 make manifest                                 # ghi scripts/results.manifest từ main, ablation, extension
 git add scripts/results.manifest

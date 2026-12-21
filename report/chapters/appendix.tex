@@ -4,7 +4,7 @@ Mã nguồn ở \url{https://github.com/Yamakunda/GTNC---DDSA}. Cần Python 3.1
 \begin{lstlisting}[language=bash,numbers=none]
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,ompl]"
-make test           # 31 passed
+make test           # 33 passed
 make all            # test, thực nghiệm, đồ thị, animation
 \end{lstlisting}
 Ngân sách của mỗi lần chạy tính bằng giây, nên chạy lại cho số liệu lệch nhẹ so với báo cáo. Bản kết quả dùng trong báo cáo được chốt bằng SHA-256 trong \texttt{scripts/results.manifest}; lệnh \texttt{make check-results} đối chiếu với bản này. \todo{commit và tag của bản kết quả đã chốt}
@@ -29,7 +29,9 @@ Tỉa cây & bật; tắt & \texttt{ablation} \\
 \caption{Không gian tham số đã thử}
 \label{tab:khong_gian_tham_so}
 \end{table}
-Tham số của planner OMPL giữ mặc định, trừ độ dài bước tối đa đặt bằng 0,2 lần đường chéo miền cho các planner hỗ trợ. \todo{kết quả tập chỉnh và lý do chọn}
+Tham số của planner OMPL giữ mặc định, trừ độ dài bước tối đa đặt bằng 0,2 lần đường chéo miền cho các planner hỗ trợ.
+
+\textbf{Cách chọn.} Nhóm định trước quy tắc: giữ giá trị mặc định ($\eta$ bằng 0,2 lần đường chéo miền, goal bias 5\%), chỉ đổi khi một giá trị khác tốt hơn có ý nghĩa thống kê (Mann--Whitney, hiệu chỉnh Holm) ở ít nhất một bài toán và không kém hơn có ý nghĩa ở bài toán nào. Trên 250 lần chạy của tập chỉnh, không giá trị nào đạt điều kiện này: về chi phí cuối, $p$ sau Holm nhỏ nhất là 0,12. Khác biệt có ý nghĩa duy nhất nghiêng về giá trị mặc định: $\eta=0{,}1$ tìm lời giải đầu chậm hơn $\eta=0{,}2$ ở P3, $d=2$ (median 4,8 ms so với 2,6 ms, $p=0{,}036$). Vì vậy nhóm giữ mặc định.
 
 \chapter{Bảng kết quả đầy đủ}
 \todo{thay dòng này bằng lệnh trong chú thích ngay dưới}

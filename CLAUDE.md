@@ -28,7 +28,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - `results/README.md`: các file kết quả, vì sao dùng chung một bản, cách chốt manifest.
 - `scripts/results.manifest` (có sau ngày 3): SHA-256 của bản kết quả đã chốt. `make check-results` kiểm tra kết quả đủ, hợp lệ và đúng bản đó.
 - `report/`: XeLaTeX theo mẫu HCMUT. **Văn phong viết theo mục "Văn phong" trong `report/README.md`**. `report/README.md` ghi gói nào viết mục nào. Chỗ còn thiếu đánh dấu `\todo{}`. Hình chèn bằng `\hinh{file.pdf}`: lệnh này tự tìm trong `../figures/*` và hiện khung TODO nếu chưa có hình.
-- Mã ở `src/ipp/`. Test ở `tests/goi_<x>/` (31 test), chạy riêng một gói bằng `make test GOI=<x>`.
+- Mã ở `src/ipp/`. Test ở `tests/goi_<x>/` (33 test), chạy riêng một gói bằng `make test GOI=<x>`.
 
 ## 3. Lưu ý kỹ thuật (đã gặp, đừng lặp lại)
 
@@ -40,7 +40,8 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 
 **Runner và môi trường**
 - Benchmark dùng multiprocessing `spawn`. Log của worker nằm ở `results/<tên>/worker_stderr.log`.
-- macOS: chạy job dài bằng `caffeinate -i make main JOBS=<số lõi - 1>`.
+- macOS: chạy job dài bằng `caffeinate -i make main JOBS=<số lõi nhanh>` (`sysctl -n hw.perflevel0.physicalcpu`). Dùng cả lõi tiết kiệm điện làm RRT* mất 35–40% số vòng lặp.
+- Mỗi lần chạy một tiến trình mới (`maxtasksperchild=1`): cần cho bộ nhớ đỉnh và seed của OMPL, đừng tăng lên.
 
 **Git**
 - Không commit `results/`, `figures/`, `video/`, `.venv/`.
@@ -58,7 +59,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - [ ] Người dùng tự `git push origin main`.
 - [ ] Dựng môi trường:
   - `python3.12 -m venv .venv && source .venv/bin/activate && pip install -e ".[dev,ompl]"`
-  - `make test` → 31 passed
+  - `make test` → 33 passed
   - `make smoke JOBS=4` → mở `figures/smoke/cost_time_P3_box_d4.png` kiểm tra.
 - [ ] Bật branch protection cho `main` (GitHub → Settings → Branches). Việc này người dùng tự làm.
 - [ ] Nhóm chọn gói. Sau đó điền tên vào:
@@ -69,12 +70,14 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - [ ] Docs kế hoạch còn ghi mục 5.6/5.7. Báo cáo hiện là **5.7 Scaling (B), 5.8 Ablation (C)**. Nhắc người dùng sửa trên claude.ai, vì Claude Code không sửa được Docs.
 
 ### Ngày 2 (23/12): chỉnh tham số, mốc G3
-- [ ] Bổ sung đo **bộ nhớ đỉnh** vào `bench/run.py` (đề mục 3.3 yêu cầu, hiện chưa có). Phải xong trước khi gắn tag.
-- [ ] `make tune JOBS=<n>`. Đọc `results/tune`, chọn `eta_frac` và `goal_bias`. Ghi lựa chọn và lý do vào "Quyết định đã chốt" của gói A/B.
+- [x] Bổ sung đo **bộ nhớ đỉnh** vào `bench/run.py` (cột `mem_peak_mb`, `mem_solve_mb`).
+- [x] `make tune`: giữ mặc định `eta_frac` 0,2 và `goal_bias` 5% (số ở `goi/A/README.md`).
+- [x] Chạy `main` bản tạm 20 lần/planner để cả nhóm viết trước. **Không dùng để kết luận.**
+- [ ] Gói B, C rà xong mã thuật toán (sửa mã sau `make main` thì phải chạy lại).
 - [ ] Chốt `configs/main.yaml`, rồi `git tag g3-config && git push --tags`.
 
 ### Ngày 3 (24/12): chạy chính (đường găng)
-- [ ] `caffeinate -i make main JOBS=<n>`, khoảng 30 phút với 8 lõi. Kiểm tra trong `runs.parquet`:
+- [ ] `caffeinate -i make main JOBS=4`, khoảng 70 phút với 4 lõi nhanh. Cắm sạc, tắt Low Power Mode, không mở việc nặng khác. Kiểm tra trong `runs.parquet`:
   - đủ 9 × 5 × 50 = 2.250 dòng
   - mọi đường đi đều `path_valid`
 - [ ] Chạy song song hoặc sau đó:

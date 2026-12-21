@@ -1,5 +1,5 @@
 # Thực nghiệm CHÍNH (tập báo cáo, seed >= 100). Đóng băng file này ở mốc G3.
-# 9 bài toán x 5 planner x 50 lần. Ước tính ~3.5 giờ CPU, ~30 phút với 8 tiến trình.
+# 9 bài toán x 5 planner x 50 lần. Ước tính ~3.6 giờ CPU, ~70 phút với 4 tiến trình.
 name: main
 runs: 50
 seed_base: 100

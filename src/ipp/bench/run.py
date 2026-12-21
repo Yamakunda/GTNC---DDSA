@@ -11,6 +11,11 @@ Ví dụ:
     events.parquet  các sự kiện cost-time của mọi lần chạy
     problems.json   hình học của các bài toán (để vẽ)
     meta.json       cấu hình máy, phiên bản thư viện, config, thời gian chạy
+
+Mỗi lần chạy dùng một tiến trình mới (maxtasksperchild=1), vì hai lý do:
+- bộ nhớ đỉnh do hệ điều hành ghi là của cả đời tiến trình; dùng lại tiến trình thì lần sau dính đỉnh của lần trước;
+- OMPL chỉ cho đặt seed một lần mỗi tiến trình, nên phải có tiến trình riêng thì mỗi lần chạy mới có seed riêng.
+Thứ tự job được xáo trộn (seed cố định) để máy nóng lên hoặc bận giữa chừng không dồn vào một planner.
 """
 from __future__ import annotations
 
@@ -19,10 +24,10 @@ import itertools
 import json
 import os
 import platform
+import random
 import subprocess
 import sys
 import time
-from functools import lru_cache
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -54,11 +59,6 @@ def budget_for(cfg: dict, d: int) -> float:
     return float(b)
 
 
-@lru_cache(maxsize=64)
-def _problem_cached(spec_json: str):
-    return make_problem(json.loads(spec_json))
-
-
 # ------------------------------------------------------------------ worker
 def _worker_init(log_path: str) -> None:
     # nanobind (OMPL) in cảnh báo "leaked instances" khi tiến trình thoát: đẩy stderr vào file log
@@ -66,14 +66,42 @@ def _worker_init(log_path: str) -> None:
     os.dup2(fd, 2)
 
 
+def peak_rss_mb() -> float:
+    """Bộ nhớ RAM đỉnh (MB) của tiến trình từ lúc khởi động, gồm cả phần C++ của OMPL. Không có trên Windows: NaN."""
+    try:
+        # Linux: dùng VmHWM, vì ru_maxrss của tiến trình con thừa hưởng đỉnh của tiến trình cha qua fork + exec
+        with open("/proc/self/status") as f:
+            return next(float(line.split()[1]) / 1024 for line in f if line.startswith("VmHWM"))
+    except (OSError, StopIteration):
+        pass
+    try:
+        import resource
+    except ImportError:
+        return float("nan")
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return rss / 2 ** 20 if sys.platform == "darwin" else rss / 2 ** 10       # macOS: byte, hệ khác: KB
+
+
+def _warm_up(planner_spec: dict) -> None:
+    """Nạp sẵn thư viện và chạy nháp vài vòng, để chi phí khởi động không lẫn vào thời gian và bộ nhớ đo được."""
+    make_planner({"cls": "informed_rrt_star"}).solve(make_problem({"kind": "singlebox", "d": 2}), 1.0, 0, 300)
+    if planner_spec["cls"] == "ompl":
+        from ompl import base, geometric, util  # noqa: F401
+
+
 def run_job(job: dict) -> tuple[dict, list[dict]]:
-    problem = _problem_cached(job["problem_spec"]).fresh()
+    # nhận bài toán đã dựng sẵn: tính c* ngay trong tiến trình này sẽ đẩy đỉnh nền lên và che bộ nhớ của planner
+    problem = job["problem"].fresh()
     planner = make_planner(dict(job["planner_spec"]))
+    _warm_up(job["planner_spec"])
+    mem_base = peak_rss_mb()
     res = planner.solve(problem, job["budget"], job["seed"], job.get("max_iters"))
+    mem_peak = peak_rss_mb()
     row = res.summary()
     row.update({
         "problem": problem.name, "planner": job["planner_label"], "run": job["run"],
         "d": problem.d, "budget": job["budget"], "c_star": problem.c_star, "c_min": problem.c_min,
+        "mem_peak_mb": mem_peak, "mem_solve_mb": mem_peak - mem_base,      # đỉnh cả tiến trình; phần tăng do planner
     })
     ev = [dict(e.as_dict(), problem=problem.name, planner=job["planner_label"], run=job["run"])
           for e in res.events]
@@ -108,8 +136,12 @@ def collect_meta(cfg: dict) -> dict:
             if line.startswith("model name"):
                 cpu = line.split(":", 1)[1].strip()
                 break
+    try:
+        ram_gb = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2 ** 30
+    except (AttributeError, ValueError, OSError):
+        ram_gb = None
     return {
-        "python": sys.version, "platform": platform.platform(), "cpu": cpu, "n_cpu": os.cpu_count(),
+        "python": sys.version, "platform": platform.platform(), "cpu": cpu, "n_cpu": os.cpu_count(), "ram_gb": ram_gb,
         "numpy": ver("numpy"), "scipy": ver("scipy"), "pandas": ver("pandas"), "ompl": ompl_v,
         "git_commit": commit, "config": cfg,
     }
@@ -144,21 +176,22 @@ def main(argv=None) -> None:
         for ls in planner_specs:
             label = ls.get("name") or ls.get("label") or ls["cls"]
             for r in range(runs):
-                jobs.append({"problem_spec": json.dumps(ps, sort_keys=True), "planner_spec": ls,
+                jobs.append({"problem": prob, "planner_spec": ls,
                              "planner_label": label, "run": r, "seed": seed_base + r,
                              "budget": budget, "max_iters": cfg.get("max_iters")})
     json.dump(problems_json, open(out / "problems.json", "w"), indent=1)
     meta = collect_meta(cfg)
-    meta.update({"n_jobs": len(jobs), "runs": runs, "started": time.strftime("%Y-%m-%d %H:%M:%S")})
+    meta.update({"n_jobs": len(jobs), "runs": runs, "jobs_parallel": args.jobs, "started": time.strftime("%Y-%m-%d %H:%M:%S")})
     est = sum(j["budget"] for j in jobs) / max(args.jobs, 1)
     print(f"[{name}] {len(problem_specs)} bài toán x {len(planner_specs)} planner x {runs} lần = {len(jobs)} job; "
           f"ước tính tối đa {est / 60:.1f} phút với {args.jobs} tiến trình", flush=True)
 
+    random.Random(0).shuffle(jobs)
     rows, events = [], []
     t0 = time.time()
     ctx = get_context("spawn")
     with ctx.Pool(args.jobs, initializer=_worker_init, initargs=(str(out / "worker_stderr.log"),),
-                  maxtasksperchild=50) as pool:
+                  maxtasksperchild=1) as pool:
         for k, (row, ev) in enumerate(pool.imap_unordered(run_job, jobs, chunksize=1), 1):
             rows.append(row)
             events.extend(ev)

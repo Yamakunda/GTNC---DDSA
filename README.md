@@ -29,7 +29,7 @@ Phân tích: results/<tên>/ + c* (reference/) ─► check.py ─► stats.py �
 | OMPL | 2.0.3 (bản pip) | Planner tham chiếu viết bằng C++ |
 | pandas + pyarrow | theo `pyproject.toml` | Lưu kết quả dạng parquet |
 | matplotlib | theo `pyproject.toml` | Đồ thị, animation |
-| pytest + hypothesis | theo `pyproject.toml` | 31 test |
+| pytest + hypothesis | theo `pyproject.toml` | 33 test |
 
 ## 1. Chuẩn bị
 
@@ -53,7 +53,7 @@ Các lệnh bên dưới đều chạy ở thư mục gốc repo, với `.venv` 
 ## 2. Kiểm tra cài đặt
 
 ```bash
-make test            # 31 passed
+make test            # 33 passed
 make smoke JOBS=4    # chạy thử cả pipeline với 3 lần/planner, khoảng 1 phút
 ```
 
@@ -75,16 +75,22 @@ Dùng cách này thì bảng và đồ thị sẽ giống số liệu trong báo
 
 ### Cách 2: tự chạy lại từ đầu
 
-| Lệnh | Việc | Kết quả ở | Thời gian ước tính (8 lõi) |
+| Lệnh | Việc | Kết quả ở | Thời gian ước tính (4 tiến trình) |
 |---|---|---|---|
-| `make tune JOBS=8` | Chỉnh tham số trên seed 0–9, tách khỏi tập báo cáo | `results/tune/` | 10 phút |
-| `make main JOBS=8` | Thực nghiệm chính: 9 bài toán × 5 planner × 50 lần | `results/main/` | 30 phút |
-| `make ablation JOBS=8` | Cách lấy mẫu, tỉa cây, γ, số mũ bán kính | `results/ablation/` | 30 phút |
-| `make extension JOBS=8` | BIT\*, SORRT\*, RRT\* của OMPL so với bản tự cài | `results/extension/` | 15 phút |
+| `make tune JOBS=4` | Chỉnh tham số trên seed 0–9, tách khỏi tập báo cáo | `results/tune/` | 5 phút |
+| `make main JOBS=4` | Thực nghiệm chính: 9 bài toán × 5 planner × 50 lần | `results/main/` | 70 phút |
+| `make ablation JOBS=4` | Cách lấy mẫu, tỉa cây, γ, số mũ bán kính | `results/ablation/` | 30 phút |
+| `make extension JOBS=4` | BIT\*, SORRT\*, RRT\* của OMPL so với bản tự cài | `results/extension/` | 15 phút |
 | `make scaling` | Log–log kd-tree và brute force, profiling | `results/scaling/` | 10 phút |
 | `make phs` | Kiểm chứng công thức xác suất của tập informed | `results/phs/` | 1 phút |
 
-`make all` chạy lần lượt test, các thực nghiệm trên (trừ `tune`), đồ thị và animation. Trên macOS, thêm `caffeinate -i` trước lệnh chạy lâu để máy không ngủ.
+`make all` chạy lần lượt test, các thực nghiệm trên (trừ `tune`), đồ thị và animation. Trên macOS, thêm `caffeinate -i` trước lệnh chạy lâu để máy không ngủ. `JOBS` nên bằng số lõi nhanh (trên Mac: `sysctl -n hw.perflevel0.physicalcpu`); chạy tràn sang lõi tiết kiệm điện thì mỗi lần chạy làm được ít vòng lặp hơn.
+
+> **Chạy bao nhiêu lần là đủ?**
+> - **Chạy thử** (xem mã có chạy không, xem trước bảng và hình): ít lần thôi. Dùng `make smoke` (3 lần, khoảng 1 phút), hoặc giảm số lần bằng `--runs` và ghi ra thư mục riêng để không đè lên kết quả chính:
+>   `python -m ipp.bench.run configs/main.yaml --jobs 4 --runs 5 --out results/main_thu`
+> - **Lấy số liệu** (chọn tham số, đưa vào báo cáo): chạy nhiều lần, giữ đúng số lần trong `configs/`: `tune` 10, `ablation` và `extension` 30, `main` 50. Đề yêu cầu ít nhất 50 lần mỗi planner khi so sánh chính.
+> - Không kết luận "A tốt hơn B" từ số chạy thử.
 
 Ngân sách của mỗi lần chạy tính bằng giây, nên chạy lại sẽ cho số liệu lệch nhẹ so với báo cáo. Chi tiết về các file kết quả và cách chốt bản dùng chung nằm trong [results/README.md](results/README.md).
 
@@ -138,7 +144,7 @@ Chép kết quả cần giữ sang `04_Ket_qua_chia_se/` trước khi chạy l�
 - Goal là một điểm. Planner tự cài đưa goal vào cây bằng goal bias 5%, chỉ trước khi có lời giải.
 - Bán kính RRT\*: `r_n = min(γ (log n / n)^(1/d), η)`, với `γ = 1,1 γ*` và `η = 0,2 ×` đường chéo miền.
 - Thời gian phụ thuộc máy và ngôn ngữ, nên luôn báo cáo kèm số lần kiểm tra va chạm.
-- OMPL chỉ cho đặt seed một lần mỗi tiến trình, nên kết quả của planner OMPL không tái lập theo từng lần chạy.
+- OMPL chỉ cho đặt seed một lần mỗi tiến trình, nên benchmark mở một tiến trình riêng cho mỗi lần chạy. Bộ nhớ đỉnh cũng cần điều này mới đo đúng.
 - AIT\*/EIT\* không có trong bản pip của OMPL 2.0.3. AORRTC bị treo khi dùng MotionValidator viết bằng Python.
 
 Tham số đã chốt và lý do nằm ở mục "Quyết định đã chốt" trong README của từng gói.

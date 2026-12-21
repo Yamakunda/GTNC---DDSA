@@ -24,6 +24,7 @@ make figures            # cần figures/main/problems.pdf
 
 - **So Python với OMPL viết bằng C++ có công bằng không?** Thời gian tuyệt đối thì không. Vì vậy hai bên dùng chung bộ kiểm tra va chạm và luôn báo cáo kèm số lần kiểm tra.
 - **Vì sao vật cản là phần trong mở?** Đường tối ưu đi sát cạnh hộp. Nếu coi biên là vật cản thì không có đường nào đạt đúng c\*.
+- **Đo bộ nhớ đỉnh thế nào?** Mỗi lần chạy một tiến trình mới, lấy đỉnh RAM do hệ điều hành ghi, trừ đỉnh ngay trước khi planner chạy.
 - **Chạy lại có ra đúng số trong báo cáo không?** Lệch nhẹ, vì ngân sách tính bằng giây. Bản dùng trong báo cáo được chốt bằng SHA-256.
 
 ## Nếu có sự cố

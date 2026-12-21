@@ -46,20 +46,20 @@ Mọi planner, tự cài hay của OMPL, chạy qua cùng một luồng (Hình~\
 Quy mô & 9 bài toán $\times$ 5 planner $\times$ 50 lần = 2.250 lần chạy \\
 Ngân sách & 5 s ở $\mathbb{R}^2$; 15 s ở $\mathbb{R}^3$ và $\mathbb{R}^4$. RRT-Connect dừng ở lời giải đầu \\
 Seed & Tập báo cáo: $100+$ số thứ tự lần chạy. Tập chỉnh tham số: 0--9, không dùng để báo cáo \\
-Máy chạy & \todo{CPU, số lõi, RAM, hệ điều hành, số tiến trình song song -- từ \texttt{results/main/meta.json}} \\
-Thư viện & \todo{Python, NumPy, SciPy, OMPL -- từ \texttt{meta.json}} \\
-Bộ nhớ đỉnh & \todo{đề mục 3.3 yêu cầu; \texttt{bench/run.py} chưa đo} \\
+Máy chạy & Apple M5 (4 lõi nhanh, 6 lõi tiết kiệm điện), RAM 24 GB, macOS 27.0, 4 tiến trình song song \todo{đối chiếu \texttt{meta.json} của bản chốt} \\
+Thư viện & Python 3.12.13, NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.2, OMPL 2.0.3 \todo{đối chiếu bản chốt} \\
+Bộ nhớ đỉnh & Đỉnh RAM do hệ điều hành ghi cho từng tiến trình, mỗi lần chạy một tiến trình mới. Báo cáo phần tăng thêm khi planner chạy. \todo{số từ \texttt{summary.csv}, cột \texttt{mem\_solve\_mb\_med}, của bản chốt} \\
 \bottomrule
 \end{tabularx}
 \caption{Thiết lập thực nghiệm chính}
 \label{tab:thiet_lap}
 \end{table}
 
-Có hai giới hạn khi đọc kết quả của OMPL. Thứ nhất, bản Python của OMPL chỉ cho đặt seed một lần mỗi tiến trình, nên từng lần chạy của OMPL không tái lập được. Thứ hai, OMPL được gọi theo từng bước ngắn (0,005 s tới lời giải đầu, sau đó 0,05 s), nên đường cost--time của nó có độ phân giải theo các bước này.
+Có hai giới hạn khi đọc kết quả của OMPL. Thứ nhất, bản Python của OMPL chỉ cho đặt seed một lần mỗi tiến trình, nên bộ chạy mở một tiến trình riêng cho mỗi lần chạy để lần nào cũng có seed riêng. Thứ hai, OMPL được gọi theo từng bước ngắn (0,005 s tới lời giải đầu, sau đó 0,05 s), nên đường cost--time của nó có độ phân giải theo các bước này.
 
 \section{Kiểm tra tính đúng của kết quả}
 \label{sec:kiem_tra}
-Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đến từ lời giải hợp lệ và $c^*$ dùng để tính gap là đúng (Bảng~\ref{tab:kiem_tra}). Bộ kiểm thử gồm 31 test và đều đạt: gói A 10 test, gói B 7, gói C 8, gói D 6.
+Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đến từ lời giải hợp lệ và $c^*$ dùng để tính gap là đúng (Bảng~\ref{tab:kiem_tra}). Bộ kiểm thử gồm 33 test và đều đạt: gói A 12 test, gói B 7, gói C 8, gói D 6.
 \begin{table}[H]
 \centering\small
 \renewcommand{\arraystretch}{1.2}
