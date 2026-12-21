@@ -11,7 +11,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
   - Nguyễn Trường Sơn 2670360
   - Nguyễn Hoàng Ân 2670247
 - **Chưa gán người cho gói.** Mỗi người tự chọn một gói A–D. Không tự ý điền tên vào bảng.
-- Repo: https://github.com/Yamakunda/GTNC---DDSA.git, nhánh `main`. Commit gần nhất: `3f8c2e3`.
+- Repo: https://github.com/Yamakunda/GTNC---DDSA.git, nhánh `main`.
 - Kế hoạch đầy đủ (Claude Docs, chỉ xem trên claude.ai):
   - Bản đầy đủ: https://claude.ai/artifact/B6NxfCeL9GFh2AGSnCLzvv
   - Bản ngắn: https://claude.ai/artifact/EeUepMQK3Uy5t9RjnvreMP
@@ -24,10 +24,11 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - `README.md`: kiến trúc, bảng lệnh, cây thư mục.
 - `CONTRIBUTING.md`: gói nào sở hữu file nào, quy ước nhánh `goi-<x>/<việc>`, commit `goi-<x>: ...`, PR, đặt tên.
 - `goi/A–D/README.md`: Tóm tắt kết quả (hiện là **số chạy thử**), Quyết định đã chốt, Các file, Chạy.
-- `goi/VIDEO.md`: kịch bản video.
+- `goi/VIDEO.md`: thứ tự và quy định chung của video. Kịch bản từng gói ở `goi/<X>/VIDEO.md`.
+- `results/README.md`: các file kết quả, vì sao dùng chung một bản, cách chốt manifest.
 - `scripts/results.manifest` (có sau ngày 3): SHA-256 của bản kết quả đã chốt. `make check-results` kiểm tra kết quả đủ, hợp lệ và đúng bản đó.
 - `report/`: XeLaTeX theo mẫu HCMUT. **Văn phong viết theo mục "Văn phong" trong `report/README.md`** (học từ báo cáo repo DataEngineering_Project_261). `report/README.md` ghi gói nào viết mục nào. Chỗ còn thiếu đánh dấu `\todo{}`. Hình chèn bằng `\hinh{file.pdf}`: lệnh này tự tìm trong `../figures/*` và hiện khung TODO nếu chưa có hình.
-- Mã ở `src/ipp/`. Test ở `tests/` (29 test).
+- Mã ở `src/ipp/`. Test ở `tests/goi_<x>/` (29 test), chạy riêng một gói bằng `make test GOI=<x>`.
 
 ## 3. Lưu ý kỹ thuật (đã gặp, đừng lặp lại)
 
@@ -46,7 +47,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - Không sửa `configs/main.yaml` sau khi đã gắn tag `g3-config`.
 
 **Báo cáo**
-- Biên dịch bằng XeLaTeX (`cd report && xelatex main && bibtex main && xelatex main && xelatex main`). pdflatex không chạy được vì thiếu T5.
+- Biên dịch bằng `make report` (XeLaTeX). pdflatex không chạy được vì thiếu T5.
 - Số liệu trong báo cáo và README gói phải lấy từ `results/`, không gõ từ trí nhớ.
 
 ## 4. Việc tiếp theo (theo thứ tự)
@@ -68,6 +69,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - [ ] Docs kế hoạch còn ghi mục 5.6/5.7. Báo cáo hiện là **5.7 Scaling (B), 5.8 Ablation (C)**. Nhắc người dùng sửa trên claude.ai, vì Claude Code không sửa được Docs.
 
 ### Ngày 2 (23/12): chỉnh tham số, mốc G3
+- [ ] Bổ sung đo **bộ nhớ đỉnh** vào `bench/run.py` (đề mục 3.3 yêu cầu, hiện chưa có). Phải xong trước khi gắn tag.
 - [ ] `make tune JOBS=<n>`. Đọc `results/tune`, chọn `eta_frac` và `goal_bias`. Ghi lựa chọn và lý do vào "Quyết định đã chốt" của gói A/B.
 - [ ] Chốt `configs/main.yaml`, rồi `git tag g3-config && git push --tags`.
 
@@ -87,15 +89,15 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 ### Ngày 4 (25/12): số liệu và báo cáo
 Trước khi viết: đọc mục "Văn phong" trong `report/README.md`. Mỗi thành phần viết theo khung Mục tiêu / Đầu vào / Xử lý / Cơ sở lý thuyết / Tham số đã chốt / Kiểm chứng và kết quả. Mỗi nhận xét phải có số lấy từ `results/` (đã qua `make check-results`). Có thể đối chiếu bản gốc: `/Users/yamakun/Desktop/Yamakun/DataEngineering_Project_261`, lệnh `git show 61f4183:report/main.tex`, mục 4.1 (chỉ đọc, không sửa repo đó).
 - [ ] Thay số chạy thử bằng số thật trong "Tóm tắt kết quả" của `goi/A–D/README.md`.
-- [ ] Điền bảng 5.2 "Kiểm tra tính đúng" trong `05_experiments.tex` bằng đầu ra của `make check-results`, `make phs` và `pytest tests/test_kdtree.py -v`.
+- [ ] Điền bảng 5.2 "Kiểm tra tính đúng" trong `05_experiments.tex` bằng đầu ra của `make check-results`, `make phs` và `make test`.
 - [ ] Chương 5: dùng `\hinh{cost_time_<bài toán>.pdf}` và `\input{../figures/main/summary.tex}`. Kiểm định lấy từ `tests_*.csv`. Chỉ kết luận "A tốt hơn B" khi `significant = True` sau Holm.
-- [ ] Chương 1–4, 6, 7 và tóm tắt (abstract): mỗi gói viết phần của mình (xem `report/README.md`).
+- [ ] Chương 1–4 đã có bản nháp: mỗi gói đọc, kiểm chứng, sửa phần của mình. Chương 6, 7 và tóm tắt viết sau khi có số liệu (xem `report/README.md`).
 - [ ] Phụ lục: tái lập, tham số đã thử, bảng đầy đủ.
 
 ### Ngày 5 (26/12): video, tái lập, nộp
-- [ ] `make anim`. Quay video theo `goi/VIDEO.md`, mỗi đoạn có tên người trình bày.
+- [ ] `make anim`. Quay video theo `goi/<X>/VIDEO.md`, mỗi đoạn có tên người trình bày.
 - [ ] Kiểm tra tái lập: clone sạch vào thư mục mới, rồi `make test && make smoke && make check-results DIRS=results/smoke`.
-- [ ] `grep -rn "todo\|TODO" report/ goi/` phải không còn kết quả (trừ định nghĩa macro trong `main.tex`).
+- [ ] Báo cáo không còn `\todo` (lệnh kiểm tra ở `report/README.md`), và `goi/*/README.md` không còn chỗ `<...>` hay số chạy thử.
 - [ ] Biên dịch PDF cuối. Đóng gói vào `../../08_Nop_bai/`: PDF báo cáo, zip mã (không kèm `.venv`, `results`), link video.
 
 ### Thứ tự cắt bỏ nếu trễ

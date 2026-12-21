@@ -1,8 +1,35 @@
+% Gói viết: A (tái lập, tham số), D (bảng đầy đủ).
 \chapter{Hướng dẫn tái lập}
-\TODO{Tóm tắt README: tạo venv, \texttt{pip install -e ".[dev,ompl]"}, \texttt{make all}.}
+Mã nguồn ở \url{https://github.com/Yamakunda/GTNC---DDSA}. Cần Python 3.10--3.13 trên Linux hoặc macOS 15 trở lên; Windows dùng WSL2.
+\begin{lstlisting}[language=bash,numbers=none]
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev,ompl]"
+make test           # 29 passed
+make all            # test, thực nghiệm, đồ thị, animation
+\end{lstlisting}
+Ngân sách của mỗi lần chạy tính bằng giây, nên chạy lại cho số liệu lệch nhẹ so với báo cáo. Bản kết quả dùng trong báo cáo được chốt bằng SHA-256 trong \texttt{scripts/results.manifest}; lệnh \texttt{make check-results} đối chiếu với bản này. \todo{commit và tag của bản kết quả đã chốt}
 
 \chapter{Không gian tham số đã thử}
-\TODO{Từ \texttt{configs/tune.yaml} và \texttt{configs/ablation.yaml}.}
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.6cm}Y@{}}
+\toprule
+\textbf{Tham số} & \textbf{Giá trị đã thử} & \textbf{Tập chạy} \\
+\midrule
+$\eta$ / đường chéo miền & 0,1; 0,2; 0,3 & \texttt{tune}: seed 0--9, 5 bài toán, 10 lần \\
+Goal bias & 2\%; 5\%; 10\% & \texttt{tune} \\
+$\gamma/\gamma^*$ & 0,5; 1,1; 2; 4 & \texttt{ablation}: seed từ 100, 4 bài toán, 30 lần \\
+Tập láng giềng & bán kính; $k$ gần nhất & \texttt{ablation} \\
+Số mũ bán kính & $1/d$; $1/(d+1)$ & \texttt{ablation} \\
+Cách lấy mẫu & trực tiếp; loại bỏ; đều cả miền & \texttt{ablation} \\
+Tỉa cây & bật; tắt & \texttt{ablation} \\
+\bottomrule
+\end{tabularx}
+\caption{Không gian tham số đã thử}
+\label{tab:khong_gian_tham_so}
+\end{table}
+Tham số của planner OMPL giữ mặc định, trừ độ dài bước tối đa đặt bằng 0,2 lần đường chéo miền cho các planner hỗ trợ. \todo{kết quả tập chỉnh và lý do chọn}
 
 \chapter{Bảng kết quả đầy đủ}
-\TODO{\texttt{\textbackslash input\{../figures/main/summary.tex\}}}
+\todo{\texttt{\textbackslash input\{../figures/main/summary.tex\}}}

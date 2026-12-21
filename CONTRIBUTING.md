@@ -8,10 +8,10 @@ Mỗi người tự nhận một gói (ghi tên vào bảng dưới trong buổi
 
 | Gói | Người nhận | Thư mục / file của mình | Tài liệu gói |
 |---|---|---|---|
-| A – Nền tảng, tích hợp, tái lập | | `src/ipp/geometry/` · `src/ipp/problems/` · `src/ipp/planners/base.py` · `src/ipp/planners/ompl_bridge.py` · `src/ipp/bench/` · `configs/main.yaml`, `smoke.yaml`, `tune.yaml` | [goi/A](goi/A/README.md) |
-| B – RRT\* và kd-tree | | `src/ipp/spatial/` · `src/ipp/planners/rrt_star.py` · `src/ipp/analysis/scaling.py` | [goi/B](goi/B/README.md) |
-| C – Informed RRT\* và lý thuyết | | `src/ipp/sampling/` · `src/ipp/planners/informed_rrt_star.py` · `src/ipp/analysis/phs_check.py` · `src/ipp/viz/` · `configs/ablation.yaml` | [goi/C](goi/C/README.md) |
-| D – Thực nghiệm, thống kê, mở rộng | | `src/ipp/reference/` · `src/ipp/analysis/stats.py`, `make_figures.py` · `configs/extension.yaml` | [goi/D](goi/D/README.md) |
+| A – Nền tảng, tích hợp, tái lập | | `src/ipp/geometry/` · `src/ipp/problems/` · `src/ipp/planners/base.py` · `src/ipp/planners/ompl_bridge.py` · `src/ipp/bench/` · `configs/main.yaml`, `smoke.yaml`, `tune.yaml` · `tests/goi_a/` | [goi/A](goi/A/README.md) |
+| B – RRT\* và kd-tree | | `src/ipp/spatial/` · `src/ipp/planners/rrt_star.py` · `src/ipp/analysis/scaling.py` · `tests/goi_b/` | [goi/B](goi/B/README.md) |
+| C – Informed RRT\* và lý thuyết | | `src/ipp/sampling/` · `src/ipp/planners/informed_rrt_star.py` · `src/ipp/analysis/phs_check.py` · `src/ipp/viz/` · `configs/ablation.yaml` · `tests/goi_c/` | [goi/C](goi/C/README.md) |
+| D – Thực nghiệm, thống kê, mở rộng | | `src/ipp/reference/` · `src/ipp/analysis/stats.py`, `make_figures.py` · `configs/extension.yaml` · `tests/goi_d/` | [goi/D](goi/D/README.md) |
 
 **Phần dùng chung** gồm `pyproject.toml`, `Makefile`, `.github/`, `src/ipp/planners/__init__.py`, `report/main.tex`. Gói A phụ trách phần này. Ai cần sửa thì vẫn được sửa, nhưng mở PR riêng và ghi rõ lý do, vì thay đổi ở đây ảnh hưởng cả nhóm.
 
@@ -40,7 +40,7 @@ Kiểm tra: mở `figures/smoke/cost_time_P3_box_d4.png` thấy 5 đường cost
 git switch main && git pull                  # 1. lấy code mới nhất
 git switch -c goi-b/kdtree-leaf-size         # 2. tạo nhánh: goi-<x>/<việc-làm>
 # ... sửa code, chạy make test ...
-git add src/ipp/spatial tests/test_kdtree.py
+git add src/ipp/spatial tests/goi_b
 git commit -m "goi-b: chọn leaf_size 16 theo đo log-log"
 git push -u origin goi-b/kdtree-leaf-size
 # 3. lên GitHub mở Pull Request vào main
@@ -65,11 +65,11 @@ Nếu bị conflict: `git switch main && git pull && git switch <nhánh> && git 
 | Bước | Việc | File | Chạy / kiểm tra |
 |---|---|---|---|
 | 1. Đọc hiểu | Đọc mã của gói và docstring đầu file | xem cột "Thư mục" ở mục 1 | tự giải thích lại được bằng lời |
-| 2. Test | Chạy test của gói, thêm ít nhất 1 test của riêng mình | `tests/test_<...>.py` | `pytest tests/test_<...>.py -v` |
+| 2. Test | Chạy test của gói, thêm ít nhất 1 test của riêng mình | `tests/goi_<x>/` | `make test GOI=<x>` |
 | 3. Chốt quyết định | Ghi tham số, ngưỡng đã chọn và lý do | `goi/<X>/README.md`, mục "Quyết định đã chốt" | – |
 | 4. Chạy thí nghiệm của gói | Theo bảng lệnh trong README gốc | `configs/*.yaml` | `make <lệnh>` |
 | 5. Ghi kết quả | Điền số liệu thật vào "Tóm tắt kết quả" | `goi/<X>/README.md` | số khớp với `results/` |
-| 6. Viết báo cáo | Chương của gói | `report/chapters/*.tex` | biên dịch được |
+| 6. Viết báo cáo | Chương của gói | `report/chapters/*.tex` | `make report` |
 | 7. Video | Theo kịch bản | `goi/<X>/VIDEO.md` | 5–6 phút, có tên người trình bày |
 
 ## 6. Quy ước đặt tên
@@ -89,3 +89,18 @@ Nếu bị conflict: `git switch main && git pull && git switch <nhánh> && git 
 ## 7. Họp 21:00 mỗi tối (15 phút)
 
 Mỗi người chuẩn bị 3 câu: đã xong gì (link PR), đang làm gì, đang bị chặn bởi việc nào. Ai trễ việc trên đường găng thì báo ngay, không đợi họp. Ghi chú họp theo mẫu trong thư mục `07_Hop_nhom` của nhóm.
+
+## 8. Lỗi thường gặp
+
+| Triệu chứng | Cách xử lý |
+|---|---|
+| `ModuleNotFoundError: No module named 'ipp'` | Chưa kích hoạt `.venv` hoặc chưa cài: `source .venv/bin/activate && pip install -e ".[dev,ompl]"` |
+| `pip` không tìm thấy bản cài `ompl` | Kiểm tra Python 3.10–3.13, macOS 15 trở lên hoặc Linux; Windows dùng WSL2 |
+| `make` báo không có lệnh `python` | Kích hoạt `.venv`, hoặc chạy `make test PY=.venv/bin/python` |
+| `make figures` dừng với `LỆCH` hoặc `THIẾU` | `results/main` không phải bản đã chốt; chép lại từ `04_Ket_qua_chia_se/` (xem [results/README.md](results/README.md)) |
+| Planner OMPL chạy mãi không dừng | Không dùng AORRTC; planner này đã bị chặn trong `ompl_bridge.py` |
+| Kết quả OMPL đổi giữa hai lần chạy cùng seed | Bình thường: OMPL chỉ cho đặt seed một lần mỗi tiến trình |
+| Benchmark dừng giữa chừng hoặc thiếu dòng | Đọc `results/<tên>/worker_stderr.log`; trên macOS chạy kèm `caffeinate -i` |
+| `make report` lỗi font hoặc T5 | Phải dùng XeLaTeX, không dùng pdfLaTeX |
+| `make report` báo `File ... .sty not found` | BasicTeX thiếu gói: `sudo tlmgr install lastpage algorithm2e makecell multirow enumitem ifoddpage relsize` |
+| Báo cáo hiện khung "chưa có ... chạy make figures" | Chưa sinh hình: chạy `make figures`, `make scaling` hoặc `make phs` rồi biên dịch lại |

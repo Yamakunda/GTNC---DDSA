@@ -8,7 +8,7 @@
 
 ## Đã kiểm tra
 
-- [ ] `make test` qua (29+ test)
+- [ ] `make test` qua
 - [ ] Chạy thử được (ghi lệnh đã chạy)
 - [ ] Đã cập nhật "Quyết định đã chốt" / "Tóm tắt kết quả" trong `goi/<X>/README.md` nếu có đổi tham số hoặc số liệu
 - [ ] Nếu PR dùng số liệu: `make check-results` đạt (đang dùng đúng bản kết quả đã chốt)

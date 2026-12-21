@@ -43,12 +43,14 @@ Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **
 | `src/ipp/bench/run.py` | Runner song song, ghi `runs.parquet`, `events.parquet`, `problems.json`, `meta.json` |
 | `configs/smoke.yaml`, `tune.yaml`, `main.yaml` | Chạy thử, chỉnh tham số, thực nghiệm chính |
 | `src/ipp/bench/check.py` | `make check-results`, `make manifest`: kiểm tra và chốt bản kết quả |
-| `tests/test_world.py`, `tests/test_ompl_bridge.py`, `tests/test_check.py` | Test collision checker và OMPL bridge |
+| `tests/goi_a/` | Test collision checker và OMPL bridge |
 | `report/chapters/01_introduction.tex`, `02_problem.tex` | Chương 1–2 |
+| `VIDEO.md` | Kịch bản video của gói |
 
 ## Chạy
 
 ```bash
+make test GOI=a
 make smoke JOBS=4                          # G2: chạy trọn luồng
 make tune JOBS=4                           # chọn eta_frac, goal_bias trên seed 0-9
 git tag g3-config && git push --tags       # đóng băng config trước A3
@@ -56,3 +58,16 @@ caffeinate -i make main JOBS=7             # A3 (macOS; Linux bỏ caffeinate -i
 make check-results DIRS=results/main       # phải đạt trước khi chia sẻ
 make manifest && git add scripts/results.manifest   # chốt bản kết quả cho cả nhóm
 ```
+
+## Còn thiếu so với đề
+
+Mục 3.3 của đề yêu cầu ghi **bộ nhớ đỉnh**, nhưng `bench/run.py` chưa đo. Cần bổ sung trước khi gắn tag `g3-config`, nếu không phải chạy lại `make main`.
+
+## Tiến độ
+
+| Việc | Trạng thái |
+|---|---|
+| A1. Khung chung, bài toán, kiểm tra va chạm | Có mã và test |
+| A2. Runner và cầu nối OMPL | Có mã và test |
+| A3. Chạy `make main`, chốt manifest | Chưa chạy |
+| A5. Tái lập trên máy sạch, nộp bài | Chưa làm |

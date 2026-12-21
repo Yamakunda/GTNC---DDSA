@@ -1,24 +1,79 @@
-% Gói viết: Gói D – thực nghiệm, thống kê chủ trì; 5.7 gói B; 5.8 gói C - 8-10 trang - rubric "Thực nghiệm" 25%
+% Gói viết: Gói D chủ trì; 5.7 gói B; 5.8 gói C. Rubric "Thực nghiệm" 25%.
+% 5.1-5.3 là BẢN NHÁP; các mục còn lại chờ results/main, ablation, scaling. Số liệu chỉ lấy từ results/ đã qua make check-results.
 \chapter{Thực nghiệm}
+\label{chap:thuc_nghiem}
 
-\section{Thiết lập}
-\TODO{Chép từ \texttt{results/main/meta.json}: CPU, số lõi, hệ điều hành, Python, numpy, ompl. Ngân sách 5 s (2D), 15 s (3D, 4D); 50 lần chạy/planner/bài toán; seed $\ge100$ cho tập báo cáo, seed 0--9 cho tập chỉnh (\texttt{configs/tune.yaml}). Không gian tham số đã thử: bảng ở phụ lục D.}
+\section{Kiến trúc và thiết lập}
+\label{sec:thiet_lap}
+Mọi planner, tự cài hay của OMPL, chạy qua cùng một luồng (Hình~\ref{fig:kien_truc}). Mỗi lần chạy nhận một bản sao riêng của bài toán với bộ đếm bằng 0. OMPL gọi lại đúng hai hàm kiểm tra trạng thái và kiểm tra cạnh của nhóm, nên hai bên cùng định nghĩa về va chạm và cùng cách đếm.
 
-\section{Kiểm tra tính đúng của kết quả}
-Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đến từ lời giải hợp lệ và $c^*$ dùng để tính gap là đúng (Bảng~\ref{tab:kiem_tra}).
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=brand, rounded corners=2pt, align=center, font=\small, minimum height=1.05cm, text width=2.75cm, fill=brand!6},
+  file/.style={draw=codegray, align=center, font=\small, minimum height=1.05cm, text width=2.75cm, fill=backcolour},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=codegray}]
+  \node[file] (cfg) {Cấu hình\\ \texttt{configs/*.yaml}};
+  \node[box, right=0.95cm of cfg] (run) {Bộ chạy song song\\ \texttt{bench/run.py}};
+  \node[box, above right=0.35cm and 0.95cm of run] (own) {Planner tự cài\\ RRT*,\\ Informed RRT*};
+  \node[box, below right=0.35cm and 0.95cm of run] (ompl) {Planner OMPL\\ \texttt{ompl\_bridge.py}};
+  \node[box, right=4.9cm of run] (world) {Kiểm tra va chạm\\ \texttt{BoxWorld} + bộ đếm};
+  \node[file, below=2.6cm of cfg] (rep) {Bảng, đồ thị\\ \texttt{figures/}};
+  \node[box, right=0.95cm of rep] (ana) {Thống kê, $c^*$\\ \texttt{analysis/}, \texttt{reference/}};
+  \node[box, right=0.95cm of ana] (chk) {Kiểm tra kết quả\\ \texttt{bench/check.py}};
+  \node[file] (res) at (world |- chk) {Kết quả thô\\ \texttt{results/}};
+  \draw[arr] (cfg) -- (run);
+  \draw[arr] (run.north) |- (own.west);
+  \draw[arr] (run.south) |- (ompl.west);
+  \draw[arr] (own.east) -| (world.north);
+  \draw[arr] (ompl.east) -| ([xshift=-6mm]world.south);
+  \draw[arr] ([xshift=6mm]world.south) -- ([xshift=6mm]res.north);
+  \draw[arr] (res) -- (chk);
+  \draw[arr] (chk) -- (ana);
+  \draw[arr] (ana) -- (rep);
+\end{tikzpicture}
+\caption{Luồng thực nghiệm: mọi planner dùng chung bộ kiểm tra va chạm}
+\label{fig:kien_truc}
+\end{figure}
+
 \begin{table}[H]
 \centering\small
-\begin{tabularx}{\textwidth}{@{}p{3.4cm}Yp{3.2cm}@{}}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.0cm}Y@{}}
+\toprule
+\textbf{Yếu tố} & \textbf{Thiết lập} \\
+\midrule
+Quy mô & 9 bài toán $\times$ 5 planner $\times$ 50 lần = 2.250 lần chạy \\
+Ngân sách & 5 s ở $\mathbb{R}^2$; 15 s ở $\mathbb{R}^3$ và $\mathbb{R}^4$. RRT-Connect dừng ở lời giải đầu \\
+Seed & Tập báo cáo: $100+$ số thứ tự lần chạy. Tập chỉnh tham số: 0--9, không dùng để báo cáo \\
+Máy chạy & \todo{CPU, số lõi, RAM, hệ điều hành, số tiến trình song song -- từ \texttt{results/main/meta.json}} \\
+Thư viện & \todo{Python, NumPy, SciPy, OMPL -- từ \texttt{meta.json}} \\
+Bộ nhớ đỉnh & \todo{đề mục 3.3 yêu cầu; \texttt{bench/run.py} chưa đo} \\
+\bottomrule
+\end{tabularx}
+\caption{Thiết lập thực nghiệm chính}
+\label{tab:thiet_lap}
+\end{table}
+
+Có hai giới hạn khi đọc kết quả của OMPL. Thứ nhất, bản Python của OMPL chỉ cho đặt seed một lần mỗi tiến trình, nên từng lần chạy của OMPL không tái lập được. Thứ hai, OMPL được gọi theo từng bước ngắn (0,005 s tới lời giải đầu, sau đó 0,05 s), nên đường cost--time của nó có độ phân giải theo các bước này.
+
+\section{Kiểm tra tính đúng của kết quả}
+\label{sec:kiem_tra}
+Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đến từ lời giải hợp lệ và $c^*$ dùng để tính gap là đúng (Bảng~\ref{tab:kiem_tra}). Bộ kiểm thử gồm 29 test và đều đạt: gói A 10 test, gói B 7, gói C 8, gói D 4.
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}Y>{\raggedright\arraybackslash}p{4.3cm}@{}}
 \toprule
 \textbf{Kiểm tra} & \textbf{Cách làm} & \textbf{Kết quả} \\
 \midrule
-Đủ và hợp lệ & \texttt{make check-results}: đủ số lần chạy mỗi cặp, mọi đường trả về qua \texttt{Problem.path\_valid}, chi phí $\ge c^*$ & \todo{x/y lần chạy} \\
+Kết quả đủ và hợp lệ & \texttt{make check-results}: đủ số lần chạy mỗi cặp, mọi đường trả về không va chạm, chi phí $\ge c^*$ & \todo{x/2.250 lần chạy} \\
 Cùng bản kết quả & SHA-256 trong \texttt{scripts/results.manifest} & \todo{số file khớp} \\
-$c^*$ của P3 & Công thức giải tích so với visibility graph ở $d=2$ & khớp đến $10^{-9}$ (\texttt{test\_visibility}) \\
-Bất biến I1--I4 & \texttt{check\_invariants} sau mỗi 200 vòng trong test & \todo{số lần chạy, 0 vi phạm} \\
-Sampler PHS & Tỉ lệ chấp nhận Monte Carlo so với $\zeta_d/2^d$ & \todo{sai lệch lớn nhất} \\
-Kd-tree & So với brute force trên dữ liệu ngẫu nhiên (hypothesis) & \todo{số ca, 0 sai} \\
-Planner OMPL & Dùng chung bộ kiểm tra va chạm; đối chiếu số lần kiểm tra & \todo{} \\
+$c^*$ của P3 & Công thức giải tích so với visibility graph ở $d=2$ & Lệch dưới $10^{-12}$ \\
+Bất biến I1--I4 & \texttt{check\_invariants} trên cây cuối cùng, 6 cấu hình $\times$ 3.000 vòng lặp & 0 vi phạm \\
+Lấy mẫu PHS & Tỉ lệ chấp nhận so với $\zeta_d/2^d$, $d=2..10$, 200.000 mẫu mỗi $d$ & Lệch nhiều nhất 0,0014 \\
+Kd-tree & So với brute force trên 40 bộ điểm ngẫu nhiên, mỗi bộ 20 điểm truy vấn, ba loại truy vấn & 0 sai khác \\
+Planner OMPL & RRT-Connect, Informed RRT*, BIT* chạy 1 s trên P3 ($d=2$) qua bộ kiểm tra chung & Đường hợp lệ, chi phí $\ge c^*$; hai planner tối ưu đạt dưới $1{,}05\,c^*$ \\
 \bottomrule
 \end{tabularx}
 \caption{Các kiểm tra tính đúng trước khi phân tích}
@@ -26,29 +81,107 @@ Planner OMPL & Dùng chung bộ kiểm tra va chạm; đối chiếu số lần 
 \end{table}
 
 \section{Bộ bài toán}
-\begin{figure}[h]\centering
+\label{sec:bai_toan}
+Bảng~\ref{tab:bai_toan} liệt kê chín bài toán. Tỉ số $c^*/c_{min}$ cho biết vật cản buộc đường tối ưu phải vòng bao xa. Tỉ số này càng gần 1 thì tập informed càng nhỏ khi lời giải tốt lên.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}lccccY@{}}
+\toprule
+\textbf{Bài toán} & $d$ & \textbf{Số hộp} & $c^*$ & $c^*/c_{min}$ & \textbf{Khó khăn chính} \\
+\midrule
+P1, seed 100 & 2 & 50 & 1{,}3106 & 1{,}03 & Nhiều đường vòng, tập informed hẹp \\
+P1, seed 101 & 2 & 50 & 1{,}3958 & 1{,}10 & Nhiều đường vòng \\
+P2, $w=0{,}04$ & 2 & 2 & 1{,}4313 & 1{,}79 & Khe hẹp \\
+P2, $w=0{,}02$ & 2 & 2 & 1{,}4482 & 1{,}81 & Khe hẹp hơn \\
+P2, $w=0{,}01$ & 2 & 2 & 1{,}4566 & 1{,}82 & Khe hẹp nhất \\
+P2, bẫy chữ U & 2 & 3 & 0{,}9384 & 1{,}65 & Phải đi lùi khỏi đích trước \\
+P3, $d=2$ & 2 & 1 & 0{,}9602 & 1{,}20 & Mốc so sánh theo $d$ \\
+P3, $d=3$ & 3 & 1 & 0{,}9602 & 1{,}20 & Số chiều tăng, $c^*$ giữ nguyên \\
+P3, $d=4$ & 4 & 1 & 0{,}9602 & 1{,}20 & Số chiều tăng, $c^*$ giữ nguyên \\
+\bottomrule
+\end{tabularx}
+\caption{Chín bài toán của thực nghiệm chính}
+\label{tab:bai_toan}
+\end{table}
+
+Ở P1 và P2, $c^*$ tính bằng visibility graph và Dijkstra; Hình~\ref{fig:bai_toan} vẽ đường tối ưu tương ứng. Ở P3, hộp có nửa bề dày $a=0{,}05$ và nửa bề rộng $h=0{,}25$, hai đầu mút cách tâm hộp 0,4. Đường tối ưu chỉ lệch theo một tọa độ, nên với mọi $d\ge2$:
+\[ c^*=2\sqrt{(0{,}4-a)^2+h^2}+2a = 0{,}9602. \]
+
+\begin{figure}[H]\centering
 \hinh{problems.pdf}
-\caption{Các bài toán 2D và đường tối ưu tính bằng visibility graph.}
+\caption{Các bài toán 2D và đường tối ưu tính bằng visibility graph}
+\label{fig:bai_toan}
 \end{figure}
-\TODO{Mô tả P1 (clutter, seed 100--101), P2 (khe $w=0.04, 0.02, 0.01$ và bẫy chữ U), P3 (một hộp, $d=2,3,4$, $c^*$ giải tích).}
 
 \section{Kết quả chính}
-\TODO{Chèn \texttt{cost\_time\_<bài toán>.pdf} cho mỗi bài toán, \texttt{time\_first\_box.pdf}, \texttt{success\_vs\_w.pdf}; bảng \texttt{summary.tex}. Nhận xét bằng số.}
+\label{sec:ket_qua}
+\begin{itemize}
+  \item \textbf{Mục tiêu:} trả lời planner nào tìm được lời giải, tìm nhanh tới đâu, và chi phí giảm thế nào theo thời gian.
+  \item \textbf{Cách đọc:} đường cost--time vẽ median của 50 lần chạy, dải mờ là khoảng tin cậy 95\% của median. Lần chạy chưa có lời giải được tính là chi phí vô hạn, không bị loại bỏ.
+  \item \textbf{Kết quả:} \todo{chèn \texttt{cost\_time\_<bài toán>.pdf}, \texttt{time\_first\_box.pdf}, \texttt{success\_vs\_w.pdf} và bảng \texttt{summary.tex}. Với mỗi lớp bài toán viết 1--2 nhận xét, mỗi nhận xét có số.}
+\end{itemize}
 
 \section{Kiểm định thống kê}
-\TODO{Từ \texttt{tests\_cost.csv}, \texttt{tests\_time.csv}: Mann--Whitney U hai phía, hiệu chỉnh Holm, effect size $A_{12}$ \cite{vargha2000}. Chỉ kết luận "A tốt hơn B" khi \texttt{significant = True}.}
+\label{sec:kiem_dinh}
+\begin{itemize}
+  \item \textbf{Mục tiêu:} phân biệt khác biệt thật với dao động ngẫu nhiên giữa các lần chạy.
+  \item \textbf{Xử lý:} với mỗi bài toán, so 10 cặp planner bằng kiểm định Mann--Whitney U hai phía~\cite{mannwhitney1947} trên chi phí cuối và thời gian tới lời giải đầu. Giá trị $p$ của 10 cặp được hiệu chỉnh Holm~\cite{holm1979} ở mức 0,05. Độ lớn khác biệt đo bằng $A_{12}$~\cite{vargha2000}.
+  \item \textbf{Cơ sở lý thuyết:} Mann--Whitney chỉ dùng thứ hạng, nên không cần giả thiết phân phối chuẩn và xử lý được lần chạy chưa giải (xếp cuối). $A_{12}$ là xác suất một lần chạy của planner thứ nhất có giá trị lớn hơn planner thứ hai, cộng một nửa xác suất bằng nhau; 0,5 nghĩa là không khác biệt.
+  \item \textbf{Kết quả:} \todo{từ \texttt{tests\_cost.csv}, \texttt{tests\_time.csv}. Chỉ viết ``A tốt hơn B'' khi \texttt{significant = True}, kèm $p$ sau hiệu chỉnh và $A_{12}$.}
+\end{itemize}
 
 \section{Optimality gap}
-\TODO{Gap median và IQR theo bài toán; giải thích vì sao gap tăng theo $d$ (Hình \texttt{within5\_vs\_d.pdf}).}
+\label{sec:gap}
+Gap được tính là $(c-c^*)/c^*$, luôn không âm vì $c^*$ chính xác và bộ kiểm tra va chạm không bỏ sót.
+
+\todo{Median và IQR của gap theo bài toán; hình \texttt{within5\_vs\_d.pdf} (thời gian để chi phí $\le1{,}05\,c^*$ theo $d$). Đối chiếu với tỉ lệ mật độ mẫu dự đoán 2,5; 7,1; 22,5 lần ở mục~\ref{sec:phs}.}
 
 \section{Scaling và profiling}
-\TODO{Hình \texttt{loglog\_nn\_query.pdf}, \texttt{loglog\_rrt\_total.pdf}: so độ dốc đo được với lý thuyết; Hình \texttt{profile\_breakdown.pdf}: tỷ trọng sampling / nearest-neighbour / collision / phần còn lại. Nêu điểm giao kd-tree -- brute force do hằng số của Python.}
+\label{sec:scaling}
+\begin{itemize}
+  \item \textbf{Mục tiêu:} kiểm tra độ phức tạp ở mục~\ref{sec:do_phuc_tap} và tìm phần tốn thời gian nhất.
+  \item \textbf{Đầu vào:} truy vấn láng giềng với $n$ từ 500 tới 64.000 điểm; RRT* trên miền trống với $N$ từ 1.000 tới 16.000 vòng, 3 seed; đều ở $d=2$ và $d=4$. Profiling chạy trên P1 (seed 100), 5 s, 3 seed.
+  \item \textbf{Dự đoán:} tổng thời gian có độ dốc log--log gần 1 với kd-tree và gần 2 với brute force khi $N$ đủ lớn.
+  \item \textbf{Kết quả:} \todo{chèn ba hình trong \texttt{results/scaling/} (truy vấn láng giềng, tổng thời gian, profiling); nêu độ dốc đo được, số điểm mà kd-tree bắt đầu nhanh hơn, tỉ trọng từng phần.}
+\end{itemize}
 
 \section{Ablation và độ nhạy tham số}
-\TODO{Từ \texttt{figures/ablation}: direct vs rejection vs uniform theo $d$; pruning; $\gamma\in\{0.5,1.1,2,4\}\gamma^*$; r-disc vs k-nearest; số mũ $1/d$ vs $1/(d+1)$.}
+\label{sec:ablation}
+Ablation gồm 10 biến thể trên 4 bài toán (P3 với $d=2,3,4$ và P1 seed 100), 30 lần chạy mỗi cặp, ngân sách 3 s ở 2D và 8 s ở 3D, 4D (Bảng~\ref{tab:ablation}).
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}YY@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Biến thể} & \textbf{Câu hỏi} \\
+\midrule
+Cách lấy mẫu & Trực tiếp, loại bỏ, đều cả miền & Lợi ích đến từ tập informed hay từ cách lấy mẫu? \\
+Tỉa cây & Bật, tắt & Nếu bỏ tỉa cây thì chi phí cuối thay đổi bao nhiêu? \\
+Hệ số bán kính & $\gamma/\gamma^*\in\{0{,}5;\ 1{,}1;\ 2;\ 4\}$ & Dưới ngưỡng lý thuyết thì hội tụ kém đi bao nhiêu? \\
+Tập láng giềng & Bán kính, $k$ gần nhất & Có nhạy với cách chọn láng giềng không? \\
+Số mũ bán kính & $1/d$, $1/(d+1)$ & Sửa đổi của Solovey và cộng sự có ảnh hưởng thực tế không? \\
+\bottomrule
+\end{tabularx}
+\caption{Các thành phần được khảo sát trong ablation}
+\label{tab:ablation}
+\end{table}
+
+Biến thể ``đều cả miền'' vẫn bật tỉa cây, nên nó khác RRT* ở chỗ này. So nó với biến thể trực tiếp cho biết riêng ảnh hưởng của việc lấy mẫu.
+
+\todo{Kết quả từ \texttt{figures/ablation}: mỗi thành phần một nhận xét có số, kèm đoạn ``nếu bỏ thành phần này''.}
 
 \section{So sánh với bài báo}
-\TODO{Đối chiếu xu hướng với Gammell et al.\ 2018 (lợi ích của informed sampling tăng theo $d$); giải thích chênh lệch (Python, ngân sách, bài toán khác).}
+\label{sec:so_bai_bao}
+\todo{Đối chiếu xu hướng với Gammell và cộng sự~\cite{gammell2018}: lợi ích của informed sampling theo $d$. Giải thích chênh lệch: Python, ngân sách, bài toán khác.}
 
 \section{Đã thử nhưng không áp dụng}
-\todo{Mỗi gói ghi 1--2 dòng: phương án đã thử, kết quả đo, lý do bỏ. Ví dụ: kd-tree duyệt từng lá (chậm gấp $\sim$2 lần so với gom lá); AORRTC của OMPL (treo khi dùng MotionValidator Python); kiểm tra cạnh bằng rời rạc hóa (phụ thuộc độ phân giải, có thể cắt góc).}
+\label{sec:da_thu}
+\begin{itemize}
+  \item \textbf{AORRTC của OMPL:} có trong bản pip 2.0.3 nhưng bị treo khi dùng bộ kiểm tra cạnh viết bằng Python, nên bị loại khỏi so sánh.
+  \item \textbf{AIT*, EIT*:} không có trong bản Python của OMPL 2.0.3, nên báo cáo không đưa ra so sánh định lượng.
+  \item \textbf{Duyệt kd-tree từng lá khi truy vấn bán kính:} chậm hơn cách gom lá rồi tính khoảng cách một lần. \todo{số đo}
+  \item \todo{Mỗi gói bổ sung 1--2 dòng: phương án, kết quả đo, lý do bỏ.}
+\end{itemize}

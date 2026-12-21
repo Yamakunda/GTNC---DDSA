@@ -14,7 +14,8 @@
 \begin{itemize}
   \item Cài đặt bằng Python nên hằng số lớn; thời gian tuyệt đối không so trực tiếp được với C++.
   \item Robot là điểm, vật cản là hộp trục song song, chi phí là độ dài $L_2$, không có ràng buộc động lực học.
-  \item Planner OMPL chỉ tái lập được theo tiến trình vì seed chỉ đặt được một lần.
+  \item Từng lần chạy của planner OMPL không tái lập được, vì seed chỉ đặt được một lần mỗi tiến trình.
+  \item Các bài toán chỉ có tối đa 4 chiều, nên chưa kiểm chứng được xu hướng ở số chiều của tay máy thật.
 \end{itemize}
 
 \section{Hướng phát triển}

@@ -1,5 +1,5 @@
 % Báo cáo BTL CO5115 - Informed & batch sampling-based planning
-% Biên dịch bằng XeLaTeX: xelatex main && bibtex main && xelatex main && xelatex main
+% Biên dịch: make report ở thư mục gốc repo (XeLaTeX, chạy kèm bibtex)
 % (Overleaf: Menu -> Compiler -> XeLaTeX). Bố cục theo mẫu báo cáo HCMUT: bìa trường,
 % header logo, footer số trang, bảng phân công ngay sau mục lục, mỗi gói viết chương của mình.
 \documentclass[a4paper,11pt]{report}
@@ -47,6 +47,7 @@
 \newtheorem{theorem}{Định lý}[chapter]
 \newtheorem{lemma}[theorem]{Bổ đề}
 \newtheorem{proposition}[theorem]{Mệnh đề}
+\renewcommand{\proofname}{Chứng minh}
 \renewcommand{\contentsname}{Mục lục}
 \renewcommand{\listfigurename}{Danh sách hình}
 \renewcommand{\listtablename}{Danh sách bảng}

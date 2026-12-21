@@ -1,145 +1,174 @@
-# Informed & batch sampling-based planning – BTL CO5115 (HK261)
+# CO5115 – Informed & batch sampling-based planning
 
-Nhóm tự cài **RRT\*** và **Informed RRT\*** bằng Python, rồi so với **RRT-Connect, Informed RRT\*, BIT\*, SORRT\*** của OMPL trên 3 lớp bài toán trong R²–R⁴. Đủ metric và quy chuẩn thống kê của đề.
+Repo này là bài tập lớn môn Giải thuật nâng cao (HK261, chủ đề 1). Nhóm tự cài **RRT\*** và **Informed RRT\*** bằng Python, rồi so với RRT-Connect, Informed RRT\* và BIT\* của thư viện OMPL trên 3 lớp bài toán trong R²–R⁴. Mọi planner dùng chung một bộ kiểm tra va chạm và một bộ chạy thực nghiệm.
 
-| Gói | Phụ trách | Câu hỏi chính |
-|---|---|---|
-| [A – Nền tảng](goi/A/README.md) | Không gian cấu hình, bài toán, cầu nối OMPL, benchmark, tái lập | So sánh có công bằng và tái lập được không? |
-| [B – RRT\*](goi/B/README.md) | Kd-tree, RRT\*, scaling, profiling | RRT\* hội tụ tới đâu; thời gian đi vào đâu? |
-| [C – Informed RRT\*](goi/C/README.md) | Lấy mẫu PHS, Informed RRT\*, kiểm chứng lý thuyết, ablation | Informed sampling giúp bao nhiêu, theo số chiều? |
-| [D – Thực nghiệm](goi/D/README.md) | c\* chính xác, thống kê, đồ thị, mở rộng | Kết luận nào có ý nghĩa thống kê? |
+Công việc chia thành 4 gói, mỗi thành viên nhận một gói:
 
-Người nhận từng gói ghi trong [CONTRIBUTING.md](CONTRIBUTING.md). Cách làm việc chung (nhánh, commit, PR) cũng ở đó.
+| Gói | Tài liệu | Nội dung | Câu hỏi trả lời |
+|---|---|---|---|
+| A – Nền tảng | [`goi/A`](goi/A/) | Không gian cấu hình, bài toán, cầu nối OMPL, benchmark, tái lập | So sánh có công bằng và tái lập được không? |
+| B – RRT\* | [`goi/B`](goi/B/) | Kd-tree, RRT\*, scaling, profiling | RRT\* hội tụ nhanh tới đâu, thời gian đi vào đâu? |
+| C – Informed RRT\* | [`goi/C`](goi/C/) | Lấy mẫu PHS, Informed RRT\*, kiểm chứng lý thuyết, ablation | Informed sampling giúp bao nhiêu, theo số chiều? |
+| D – Thực nghiệm | [`goi/D`](goi/D/) | c\* chính xác, thống kê, đồ thị, mở rộng | Kết luận nào có ý nghĩa thống kê? |
+
+Ai nhận gói nào và cách làm việc chung (nhánh, commit, PR) nằm trong [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Kiến trúc
 
 ```
- configs/*.yaml ──► bench/run.py ──(spawn pool, seed = seed_base + run)──► results/<tên>/
-                        │                                                runs.parquet
-                        ▼                                                events.parquet
-            ┌──────── Problem (P1 | P2 | P3) ─────────┐                  problems.json
-            │   BoxWorld: is_valid / segment_valid    │                  meta.json (máy, phiên bản)
-            │   bộ đếm state_checks, edge_checks      │                        │
-            └────────┬────────────────────┬───────────┘                        ▼
-                     │ dùng chung          │ dùng chung              analysis/stats.py
-          ┌──────────▼─────────┐  ┌───────▼────────────────┐        analysis/make_figures.py
-          │ planner tự cài     │  │ ompl_bridge.py         │                 │
-          │ RRT* ◄── kd-tree   │  │ RRTConnect, RRTstar,   │                 ▼
-          │ Informed RRT*      │  │ InformedRRTstar,       │        figures/<tên>/*.pdf, summary.tex
-          │   ◄── PHS sampler  │  │ BITstar, SORRTstar     │                 │
-          └────────────────────┘  └────────────────────────┘                 ▼
-                     reference/visibility.py ──► c* chính xác ──►    report/ (XeLaTeX)
+Chạy     : configs/*.yaml ─► bench/run.py ─► planner tự cài | planner OMPL ─► results/<tên>/*.parquet
+                                                    │               │
+                                                    └── BoxWorld ───┘  (chung bộ kiểm tra va chạm, bộ đếm)
+Phân tích: results/<tên>/ + c* (reference/) ─► check.py ─► stats.py ─► make_figures.py ─► figures/ ─► report/
 ```
 
 | Thành phần | Phiên bản | Vai trò |
 |---|---|---|
-| Python | 3.10–3.13 (khuyến nghị 3.12) | Toàn bộ mã |
-| NumPy, SciPy | theo `pyproject.toml` | Tính toán vector, kiểm định |
-| OMPL | 2.0.3 (pip, bindings nanobind) | Planner tham chiếu C++ |
-| pandas + pyarrow | – | Lưu kết quả dạng parquet |
-| matplotlib | – | Đồ thị, animation |
-| pytest + hypothesis | – | 29 test, kiểm thử dựa trên tính chất |
+| Python | 3.10–3.13 (khuyến nghị 3.12) | Toàn bộ mã nguồn |
+| NumPy, SciPy, statsmodels | theo `pyproject.toml` | Tính toán vector, kiểm định thống kê |
+| OMPL | 2.0.3 (bản pip) | Planner tham chiếu viết bằng C++ |
+| pandas + pyarrow | theo `pyproject.toml` | Lưu kết quả dạng parquet |
+| matplotlib | theo `pyproject.toml` | Đồ thị, animation |
+| pytest + hypothesis | theo `pyproject.toml` | 29 test |
 
 ## 1. Chuẩn bị
 
-Cần: Git, Python 3.12, Linux hoặc macOS 15+. Windows dùng WSL2 (OMPL không có wheel Windows). `make anim` cần thêm ffmpeg.
+Bạn cần cài sẵn:
+
+- **Python 3.12** và **Git**, trên Linux hoặc macOS 15 trở lên. Windows dùng WSL2, vì OMPL không có bản cài cho Windows.
+- **`make`** và **`bash`**. macOS và Linux có sẵn.
+- **ffmpeg**, chỉ khi chạy `make anim`.
+- **XeLaTeX** (TeX Live hoặc MacTeX), chỉ khi biên dịch báo cáo trên máy.
 
 ```bash
 git clone https://github.com/Yamakunda/GTNC---DDSA.git
 cd GTNC---DDSA
-python3.12 -m venv .venv && source .venv/bin/activate
+python3.12 -m venv .venv
+source .venv/bin/activate
 pip install -e ".[dev,ompl]"
 ```
 
-## 2. Kiểm tra
+Các lệnh bên dưới đều chạy ở thư mục gốc repo, với `.venv` đã kích hoạt.
+
+## 2. Kiểm tra cài đặt
 
 ```bash
-make test            # 29 passed, ~2–3 phút
-make smoke JOBS=4    # chạy thử cả pipeline, ~1 phút
+make test            # 29 passed
+make smoke JOBS=4    # chạy thử cả pipeline với 3 lần/planner, khoảng 1 phút
 ```
 
-Mở `figures/smoke/cost_time_P3_box_d4.png`: thấy 5 đường cost–time là đã thông.
+Mở `figures/smoke/cost_time_P3_box_d4.png`. Nếu thấy đường cost–time của 5 planner là cả pipeline đã thông.
 
-## 3. Chạy lại toàn bộ kết quả
+## 3. Kết quả thực nghiệm
 
-| Lệnh | Việc | Ra ở đâu | Thời gian (8 lõi) |
-|---|---|---|---|
-| `make tune` | Chỉnh tham số trên seed 0–9 (tách khỏi tập báo cáo) | `results/tune/` | 10 phút |
-| `make main JOBS=8` | Thực nghiệm chính: 9 bài toán × 5 planner × 50 lần | `results/main/` | ~30 phút |
-| `make ablation JOBS=8` | Cách lấy mẫu, tỉa cây, γ, số mũ bán kính | `results/ablation/` | ~30 phút |
-| `make extension JOBS=8` | BIT\*, SORRT\*, RRT\* của OMPL so với bản tự cài | `results/extension/` | ~15 phút |
-| `make scaling` | Log–log kd-tree / brute force, profiling | `results/scaling/` | ~10 phút |
-| `make phs` | Kiểm chứng công thức xác suất PHS | `results/phs/` | 1 phút |
-| `make check-results` | Kiểm tra kết quả: đủ lần chạy, đường đi hợp lệ, chi phí ≥ c\*, khớp manifest | – | vài giây |
-| `make figures` | Bảng và đồ thị cho báo cáo (tự kiểm tra `results/main` trước) | `figures/<tên>/` | 1 phút |
-| `make anim` | Animation MP4 cho video | `video/` | 2 phút |
+Kết quả không nằm trong repo. Có hai cách để có kết quả.
 
-`make all` chạy tất cả theo thứ tự.
+### Cách 1: dùng bản kết quả của nhóm
 
-### Kiểm tra kết quả (giống `make check-data` của repo Data Engineering)
-
-Kết quả benchmark phụ thuộc thời gian, nên chạy lại không ra cùng byte. Vì vậy cả nhóm phân tích **chung một bản** do gói A chạy ở ngày 3:
+Chép các thư mục kết quả từ thư mục chung `04_Ket_qua_chia_se/` vào `results/`, rồi kiểm tra bản vừa chép:
 
 ```bash
-# Gói A, sau khi make main xong và check-results đạt:
-make manifest                     # ghi scripts/results.manifest (SHA-256 + số dòng từng file)
-git add scripts/results.manifest && git commit -m "goi-a: chốt kết quả main"
-# rồi chép results/ sang 04_Ket_qua_chia_se/
+make check-results
+```
 
-# Các gói khác, sau khi chép results/ từ 04_Ket_qua_chia_se/ về:
-make check-results                # OK = đang dùng đúng bản đã chốt; LỆCH = chép lại
-``` `meta.json` trong mỗi thư mục kết quả ghi CPU, hệ điều hành và phiên bản thư viện.
+Dùng cách này thì bảng và đồ thị sẽ giống số liệu trong báo cáo. Bước đối chiếu SHA-256 chỉ có tác dụng sau khi gói A chốt kết quả và commit `scripts/results.manifest`.
 
-## 4. Các lệnh hữu ích
+### Cách 2: tự chạy lại từ đầu
 
-| Muốn | Lệnh |
+| Lệnh | Việc | Kết quả ở | Thời gian ước tính (8 lõi) |
+|---|---|---|---|
+| `make tune JOBS=8` | Chỉnh tham số trên seed 0–9, tách khỏi tập báo cáo | `results/tune/` | 10 phút |
+| `make main JOBS=8` | Thực nghiệm chính: 9 bài toán × 5 planner × 50 lần | `results/main/` | 30 phút |
+| `make ablation JOBS=8` | Cách lấy mẫu, tỉa cây, γ, số mũ bán kính | `results/ablation/` | 30 phút |
+| `make extension JOBS=8` | BIT\*, SORRT\*, RRT\* của OMPL so với bản tự cài | `results/extension/` | 15 phút |
+| `make scaling` | Log–log kd-tree và brute force, profiling | `results/scaling/` | 10 phút |
+| `make phs` | Kiểm chứng công thức xác suất của tập informed | `results/phs/` | 1 phút |
+
+`make all` chạy lần lượt test, các thực nghiệm trên (trừ `tune`), đồ thị và animation. Trên macOS, thêm `caffeinate -i` trước lệnh chạy lâu để máy không ngủ.
+
+Ngân sách của mỗi lần chạy tính bằng giây, nên chạy lại sẽ cho số liệu lệch nhẹ so với báo cáo. Chi tiết về các file kết quả và cách chốt bản dùng chung nằm trong [results/README.md](results/README.md).
+
+## 4. Xem kết quả
+
+```bash
+make figures         # kiểm tra results/main, rồi sinh bảng và đồ thị vào figures/
+make anim            # animation cho video, vào video/
+make report          # biên dịch report/main.pdf
+```
+
+| Muốn xem | Mở file |
 |---|---|
-| Chạy test của một gói | `pytest tests/test_phs.py -v` |
-| Chạy một config với ít lần chạy | `python -m ipp.bench.run configs/main.yaml --runs 2 --budget-scale 0.2 --out results/try` |
-| Xem bảng tóm tắt | `python -m ipp.analysis.make_figures results/smoke` → `figures/smoke/summary.csv` |
-| Animation một planner | `python -m ipp.viz.animate --planner informed --problem clutter --out video/irrt.mp4` |
-| Biên dịch báo cáo | `cd report && xelatex main && bibtex main && xelatex main && xelatex main` |
-| Kiểm tra một thư mục kết quả | `make check-results DIRS=results/ablation` |
-| Tìm chỗ còn thiếu | `grep -rn "todo\|TODO" report/ goi/` |
-| Xóa kết quả | `make clean` |
+| Bảng tổng hợp: tỉ lệ thành công, thời gian, chi phí, gap | `figures/main/summary.csv` |
+| Đường cost–time từng bài toán | `figures/main/cost_time_<bài toán>.pdf` |
+| Kiểm định thống kê từng cặp planner | `figures/main/tests_cost.csv`, `tests_time.csv` |
+| Lợi ích của informed sampling theo số chiều | `figures/main/within5_vs_d.pdf` |
+| Độ phức tạp đo được, tỉ trọng thời gian | `results/scaling/*.pdf` |
 
-## 5. Quy ước kỹ thuật
+Cách viết và phân công từng mục của báo cáo nằm trong [report/README.md](report/README.md).
 
-Các quyết định đã chốt và lý do nằm trong mục "Quyết định đã chốt" của mỗi `goi/<X>/README.md`. Những điểm ảnh hưởng tới cả nhóm:
+## 5. Chạy test
 
-- Vật cản là phần trong **mở** của hộp. Cạnh được kiểm tra chính xác (slab test), nên không có tham số độ phân giải. OMPL dùng chung hàm này.
-- Bán kính RRT\*: `r_n = min(γ (log n / n)^(1/d), η)`, `γ = 1.1 γ*`, `η = 0.2 ×` đường chéo miền.
-- Luôn báo cáo kèm số lần kiểm tra va chạm. Đại lượng này không phụ thuộc ngôn ngữ, nên dùng được khi so Python với C++.
-- AIT\*/EIT\* chưa có trong bản pip của OMPL; AORRTC treo khi dùng MotionValidator Python.
+```bash
+make test            # toàn bộ
+make test GOI=b      # chỉ test của gói B (a | b | c | d)
+```
 
-## 6. Cấu trúc repo
+## 6. Dọn dẹp
+
+```bash
+make clean           # XÓA toàn bộ results/, figures/ và video/ đã sinh
+```
+
+Chép kết quả cần giữ sang `04_Ket_qua_chia_se/` trước khi chạy lệnh này.
+
+## Các lệnh hữu ích khác
+
+| Lệnh | Tác dụng |
+|---|---|
+| `make help` | Danh sách mọi lệnh `make` |
+| `python -m ipp.bench.run configs/main.yaml --runs 2 --budget-scale 0.2 --out results/try` | Chạy thử một config với ít lần chạy |
+| `python -m ipp.analysis.make_figures results/smoke` | Sinh bảng và đồ thị cho một thư mục kết quả |
+| `make check-results DIRS=results/ablation` | Kiểm tra một thư mục kết quả |
+| `python -m ipp.viz.animate --planner informed --problem clutter --out video/irrt.mp4` | Animation một planner |
+| `grep -rnE '\\(todo\|TODO)\{' report/chapters report/main.tex` | Tìm chỗ còn thiếu trong báo cáo |
+
+## Quy ước kỹ thuật
+
+- Vật cản là phần trong **mở** của hộp. Cạnh được kiểm tra chính xác, không rời rạc hóa, nên không có tham số độ phân giải.
+- Goal là một điểm. Planner tự cài đưa goal vào cây bằng goal bias 5%, chỉ trước khi có lời giải.
+- Bán kính RRT\*: `r_n = min(γ (log n / n)^(1/d), η)`, với `γ = 1,1 γ*` và `η = 0,2 ×` đường chéo miền.
+- Thời gian phụ thuộc máy và ngôn ngữ, nên luôn báo cáo kèm số lần kiểm tra va chạm.
+- OMPL chỉ cho đặt seed một lần mỗi tiến trình, nên kết quả của planner OMPL không tái lập theo từng lần chạy.
+- AIT\*/EIT\* không có trong bản pip của OMPL 2.0.3. AORRTC bị treo khi dùng MotionValidator viết bằng Python.
+
+Tham số đã chốt và lý do nằm ở mục "Quyết định đã chốt" trong README của từng gói.
+
+## Cấu trúc repo
 
 ```
 .
-├── README.md                ← bạn đang đọc
-├── CONTRIBUTING.md          ← ai làm gì, nhánh, commit, PR, quy ước đặt tên
-├── goi/
-│   ├── A/ B/ C/ D/README.md ← tóm tắt kết quả, quyết định đã chốt, file, lệnh chạy của từng gói
-│   └── VIDEO.md             ← kịch bản video (Bước | Hiện gì | Nói gì) + câu hỏi có thể bị hỏi
-├── src/ipp/
-│   ├── geometry/            BoxWorld, kiểm tra va chạm, bộ đếm            (A)
-│   ├── problems/            P1 clutter, P2 khe hẹp + bẫy chữ U, P3 hộp R^d (A)
-│   ├── planners/            base, rrt_star (B), informed_rrt_star (C), ompl_bridge (A)
-│   ├── spatial/             kd-tree, brute force                          (B)
-│   ├── sampling/            lấy mẫu PHS                                   (C)
-│   ├── reference/           c* bằng visibility graph                      (D)
-│   ├── bench/               runner song song                              (A)
-│   ├── analysis/            stats, make_figures (D); scaling (B); phs_check (C)
-│   └── viz/                 animation                                     (C)
-├── configs/                 smoke, tune, main (A); ablation (C); extension (D)
-├── scripts/results.manifest ← SHA-256 của bản kết quả đã chốt (gói A ghi sau ngày 3)
-├── tests/                   29 test, đầu mỗi file ghi gói phụ trách
-├── report/                  XeLaTeX theo mẫu HCMUT, xem report/README.md
-├── .github/                 CI + mẫu pull request
-├── results/ figures/ video/ ← sinh ra khi chạy, không commit
-└── Makefile, pyproject.toml
+├── goi/<X>/                    # tài liệu của từng gói: A | B | C | D
+│   ├── README.md               #   kết quả, quyết định đã chốt, các file, lệnh chạy
+│   └── VIDEO.md                #   kịch bản video và câu hỏi có thể bị hỏi
+├── src/ipp/                    # thư viện chung, mỗi thư mục con do một gói phụ trách
+│   ├── geometry/  problems/  bench/      # A: va chạm, bài toán P1–P3, runner và kiểm tra kết quả
+│   ├── spatial/                          # B: kd-tree, brute force
+│   ├── sampling/  viz/                   # C: lấy mẫu PHS, animation
+│   ├── reference/                        # D: c* bằng visibility graph
+│   ├── planners/                         # base, ompl_bridge (A); rrt_star (B); informed_rrt_star (C)
+│   └── analysis/                         # scaling (B); phs_check (C); stats, make_figures (D)
+├── tests/goi_<x>/              # test của từng gói: goi_a | goi_b | goi_c | goi_d
+├── configs/                    # smoke, tune, main (A); ablation (C); extension (D)
+├── results/                    # kết quả (không đưa vào repo), xem results/README.md
+├── report/                     # báo cáo XeLaTeX, xem report/README.md
+├── .github/                    # CI và mẫu pull request
+├── Makefile  pyproject.toml
+├── CLAUDE.md                   # ngữ cảnh cho Claude Code
+└── CONTRIBUTING.md             # quy ước làm việc của nhóm
 ```
 
-## 7. Khai báo sử dụng AI (mục 5.4 của đề)
+Mã nguồn giữ trong một gói Python `ipp` thay vì tách theo thành viên, vì các phần kế thừa và gọi lẫn nhau: Informed RRT\* (C) kế thừa RRT\* (B), và cả hai dùng BoxWorld (A).
 
-Bộ mã khởi đầu được soạn với sự hỗ trợ của Claude (Anthropic). Mỗi thành viên phải đọc, chạy test, chỉnh sửa và tự giải thích được phần mình phụ trách. Phạm vi sử dụng AI ghi trong bảng phân công ở đầu báo cáo.
+## Khai báo sử dụng AI
+
+Bộ mã khởi đầu, tài liệu hướng dẫn và bản nháp báo cáo được soạn với sự hỗ trợ của Claude (Anthropic). Mỗi thành viên phải đọc, chạy test, chỉnh sửa và giải thích được phần mình phụ trách. Phạm vi sử dụng AI ghi trong bảng phân công ở đầu báo cáo.

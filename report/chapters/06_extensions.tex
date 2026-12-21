@@ -1,8 +1,18 @@
-% Gói viết: Gói D – thực nghiệm, thống kê - 2-3 trang - bonus +1
-\chapter{Mở rộng: nút cổ chai của planner và planner batch/informed khác}
+% Gói viết: Gói D – thực nghiệm, thống kê. Bonus +1. Chờ results/scaling và results/extension.
+\chapter{Mở rộng: planner theo lô và nút cổ chai}
+\label{chap:mo_rong}
 \section{Động cơ từ profiling}
-\TODO{Tỷ trọng nearest-neighbour và collision checking (từ 5.6) - liên hệ VAMP/FCIT*: khi kiểm tra cạnh rẻ đi nhờ SIMD thì cấu trúc láng giềng trở thành nút cổ chai.}
-\section{So sánh BIT*, SORRT*, RRT* (OMPL) với Informed RRT* tự cài}
-\TODO{Kết quả \texttt{figures/extension}; lưu ý AIT*/EIT* chưa có trong Python bindings bản pip, AORRTC bị treo khi dùng MotionValidator viết bằng Python.}
-\section{(Nếu kịp) MotionBenchMaker Panda 7-DoF với VAMP}
-\TODO{Chỉ viết nếu cài được \texttt{vamp-planner} trong 1 giờ ở ngày 3.}
+VAMP~\cite{thomason2024} tăng tốc kiểm tra va chạm bằng lệnh SIMD, còn FCIT*~\cite{wilson2025} bỏ hẳn cấu trúc tìm láng giềng. Hai hướng này xuất phát từ cùng một câu hỏi: khi một phần của planner rẻ đi thì phần nào trở thành nút cổ chai. Mục~\ref{sec:scaling} đo tỉ trọng đó cho bản cài của nhóm.
+
+\todo{Tỉ trọng tìm láng giềng và kiểm tra va chạm từ mục~\ref{sec:scaling}; kết luận phần nào nên tối ưu trước.}
+
+\section{So sánh với BIT*, SORRT*, RRT* của OMPL}
+\begin{itemize}
+  \item \textbf{Mục tiêu:} xem tìm kiếm theo lô (BIT*) và sắp thứ tự mẫu (SORRT*) giúp thêm bao nhiêu so với Informed RRT* tự cài.
+  \item \textbf{Đầu vào:} P1 (seed 100) và P3 ($d=2$, $d=4$), 30 lần chạy mỗi cặp, ngân sách 5 s ở 2D và 15 s ở 4D.
+  \item \textbf{Giới hạn so sánh:} bản tự cài viết bằng Python, OMPL viết bằng C++. Vì vậy so theo số lần kiểm tra va chạm, không kết luận từ thời gian tuyệt đối.
+  \item \textbf{Kết quả:} \todo{từ \texttt{figures/extension}, kèm kiểm định như mục~\ref{sec:kiem_dinh}.}
+\end{itemize}
+
+\section{MotionBenchMaker Panda 7 bậc tự do với VAMP}
+\todo{Chỉ viết nếu cài được \texttt{vamp-planner} trong 1 giờ ở ngày 3. Nếu không, xóa mục này và nêu ở hướng phát triển.}

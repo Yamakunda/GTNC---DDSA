@@ -1,35 +1,105 @@
-% Người viết: 3.1, 3.2, 3.5 - Gói B – RRT*, kd-tree; 3.3, 3.4 - Gói C – Informed RRT*, lý thuyết
+% Người viết: 3.1, 3.2, 3.5 - Gói B; 3.3, 3.4 - Gói C. BẢN NHÁP: người phụ trách đọc, kiểm chứng và sửa.
 \chapter{Thuật toán}
+Mỗi thuật toán tự cài được trình bày theo cùng một khung: mục tiêu, đầu vào, xử lý, cơ sở lý thuyết, tham số đã chốt, kiểm chứng.
 
 \section{RRT và RRT-Connect (baseline)}
-\TODO{Ngắn: mở rộng cây ngẫu nhiên; RRT-Connect hai cây, dừng ở lời giải đầu, không tối ưu.}
+RRT~\cite{lavalle1998} dựng một cây từ $x_{start}$. Mỗi vòng, thuật toán lấy một mẫu ngẫu nhiên, tìm đỉnh gần nhất trong cây và đi về phía mẫu một bước dài tối đa $\eta$. Cạnh đã thêm không bao giờ bị sửa. RRT-Connect~\cite{kuffner2000} dựng hai cây từ hai đầu và cố nối chúng lại sau mỗi lần mở rộng. Nó dừng ở lời giải đầu tiên, nên là mốc so sánh tốt cho thời gian tới lời giải đầu, nhưng không cải thiện chi phí. Báo cáo dùng bản cài của OMPL.
 
 \section{RRT*}
-\begin{algorithm}[h]
-\caption{RRT* (một vòng lặp) - khớp với \texttt{src/ipp/planners/rrt\_star.py}}
+\label{sec:rrtstar}
+\begin{itemize}
+  \item \textbf{Mục tiêu:} giữ khả năng khám phá nhanh của RRT, đồng thời để chi phí hội tụ về $c^*$~\cite{karaman2011}.
+  \item \textbf{Đầu vào:} bài toán $(X, x_{start}, x_{goal})$, bộ kiểm tra va chạm, ngân sách thời gian, seed.
+  \item \textbf{Xử lý:} Thuật toán~\ref{alg:rrtstar} mô tả một vòng lặp, khớp với hàm \texttt{RRTStar.solve}. So với RRT có hai bước mới:
+  \begin{enumerate}
+    \item \textbf{ChooseParent:} nối $x_{new}$ với láng giềng cho chi phí từ gốc nhỏ nhất, thay vì láng giềng gần nhất. Ứng viên được sắp theo chi phí và phép duyệt dừng ở cạnh hợp lệ đầu tiên, nên không phải kiểm tra mọi cạnh.
+    \item \textbf{Rewire:} nếu đi qua $x_{new}$ rẻ hơn đường hiện tại tới một láng giềng, đổi cha của láng giềng đó và lan truyền mức giảm chi phí xuống cây con.
+  \end{enumerate}
+\end{itemize}
+
+\begin{algorithm}[H]
+\caption{Một vòng lặp của RRT*}
+\label{alg:rrtstar}
 $x_{rand} \gets$ \textsc{Sample}()\;
 $x_{nearest} \gets$ \textsc{Nearest}$(T, x_{rand})$; $x_{new} \gets$ \textsc{Steer}$(x_{nearest}, x_{rand}, \eta)$\;
 \If{\textsc{Valid}$(x_{new})$}{
-  $X_{near} \gets$ \textsc{Near}$(T, x_{new}, r_n)$, \quad $r_n = \min\{\gamma(\log n/n)^{1/d}, \eta\}$\;
-  \tcp{ChooseParent: duyệt theo chi phí tăng dần, dừng ở cạnh hợp lệ đầu tiên}
+  $r_n \gets \min\{\gamma(\log n/n)^{1/d}, \eta\}$\;
+  $X_{near} \gets$ \textsc{Near}$(T, x_{new}, r_n)\cup\{x_{nearest}\}$\;
+  \tcp{ChooseParent}
   \ForEach{$x \in X_{near}$ theo $cost(x)+\|x-x_{new}\|$ tăng dần}{
-    \If{\textsc{SegmentValid}$(x, x_{new})$}{ $parent(x_{new}) \gets x$; \textbf{break}}
+    \If{\textsc{SegmentValid}$(x, x_{new})$}{thêm $x_{new}$ vào $T$ với $parent(x_{new}) \gets x$; \textbf{break}}
   }
+  \lIf{không có cạnh nào hợp lệ}{bỏ qua vòng lặp này}
   \tcp{Rewire}
   \ForEach{$x \in X_{near}$}{
     \If{$cost(x_{new})+\|x_{new}-x\| < cost(x)$ \textbf{and} \textsc{SegmentValid}$(x_{new}, x)$}{
-      $parent(x) \gets x_{new}$; lan truyền độ giảm chi phí xuống cây con của $x$\;
+      $parent(x) \gets x_{new}$; lan truyền mức giảm chi phí xuống cây con của $x$\;
     }
   }
 }
 \end{algorithm}
-\TODO{Giải thích goal bias, cách đưa goal vào cây, lựa chọn r-disc / k-nearest.}
+
+\begin{itemize}
+  \item \textbf{Cơ sở lý thuyết:} bán kính $r_n$ giảm dần để số láng giềng trung bình chỉ tăng theo $\log n$, nhưng phải giảm đủ chậm để giữ tính tối ưu tiệm cận. Điều kiện của $\gamma$ nằm ở mục~\ref{sec:pc_ao}.
+  \item \textbf{Đưa goal vào cây:} goal là một điểm, nên mẫu ngẫu nhiên không bao giờ trúng. Trước khi có lời giải, 5\% số mẫu lấy đúng $x_{goal}$. Khi goal đã nằm trong cây, nó là một đỉnh bình thường và chi phí của nó giảm dần nhờ rewire; goal bias được tắt.
+  \item \textbf{Tham số đã chốt:} Bảng~\ref{tab:tham_so_rrt}.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.6cm}Y@{}}
+\toprule
+\textbf{Tham số} & \textbf{Giá trị} & \textbf{Nguồn} \\
+\midrule
+Bước $\eta$ & $0{,}2\times$ đường chéo miền & Theo quy ước mặc định của OMPL, để so sánh công bằng \\
+Hệ số bán kính $\gamma$ & $1{,}1\,\gamma^*$ & Trên ngưỡng AO của Karaman và Frazzoli~\cite{karaman2011}; mức dư 10\% là quy ước của nhóm \\
+Láng giềng & Trong bán kính $r_n$ & Bài báo gốc; biến thể $k$ láng giềng gần nhất nằm trong ablation \\
+Goal bias & 5\%, tắt khi có lời giải & Quy ước của nhóm; $\{2\%, 5\%, 10\%\}$ được thử trên tập chỉnh \\
+\bottomrule
+\end{tabularx}
+\caption{Tham số của RRT*}
+\label{tab:tham_so_rrt}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Kiểm chứng và kết quả:} test \texttt{tests/goi\_b/} chạy 3.000 vòng với ba cấu hình (bán kính, $k$ láng giềng gần nhất, brute force) và xác nhận bốn bất biến ở mục~\ref{sec:tinh_dung}. Kết quả hội tụ ở mục~\ref{sec:ket_qua} và \ref{sec:gap}.
+\end{itemize}
 
 \section{Informed RRT*}
-\TODO{Tập informed $X_{PHS}$; lấy mẫu trực tiếp $x = C L x_{ball} + x_{centre}$ (ghi công thức $C$ từ SVD, $L$); quy tắc dùng rejection khi PHS lớn hơn miền; tỉa cây theo $cost(v)+\|v-x_{goal}\|>c_{best}$ và lập luận không tạo đỉnh mồ côi (docstring của \texttt{informed\_rrt\_star.py}).}
+\label{sec:irrtstar}
+\begin{itemize}
+  \item \textbf{Mục tiêu:} sau khi có lời giải, chỉ lấy mẫu ở nơi còn có thể cải thiện nó~\cite{gammell2014}.
+  \item \textbf{Đầu vào:} như RRT*, thêm $c_{best}$ hiện tại.
+  \item \textbf{Xử lý:} trước khi có lời giải, thuật toán chạy giống hệt RRT*. Sau đó có hai thay đổi:
+  \begin{enumerate}
+    \item \textbf{Lấy mẫu trong tập informed} (hàm \texttt{InformedSampler.sample}). Tập này là
+    \[ X_{PHS}=\{x\in\mathbb{R}^d:\ \|x-x_{start}\|+\|x_{goal}-x\|\le c_{best}\}, \]
+    một ellipsoid tròn xoay (prolate hyperspheroid, PHS) có hai tiêu điểm là $x_{start}$ và $x_{goal}$. Mẫu đều trong PHS được tạo trực tiếp:
+    \[ x = C\,L\,x_{ball} + \tfrac12(x_{start}+x_{goal}),\qquad L=\mathrm{diag}\left(\tfrac{c_{best}}2,\ \tfrac{\sqrt{c_{best}^2-c_{min}^2}}2,\dots\right), \]
+    với $x_{ball}$ phân phối đều trong hình cầu đơn vị và $C$ là ma trận quay đưa trục thứ nhất về hướng $x_{goal}-x_{start}$. $C$ lấy từ phân tích SVD của $a_1e_1^\top$, $a_1=(x_{goal}-x_{start})/c_{min}$, và chỉ tính một lần.
+    \item \textbf{Tỉa cây} (hàm \texttt{\_prune}). Mỗi khi $c_{best}$ giảm từ 1\% trở lên so với lần tỉa trước, bỏ mọi đỉnh có $cost(v)+\|v-x_{goal}\|>c_{best}$ rồi dựng lại kd-tree.
+  \end{enumerate}
+  Hai trường hợp đặc biệt: mẫu rơi ra ngoài miền thì lấy lại; nếu PHS có thể tích lớn hơn miền thì lấy mẫu đều trong miền và loại điểm nằm ngoài PHS.
+  \item \textbf{Cơ sở lý thuyết:} phép biến đổi $x_{ball}\mapsto x$ là affine nên giữ tính đều. Mọi điểm cải thiện được lời giải đều nằm trong PHS (Bổ đề~\ref{lem:informed}).
 
-\section{BIT* và SORRT* (bản của OMPL, dùng làm tham chiếu)}
-\TODO{Mô tả ý tưởng: tìm kiếm theo lô trên random geometric graph, hàng đợi cạnh theo $g+\hat c+\hat h$; SORRT* là Informed RRT* lấy mẫu có thứ tự. Không tự cài.}
+  Tỉa cây không làm hỏng cây. Nếu $u$ là con của $v$ thì
+  \[ cost(u)+\|u-x_{goal}\| = cost(v)+\|v-u\|+\|u-x_{goal}\|\ \ge\ cost(v)+\|v-x_{goal}\|, \]
+  nên khi $v$ bị tỉa, mọi con cháu của $v$ cũng bị tỉa và không có đỉnh mồ côi. Đỉnh trên đường tốt nhất có $cost(v)+\|v-x_{goal}\|\le c_{best}$, nên không bao giờ bị tỉa.
+  \item \textbf{Tham số đã chốt:} lấy mẫu trực tiếp; ngưỡng tỉa 1\% là quy ước của nhóm, vì mỗi lần tỉa phải dựng lại kd-tree tốn $O(n\log n)$. Các tham số khác giống RRT*.
+  \item \textbf{Kiểm chứng và kết quả:} test \texttt{tests/goi\_c/} xác nhận $C$ là phép quay, mọi mẫu nằm trong PHS, thể tích khớp Monte Carlo trong 2\%, và bốn bất biến vẫn đúng khi bật tỉa cây. Kết quả so với RRT* ở mục~\ref{sec:ket_qua}, ảnh hưởng của từng thành phần ở mục~\ref{sec:ablation}.
+\end{itemize}
+
+\section{BIT* và SORRT* (bản của OMPL)}
+Hai planner này không tự cài, chỉ dùng làm tham chiếu.
+\begin{itemize}
+  \item \textbf{BIT*}~\cite{gammell2015} lấy mẫu theo lô trong tập informed và coi các mẫu là một đồ thị hình học ngẫu nhiên ẩn. Các cạnh được xét theo thứ tự ước lượng $g_T(v)+\hat c(v,x)+\hat h(x)$, giống A*. Cạnh chỉ được kiểm tra va chạm khi đến lượt, nên nhiều cạnh vô ích không bao giờ phải kiểm tra.
+  \item \textbf{SORRT*} (Sorted RRT*) là Informed RRT* lấy mẫu theo lô và xử lý mẫu theo thứ tự ước lượng chi phí tăng dần. So SORRT* với Informed RRT* cho thấy riêng việc sắp thứ tự mẫu giúp được bao nhiêu.
+\end{itemize}
 
 \section{Cấu trúc dữ liệu}
-\TODO{Kd-tree bucket (lá 16 điểm, tách tại trung vị theo chiều trải rộng nhất, truy vấn nhánh-và-cận; radius gom lá rồi tính khoảng cách một lần); collision checker slab test chính xác; mảng cha/chi phí/danh sách con cho cây.}
+\begin{itemize}
+  \item \textbf{Kd-tree tăng dần} (\texttt{spatial/kdtree.py})~\cite{bentley1975}. Mỗi lá chứa tối đa 16 điểm; khi đầy, lá được tách tại trung vị của chiều trải rộng nhất. Truy vấn láng giềng gần nhất dùng nhánh-và-cận. Truy vấn bán kính gom chỉ số của mọi lá giao với hình cầu rồi tính khoảng cách một lần bằng NumPy, để giảm số lần gọi NumPy từ vòng lặp Python.
+  \item \textbf{Bộ kiểm tra va chạm} (\texttt{geometry/world.py}). Đoạn $p(t)=a+t(b-a)$, $t\in[0,1]$, cắt phần trong mở của một hộp khi và chỉ khi các khoảng $t$ nằm giữa từng cặp mặt phẳng của hộp có giao với độ dài dương (slab test). Phép kiểm tra chính xác đến sai số dấu phẩy động, không có tham số độ phân giải và không bỏ sót góc hộp.
+  \item \textbf{Cây} (\texttt{planners/rrt\_star.py}). Tọa độ, cha và chi phí lưu trong mảng NumPy, tăng gấp đôi khi đầy. Danh sách con phục vụ việc lan truyền chi phí khi rewire.
+\end{itemize}

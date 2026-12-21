@@ -1,19 +1,97 @@
-% Gói viết: Gói A – nền tảng, tích hợp - 3-4 trang - rubric "Tổng quan & hiểu bài toán" 10%
-\chapter{Giới thiệu}
+% Gói viết: Gói A – nền tảng, tích hợp. Rubric "Tổng quan & hiểu bài toán" 10%. BẢN NHÁP: người phụ trách đọc, kiểm chứng và sửa.
+\chapter{Giới thiệu bối cảnh và phạm vi bài toán}
 
-\section{Bối cảnh và ý nghĩa thực tế}
-\TODO{Lấy từ mục 2 của kế hoạch: tay máy công nghiệp (MoveIt dùng OMPL làm planner mặc định), UAV, xe tự hành; bảng "nhu cầu thực tế $\to$ metric".}
+\section{Bối cảnh bài toán}
+Lập kế hoạch đường đi (path planning) là bước quyết định robot di chuyển từ trạng thái đầu tới trạng thái đích như thế nào để không va chạm. Tay máy công nghiệp, máy bay không người lái và xe tự hành đều cần bước này. Với tay máy, mỗi khớp là một chiều của không gian cấu hình, nên bài toán thường có 6--7 chiều. Lưới rời rạc không còn khả thi ở số chiều đó, vì số ô tăng theo hàm mũ của số chiều.
+
+Các planner dựa trên lấy mẫu (sampling-based planner) tránh việc dựng tường minh vùng vật cản: chúng chỉ hỏi ``trạng thái này có va chạm không'' và ``cạnh này có va chạm không''. Thư viện OMPL~\cite{sucan2012} cài đặt nhiều planner thuộc nhóm này và được dùng rộng rãi trong robotics. Mỗi nhu cầu thực tế ứng với một đại lượng cần đo (Bảng~\ref{tab:nhu_cau}).
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}YY@{}}
+\toprule
+\textbf{Nhu cầu} & \textbf{Vì sao cần} & \textbf{Đại lượng đo trong báo cáo} \\
+\midrule
+Luôn tìm được đường & Robot dừng lại nếu planner thất bại & Tỉ lệ thành công theo thời gian \\
+Phản ứng nhanh & Môi trường thay đổi, phải tính lại đường & Thời gian tới lời giải đầu tiên \\
+Đường đi ngắn & Tiết kiệm thời gian và năng lượng & Chi phí cuối, optimality gap so với $c^*$ \\
+Càng có thời gian, đường càng tốt & Tận dụng khoảng chờ trước khi di chuyển & Đường cost--time \\
+Chuyển được sang robot khác & Kiểm tra va chạm của robot thật đắt hơn nhiều & Số lần kiểm tra va chạm \\
+\bottomrule
+\end{tabularx}
+\caption{Nhu cầu thực tế và đại lượng đo tương ứng}
+\label{tab:nhu_cau}
+\end{table}
 
 \section{Thách thức}
-\TODO{Lời nguyền số chiều (xác suất mẫu có ích giảm theo $d$), hành lang hẹp, đánh đổi thời gian tới lời giải đầu và chất lượng (anytime).}
-
-\section{Hệ thống hóa các hướng tiếp cận}
-\TODO{Bảng so sánh có phản biện: tìm kiếm trên lưới (A*) -- sampling khả thi (PRM, RRT, RRT-Connect) -- tối ưu tiệm cận (PRM*, RRT* \cite{karaman2011}) -- informed và batch (Informed RRT* \cite{gammell2014,gammell2018}, BIT* \cite{gammell2015}, AIT*/EIT* \cite{strub2022}) -- tăng tốc phần cứng (VAMP \cite{thomason2024}, FCIT* \cite{wilson2025}). Mỗi hướng: đảm bảo, ưu, nhược.}
-
-\section{Đóng góp của nhóm}
 \begin{itemize}
-  \item Tự cài RRT* và Informed RRT* (Python) cùng kd-tree tăng dần và collision checker chính xác dùng chung với OMPL.
-  \item Bộ benchmark 3 lớp bài toán trong $\mathbb{R}^2$--$\mathbb{R}^4$ có $c^*$ chính xác (visibility graph / giải tích) để tính optimality gap.
-  \item Kiểm chứng thực nghiệm công thức xác suất informed sampling theo $d$ và độ phức tạp $O(n\log n)$.
-  \item \TODO{1 ý về phần mở rộng sau khi có kết quả.}
+  \item \textbf{Số chiều:} khi $d$ tăng, phần không gian có thể cải thiện lời giải chiếm tỉ lệ ngày càng nhỏ. Ví dụ, trong miền $[0,1]^d$ với hai đầu mút cách nhau 0,8 và lời giải chỉ dài hơn đoạn thẳng 5\%, xác suất một mẫu đều rơi vào phần có ích là 16,9\% ở $d=2$ nhưng chỉ 0,44\% ở $d=4$ (mục~\ref{sec:phs}).
+  \item \textbf{Hành lang hẹp:} xác suất lấy mẫu trúng một khe tỉ lệ với thể tích của khe. Khe hẹp đi một nửa thì trung bình cần gấp đôi số mẫu để trúng.
+  \item \textbf{Đánh đổi thời gian và chất lượng:} planner dừng ở lời giải đầu tiên thì nhanh nhưng đường dài; planner tối ưu tiệm cận cho đường tốt dần nhưng tốn thời gian để hội tụ.
 \end{itemize}
+
+\section{Mục tiêu đề tài}
+\begin{itemize}
+  \item \textbf{Tự cài đặt lõi thuật toán:} RRT*, Informed RRT*, kd-tree tăng dần và bộ kiểm tra va chạm chính xác, bằng Python.
+  \item \textbf{Phân tích lý thuyết:} độ khó, tính đúng, loại đảm bảo, độ phức tạp, và vai trò của tập informed theo số chiều.
+  \item \textbf{So sánh có kiểm định:} đối chiếu với RRT-Connect, Informed RRT* và BIT* của OMPL trên ba lớp bài toán trong $\mathbb{R}^2$--$\mathbb{R}^4$, mỗi cặp 50 lần chạy.
+  \item \textbf{Đo khoảng cách tới tối ưu:} tính $c^*$ chính xác cho mọi bài toán, để biết planner còn cách tối ưu bao xa chứ không chỉ planner nào hơn planner nào.
+  \item \textbf{Tái lập:} một bộ lệnh chạy lại toàn bộ thực nghiệm, sinh bảng và đồ thị của báo cáo.
+\end{itemize}
+
+\section{Phạm vi bài toán}
+\subsection{Phạm vi thực nghiệm}
+Robot là một điểm trong miền $[0,1]^d$, $d\in\{2,3,4\}$. Vật cản là các hộp song song trục. Chi phí là độ dài đường đi. Ba lớp bài toán được chọn để mỗi lớp cô lập một khó khăn:
+\begin{itemize}
+  \item \textbf{P1 -- nhiều vật cản:} 50 hộp ngẫu nhiên trong 2D, tạo ra nhiều đường vòng khác nhau.
+  \item \textbf{P2 -- hành lang hẹp:} tường có khe rộng $w\in\{0{,}04;\,0{,}02;\,0{,}01\}$, và một bẫy chữ U.
+  \item \textbf{P3 -- số chiều:} một hộp chắn giữa hai đầu mút trong $\mathbb{R}^2$, $\mathbb{R}^3$, $\mathbb{R}^4$, với $c^*$ giống nhau ở mọi $d$.
+\end{itemize}
+
+\subsection{Giới hạn của đề tài}
+Đề tài không xét động lực học, hình dạng robot hay môi trường thay đổi. Kết quả trên các bài toán hộp cho biết xu hướng, không thay thế được thử nghiệm trên robot thật. Planner tự cài viết bằng Python còn OMPL viết bằng C++, nên thời gian tuyệt đối giữa hai bên không so trực tiếp được; mỗi phép so sánh như vậy đều kèm số lần kiểm tra va chạm.
+
+\section{Các hướng tiếp cận}
+Bảng~\ref{tab:huong_tiep_can} hệ thống các hướng chính. PC là đầy đủ theo xác suất (probabilistically complete), AO là tối ưu tiệm cận (asymptotically optimal); định nghĩa ở mục~\ref{sec:dam_bao}.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.5cm}YY@{}}
+\toprule
+\textbf{Hướng} & \textbf{Đảm bảo} & \textbf{Ưu điểm} & \textbf{Hạn chế} \\
+\midrule
+Tìm kiếm trên lưới: A*~\cite{hart1968} & Tối ưu trên lưới & Tất định, dễ kiểm chứng & Số ô tăng theo hàm mũ của $d$; chất lượng phụ thuộc độ phân giải \\
+Lấy mẫu khả thi: PRM~\cite{kavraki1996}, RRT~\cite{lavalle1998}, RRT-Connect~\cite{kuffner2000} & PC & Tìm lời giải đầu nhanh, kể cả khi $d$ lớn & RRT và RRT-Connect không cải thiện lời giải khi có thêm thời gian \\
+Tối ưu tiệm cận: PRM*, RRT*~\cite{karaman2011} & PC, AO & Lời giải hội tụ về tối ưu & Vẫn lấy mẫu cả miền sau khi đã có lời giải \\
+Informed: Informed RRT*~\cite{gammell2014,gammell2018} & PC, AO & Chỉ lấy mẫu nơi có thể cải thiện lời giải & Ít lợi ích khi $c_{best}$ còn lớn so với $\|x_{goal}-x_{start}\|$ \\
+Informed theo lô: BIT*~\cite{gammell2015}, AIT*/EIT*~\cite{strub2022} & PC, AO & Kết hợp heuristic của A* với lấy mẫu, trì hoãn kiểm tra cạnh & Cài đặt phức tạp, thêm tham số kích thước lô \\
+Tăng tốc phần cứng: VAMP~\cite{thomason2024}, FCIT*~\cite{wilson2025} & Theo planner gốc & Kiểm tra va chạm song song bằng SIMD & Phụ thuộc bộ kiểm tra viết riêng cho robot và CPU \\
+\bottomrule
+\end{tabularx}
+\caption{Các hướng tiếp cận bài toán lập kế hoạch đường đi}
+\label{tab:huong_tiep_can}
+\end{table}
+
+Các hướng này nối tiếp nhau: mỗi hướng sửa một hạn chế của hướng trước. Nhóm chọn cài RRT* và Informed RRT* vì hai thuật toán chỉ khác nhau ở cách lấy mẫu và việc tỉa cây. Nhờ vậy, chênh lệch đo được có thể quy cho hai thành phần đó và kiểm tra từng thành phần bằng ablation.
+
+\section{Câu hỏi nghiên cứu}
+Công việc được chia thành bốn gói, mỗi gói trả lời một câu hỏi (Bảng~\ref{tab:cau_hoi}).
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}Y>{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+\textbf{Gói} & \textbf{Câu hỏi} & \textbf{Trả lời ở} \\
+\midrule
+A -- Nền tảng & So sánh giữa các planner có công bằng và tái lập được không? & Mục~\ref{sec:thiet_lap}, \ref{sec:kiem_tra} \\
+B -- RRT* & RRT* hội tụ nhanh tới đâu, thời gian chạy đi vào phần nào? & Mục~\ref{sec:rrtstar}, \ref{sec:do_phuc_tap}, \ref{sec:scaling} \\
+C -- Informed RRT* & Informed sampling giúp bao nhiêu, và lợi ích thay đổi thế nào theo số chiều? & Mục~\ref{sec:irrtstar}, \ref{sec:phs}, \ref{sec:ablation} \\
+D -- Thực nghiệm & Khác biệt nào giữa các planner có ý nghĩa thống kê? & Mục~\ref{sec:ket_qua}--\ref{sec:gap}, Chương~\ref{chap:mo_rong} \\
+\bottomrule
+\end{tabularx}
+\caption{Câu hỏi nghiên cứu theo gói công việc}
+\label{tab:cau_hoi}
+\end{table}

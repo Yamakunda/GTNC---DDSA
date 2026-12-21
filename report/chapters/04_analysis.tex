@@ -1,18 +1,141 @@
-% Người viết: 4.1-4.3 - Gói C – Informed RRT*, lý thuyết; 4.4 - Gói B – RRT*, kd-tree
+% Người viết: 4.1-4.3 - Gói C; 4.4 - Gói B. Đề mục 3.2, điểm 2-3. BẢN NHÁP: người phụ trách đọc, kiểm chứng và sửa.
 \chapter{Phân tích thuật toán}
 
 \section{Tính đúng}
-\TODO{Bất biến I1--I4 (cây, chi phí nhất quán, cạnh hợp lệ, $c_{best}$ không tăng) và chứng minh rewire không tạo chu trình (nếu $x$ là tổ tiên của $x_{new}$ thì $cost(x_{new})+\|x_{new}-x\|\ge cost(x)$). Điều kiện dừng: hết ngân sách. Unit test \texttt{test\_planners.py} kiểm tra I1--I4.}
+\label{sec:tinh_dung}
+Cả hai planner tự cài duy trì bốn bất biến sau mỗi vòng lặp:
+\begin{itemize}
+  \item \textbf{I1:} $T$ là cây có gốc $x_{start}$: mỗi đỉnh khác gốc có đúng một cha và không có chu trình.
+  \item \textbf{I2:} $cost(v)=cost(parent(v))+\|parent(v)-v\|$ với mọi $v$ khác gốc.
+  \item \textbf{I3:} mọi cạnh của $T$ không va chạm.
+  \item \textbf{I4:} $c_{best}$ không tăng theo thời gian.
+\end{itemize}
+I3 đúng vì mọi cạnh được kiểm tra trước khi thêm. I2 đúng vì mỗi lần đổi cha, mức giảm chi phí được cộng cho cả cây con. I1 và I4 cần lập luận cho bước rewire.
 
-\section{Đảm bảo: PC và AO}
-\[ \gamma_{RRT^*} > \left(2\left(1+\tfrac1d\right)\right)^{1/d}\left(\frac{\mu(X_{free})}{\zeta_d}\right)^{1/d} \]
-\TODO{Phân biệt PC và AO; RRT* AO với điều kiện trên \cite{karaman2011}; Solovey et al.\ \cite{solovey2020} chỉ ra lỗ hổng chứng minh, đề xuất số mũ $1/(d+1)$ (nhóm có biến thể \texttt{exponent: "d+1"} trong ablation). Bảng đảm bảo của các planner.}
+\begin{proposition}
+\label{prop:rewire}
+Bước rewire không tạo chu trình và không làm tăng chi phí của đỉnh nào.
+\end{proposition}
+\begin{proof}
+Đổi cha của $x$ thành $x_{new}$ chỉ tạo chu trình khi $x$ là tổ tiên của $x_{new}$. Chi phí không giảm dọc theo đường từ gốc, nên khi đó $cost(x)\le cost(x_{new})\le cost(x_{new})+\|x_{new}-x\|$. Điều này trái với điều kiện rewire $cost(x_{new})+\|x_{new}-x\|<cost(x)$. Vậy không có chu trình.
+
+Trong một vòng lặp, danh sách đỉnh cần rewire được tính trước, nên chi phí của $x$ có thể đã giảm do một tổ tiên $y$ của nó vừa được nối vào $x_{new}$. Khi đó chi phí mới của $x$ là $cost(x_{new})+\|x_{new}-y\|$ cộng độ dài đường $y\to x$ trong cây. Theo bất đẳng thức tam giác, giá trị này không nhỏ hơn $cost(x_{new})+\|x_{new}-x\|$. Vì vậy nối trực tiếp $x$ vào $x_{new}$ vẫn không làm tăng chi phí.
+\end{proof}
+
+Từ Mệnh đề~\ref{prop:rewire}, chi phí của $x_{goal}$ không bao giờ tăng; tỉa cây giữ nguyên đường tốt nhất, nên I4 đúng cho cả hai planner. Thuật toán dừng khi hết ngân sách thời gian hoặc số vòng lặp. Nếu $x_{goal}$ đã nằm trong cây, đường trả về là chuỗi cạnh từ gốc tới $x_{goal}$, hợp lệ theo I1 và I3.
+
+Hàm \texttt{check\_invariants} kiểm tra trực tiếp bốn bất biến trên cây cuối cùng. Sáu cấu hình (ba của RRT*, ba của Informed RRT*) chạy 3.000 vòng trên bài toán P1 đều không vi phạm.
+
+\section{Đảm bảo: đầy đủ theo xác suất và tối ưu tiệm cận}
+\label{sec:pc_ao}
+\begin{theorem}[Karaman và Frazzoli~\cite{karaman2011}]
+RRT* tối ưu tiệm cận nếu
+\[ \gamma > \gamma^* = \left(2\left(1+\tfrac1d\right)\right)^{1/d}\left(\frac{\lambda(X_{free})}{\zeta_d}\right)^{1/d}. \]
+\end{theorem}
+Ý tưởng chứng minh: phủ đường gần tối ưu bằng một dãy hình cầu bán kính tỉ lệ với $r_n$. Với $\gamma$ đủ lớn, xác suất có hình cầu không chứa mẫu nào giảm đủ nhanh theo $n$, nên từ một lúc nào đó mọi hình cầu đều có mẫu và cây nối được dọc theo dãy này.
+
+Solovey và cộng sự~\cite{solovey2020} chỉ ra một lỗ hổng trong chứng minh gốc: các đỉnh được thêm vào cây theo thứ tự, nên không thể coi chúng như một tập mẫu độc lập có sẵn. Nhóm tác giả đưa ra chứng minh khác với bán kính tỉ lệ $(\log n/n)^{1/(d+1)}$, tức lớn hơn một chút. Báo cáo dùng số mũ $1/d$ của bài báo gốc và thử số mũ $1/(d+1)$ trong ablation.
+
+\textbf{Kiểm tra điều kiện trên bài toán cụ thể.} Mã nguồn ước lượng $\lambda(X_{free})$ bằng thể tích miền trừ tổng thể tích các hộp. Khi các hộp chồng lên nhau, phần chồng bị trừ nhiều lần, nên ước lượng thấp hơn giá trị thật và $\gamma$ nhỏ hơn dự định. Nhóm tính lại $\lambda(X_{free})$ bằng Monte Carlo ($10^6$ mẫu, seed 0): ở P1, tỉ số $\gamma/\gamma^*$ thực tế là 1,07 thay vì 1,1; ở bẫy chữ U là 1,097; các bài toán còn lại đúng 1,10. Điều kiện $\gamma>\gamma^*$ vẫn thỏa trên cả chín bài toán.
+
+Bảng~\ref{tab:dam_bao} tóm tắt đảm bảo của các planner được so sánh.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}ccY@{}}
+\toprule
+\textbf{Planner} & \textbf{PC} & \textbf{AO} & \textbf{Ghi chú} \\
+\midrule
+RRT-Connect & Có & Không & Dừng ở lời giải đầu \\
+RRT* & Có & Có & Khi $\gamma>\gamma^*$ \\
+Informed RRT* & Có & Có & Lấy mẫu trong tập informed không loại lời giải tốt hơn nào (Bổ đề~\ref{lem:informed}) \\
+BIT*, SORRT* & Có & Có & Theo bài báo gốc; không kiểm chứng lại \\
+\bottomrule
+\end{tabularx}
+\caption{Đảm bảo lý thuyết của các planner}
+\label{tab:dam_bao}
+\end{table}
 
 \section{Tập informed và xác suất theo số chiều}
+\label{sec:phs}
 \begin{lemma}
-Với mọi đường $\sigma$ đi qua $x$: $c(\sigma)\ge\|x-x_{start}\|+\|x_{goal}-x\|$. Do đó mọi trạng thái có thể cải thiện $c_{best}$ đều nằm trong $X_{PHS}=\{x:\|x-x_{start}\|+\|x_{goal}-x\|\le c_{best}\}$.
+\label{lem:informed}
+Nếu một đường đi từ $x_{start}$ tới $x_{goal}$ đi qua $x$ và có chi phí nhỏ hơn $c_{best}$ thì $x\in X_{PHS}$.
 \end{lemma}
-\TODO{Chứng minh (bất đẳng thức tam giác); công thức $\lambda(X_{PHS})=c_{best}(c_{best}^2-c_{min}^2)^{(d-1)/2}\zeta_d/2^d$; tỉ lệ chấp nhận $\zeta_d/2^d$; Bảng \texttt{phs\_check.tex} và Hình \texttt{phs\_probability.pdf} (lý thuyết khớp Monte Carlo).}
+\begin{proof}
+Đoạn đường từ $x_{start}$ tới $x$ dài ít nhất $\|x-x_{start}\|$, đoạn từ $x$ tới $x_{goal}$ dài ít nhất $\|x_{goal}-x\|$. Vậy $\|x-x_{start}\|+\|x_{goal}-x\|\le c(\sigma)<c_{best}$, tức $x\in X_{PHS}$.
+\end{proof}
+Bổ đề cho điều kiện cần, không phải điều kiện đủ: một điểm trong PHS vẫn có thể không cải thiện được lời giải, vì vật cản buộc đường đi qua nó phải vòng xa hơn.
+
+\textbf{Thể tích.} $X_{PHS}$ là ảnh của hình cầu đơn vị qua phép affine có định thức $\det L$, nên
+\begin{equation}
+\label{eq:phs}
+\lambda(X_{PHS})=\frac{c_{best}\left(c_{best}^2-c_{min}^2\right)^{(d-1)/2}\zeta_d}{2^d}.
+\end{equation}
+Nếu $X_{PHS}\subseteq X$, xác suất một mẫu đều trong miền rơi vào tập informed là $\lambda(X_{PHS})/\lambda(X)$. Khi $c_{best}\to c_{min}$, xác suất này giảm theo $(c_{best}^2-c_{min}^2)^{(d-1)/2}$, tức càng nhanh khi $d$ càng lớn. Đây là lý do RRT* lãng phí phần lớn số mẫu ở số chiều cao.
+
+\textbf{Vì sao phải lấy mẫu trực tiếp.} Cách đơn giản hơn là lấy mẫu đều trong hộp bao của PHS rồi loại điểm nằm ngoài. Với hộp bao có cạnh song song với trục của PHS, tỉ lệ chấp nhận đúng bằng $\zeta_d/2^d$, không phụ thuộc $c_{best}$. Hộp bao theo trục tọa độ, khi PHS bị xoay, chỉ có thể lớn hơn nên tỉ lệ còn thấp hơn. Bảng~\ref{tab:phs} so công thức với Monte Carlo (\texttt{make phs}: 200.000 mẫu, $c_{min}=0{,}8$, $c_{best}=1{,}05\,c_{min}$).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Tỉ lệ chấp nhận trong hộp bao}} & \multicolumn{2}{c}{\textbf{Xác suất mẫu đều rơi vào PHS}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+$d$ & $\zeta_d/2^d$ & Monte Carlo & Công thức~\eqref{eq:phs} & Monte Carlo \\
+\midrule
+2 & 0{,}7854 & 0{,}7856 & 0{,}1690 & 0{,}1684 \\
+3 & 0{,}5236 & 0{,}5224 & 0{,}0289 & 0{,}0292 \\
+4 & 0{,}3084 & 0{,}3098 & 0{,}0044 & 0{,}0043 \\
+6 & 0{,}0807 & 0{,}0796 & $7{,}5\cdot10^{-5}$ & $7{,}0\cdot10^{-5}$ \\
+8 & 0{,}0159 & 0{,}0158 & $9{,}6\cdot10^{-7}$ & 0 \\
+10 & 0{,}0025 & 0{,}0024 & $9{,}9\cdot10^{-9}$ & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Xác suất lấy mẫu trúng tập informed theo số chiều}
+\label{tab:phs}
+\end{table}
+
+Tỉ lệ chấp nhận đo được lệch nhiều nhất 0,0014 so với công thức. Từ $d=8$, Monte Carlo không ghi nhận mẫu nào trong PHS ở miền $[0,1]^d$, đúng với kỳ vọng dưới 0,2 mẫu trên 200.000. Hình~\ref{fig:phs} thể hiện cả hai đại lượng trên thang logarit.
+
+\begin{figure}[H]\centering
+\hinh[width=0.72\linewidth]{phs_probability.pdf}
+\caption{Xác suất mẫu đều rơi vào tập informed: công thức và Monte Carlo}
+\label{fig:phs}
+\end{figure}
+
+\textbf{Giới hạn của lợi ích.} Khi có vật cản, $c_{best}$ chỉ giảm tới $c^*>c_{min}$, nên tập informed không co về một điểm. Với P3 ($c^*=0{,}9602$, $c_{min}=0{,}8$), thay $c_{best}=c^*$ vào công thức~\eqref{eq:phs} được 0,400 ở $d=2$; 0,142 ở $d=3$; và 0,044 ở $d=4$. Khi đã gần hội tụ, Informed RRT* vì thế có mật độ mẫu trong vùng có ích cao hơn RRT* khoảng 2,5; 7,1 và 22,5 lần. Đây là dự đoán lý thuyết mà mục~\ref{sec:gap} và \ref{sec:ablation} sẽ đối chiếu với kết quả đo.
 
 \section{Độ phức tạp}
-\TODO{Bảng mỗi vòng lặp: sampling $O(d)$/$O(d^2)$, nearest $O(\log n)$ kỳ vọng, near worst-case $O(dn^{1-1/d}+k)$ với $k=O(\log n)$, kiểm tra cạnh $O(k\,m\,d)$, rewire + lan truyền worst-case $O(n)$; tổng $O(n\log n)$ kỳ vọng với kd-tree so với $O(n^2)$ brute force; bộ nhớ $O(nd)$.}
+\label{sec:do_phuc_tap}
+Ký hiệu $k$ là số láng giềng trong bán kính $r_n$ và $m$ là số hộp vật cản. Bảng~\ref{tab:do_phuc_tap} liệt kê chi phí của một vòng lặp khi cây có $n$ đỉnh.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.2cm}Y@{}}
+\toprule
+\textbf{Bước} & \textbf{Chi phí} & \textbf{Ghi chú} \\
+\midrule
+Lấy mẫu đều / trong PHS & $O(d)$ / $O(d^2)$ & PHS cần một phép nhân ma trận $d\times d$ \\
+Láng giềng gần nhất & $O(\log n)$ kỳ vọng, $O(dn)$ xấu nhất & Kd-tree, $d$ cố định \\
+Láng giềng trong bán kính & $O(dn^{1-1/d}+dk)$ xấu nhất & Kd-tree cân bằng \\
+Kiểm tra một trạng thái, một cạnh & $O(md)$ & Slab test với $m$ hộp \\
+ChooseParent và Rewire & $O(k\log k + kmd)$ & Tối đa $2k$ lần kiểm tra cạnh \\
+Lan truyền chi phí & $O(n)$ xấu nhất & Kích thước các cây con bị đổi cha \\
+\bottomrule
+\end{tabularx}
+\caption{Chi phí một vòng lặp của RRT* và Informed RRT*}
+\label{tab:do_phuc_tap}
+\end{table}
+
+\textbf{Số láng giềng.} Nếu các đỉnh phân bố đều trong $X_{free}$, số láng giềng kỳ vọng (bỏ qua biên và vật cản) là
+\[ \mathbb{E}[k]\approx n\,\frac{\zeta_d r_n^d}{\lambda(X_{free})}=\left(\frac{\gamma}{\gamma^*}\right)^d 2\left(1+\tfrac1d\right)\log n. \]
+Với $\gamma=1{,}1\gamma^*$ và $n=10^4$, giá trị này khoảng 33 ở $d=2$ và 34 ở $d=4$. Vậy $k=O(\log n)$. Với Informed RRT*, đỉnh dồn vào tập informed nên $k$ lớn hơn, tối đa theo hệ số $\lambda(X_{free})/\lambda(X_{PHS})$. Hệ số này bị chặn vì $c_{best}\ge c^*>c_{min}$ khi có vật cản chắn, nên bậc $\log n$ không đổi.
+
+\textbf{Tổng thời gian.} Với $d$ và $m$ cố định, nếu bỏ qua phần lan truyền chi phí và giả thiết truy vấn kd-tree tốn $O(\log n)$ kỳ vọng, $N$ vòng lặp tốn $O(N\log N)$. Dùng brute force, mỗi truy vấn tốn $O(n)$ và tổng là $O(N^2)$. Trên đồ thị log--log, hai trường hợp ứng với độ dốc gần 1 và gần 2 khi $N$ đủ lớn; mục~\ref{sec:scaling} đối chiếu với số đo. Phần lan truyền có cận xấu nhất $O(n)$ mỗi vòng, nên không nằm trong cận $O(N\log N)$ nói trên.
+
+\textbf{Tỉa cây.} Mỗi lần tỉa dựng lại kd-tree tốn $O(n\log n)$. Vì chỉ tỉa khi $c_{best}$ giảm từ 1\%, số lần tỉa tối đa là $1+\log(c_1/c^*)/\log(1/0{,}99)$ với $c_1$ là chi phí lời giải đầu, không phụ thuộc $n$. Ví dụ, nếu lời giải đầu dài gấp đôi tối ưu thì có tối đa 69 lần tỉa.
+
+\textbf{Bộ nhớ.} Cây, kd-tree và danh sách con đều tốn $O(nd)$.

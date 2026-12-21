@@ -4,13 +4,16 @@ __pycache__/
 .venv/
 .pytest_cache/
 .hypothesis/
-results/
+results/*
+!results/README.md
 figures/
 video/
 report/*.aux
 report/*.log
 report/*.out
 report/*.toc
+report/*.lof
+report/*.lot
 report/*.bbl
 report/*.blg
 report/*.pdf

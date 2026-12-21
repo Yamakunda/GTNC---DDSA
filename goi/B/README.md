@@ -35,13 +35,22 @@ Việc trên đường găng: **B1** kd-tree (tối ngày 1), **B2** RRT\* (trư
 | `src/ipp/spatial/kdtree.py`, `bruteforce.py` | `KDTree`, `BruteForceNN` cùng giao diện `add/nearest/radius/knn/rebuild` |
 | `src/ipp/planners/rrt_star.py` | `RRTStar.solve`, `check_invariants` |
 | `src/ipp/analysis/scaling.py` | `nn_query`, `rrt_total`, `profile_breakdown`, `cprofile_top` |
-| `tests/test_kdtree.py` | So kd-tree với brute force (hypothesis), độ sâu cây |
+| `tests/goi_b/` | So kd-tree với brute force (hypothesis), độ sâu cây; bất biến I1–I4 và tái lập theo seed của RRT\* |
 | `report/chapters/03_algorithms.tex` (3.1, 3.2, 3.5), `04_analysis.tex` (4.4), `05_experiments.tex` (5.7) | Phần viết của gói B |
+| `VIDEO.md` | Kịch bản video của gói |
 
 ## Chạy
 
 ```bash
-pytest tests/test_kdtree.py tests/test_planners.py -v
+make test GOI=b
 make scaling                                   # results/scaling/*.pdf, cprofile_top.txt
 python -m ipp.viz.animate --planner rrt --problem clutter --out video/rrt_clutter.mp4
 ```
+
+## Tiến độ
+
+| Việc | Trạng thái |
+|---|---|
+| B1. Kd-tree | Có mã và test |
+| B2. RRT\* | Có mã và test |
+| Chạy `make scaling` đầy đủ | Chưa chạy |

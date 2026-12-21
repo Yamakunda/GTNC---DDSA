@@ -1,18 +1,54 @@
-% Gói viết: Gói A – nền tảng, tích hợp - 3-4 trang - điểm 6.1 của kế hoạch
+% Gói viết: Gói A – nền tảng, tích hợp. Đề mục 3.2, điểm 1. BẢN NHÁP: người phụ trách đọc, kiểm chứng và sửa.
 \chapter{Phát biểu bài toán và độ khó}
 
 \section{Ký hiệu}
-Không gian cấu hình $X = [0,1]^d$, vật cản $X_{obs}$ là hợp phần trong mở của các hộp song song trục,
-$X_{free} = X \setminus X_{obs}$. Đường đi $\sigma:[0,1]\to X_{free}$ liên tục, chi phí $c(\sigma)$ là độ dài.
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}Y@{}}
+\toprule
+\textbf{Ký hiệu} & \textbf{Ý nghĩa} \\
+\midrule
+$X=[0,1]^d$ & Không gian cấu hình $d$ chiều \\
+$X_{obs}$, $X_{free}$ & Vùng vật cản, là hợp phần trong mở của $m$ hộp; vùng tự do $X_{free}=X\setminus X_{obs}$ \\
+$x_{start}$, $x_{goal}$ & Trạng thái đầu và đích, đều thuộc $X_{free}$ \\
+$\sigma$, $c(\sigma)$ & Đường đi và độ dài của nó \\
+$c^*$, $c_{best}$ & Chi phí tối ưu; chi phí tốt nhất planner đang có \\
+$c_{min}=\|x_{goal}-x_{start}\|$ & Khoảng cách thẳng, cận dưới của $c^*$ \\
+$\lambda(\cdot)$, $\zeta_d$ & Thể tích; thể tích hình cầu đơn vị $d$ chiều \\
+$n$ & Số đỉnh trong cây \\
+\bottomrule
+\end{tabularx}
+\caption{Ký hiệu dùng trong báo cáo}
+\label{tab:ky_hieu}
+\end{table}
 
 \section{Phát biểu hình thức}
-\textbf{Input:} $X$, $X_{obs}$ (cho gián tiếp qua hàm kiểm tra va chạm), $x_{start}$, $x_{goal}$.
-\textbf{Output:} $\sigma$ với $\sigma(0)=x_{start}$, $\sigma(1)=x_{goal}$, $\sigma(\tau)\in X_{free}$.
-\textbf{Mục tiêu:} $\min_\sigma c(\sigma)$; $c^*$ là infimum.
-\TODO{Giải thích vì sao lấy phần trong mở: đường tối ưu chạm biên vật cản.}
+\begin{itemize}
+  \item \textbf{Input:} miền $X$, hai trạng thái $x_{start}, x_{goal}\in X_{free}$, và $X_{obs}$ cho gián tiếp qua hai hàm: kiểm tra một trạng thái và kiểm tra một cạnh.
+  \item \textbf{Output:} đường đi liên tục $\sigma:[0,1]\to X_{free}$ với $\sigma(0)=x_{start}$ và $\sigma(1)=x_{goal}$, hoặc thông báo chưa tìm được khi hết ngân sách.
+  \item \textbf{Hàm mục tiêu:} $\min_\sigma c(\sigma)$, với $c(\sigma)$ là độ dài Euclid.
+  \item \textbf{Ràng buộc:} $\sigma(\tau)\in X_{free}$ với mọi $\tau\in[0,1]$.
+\end{itemize}
+Mọi planner trong báo cáo trả về đường gấp khúc, nên $c(\sigma)$ là tổng độ dài các đoạn.
+
+\textbf{Vì sao vật cản là tập mở.} Đường ngắn nhất giữa các hộp luôn đi sát cạnh hoặc góc hộp. Nếu biên hộp cũng là vật cản, $X_{free}$ không đóng và không có đường nào đạt đúng $c^*$. Khi vật cản là phần trong mở, $X_{free}$ là tập đóng và bị chặn; nếu bài toán có lời giải với độ dài hữu hạn thì tồn tại đường đạt $c^*$. Quy ước này cũng cho phép tính $c^*$ bằng visibility graph và so trực tiếp với kết quả của planner.
 
 \section{Độ khó}
-\TODO{(1) Bài toán lập kế hoạch chuyển động tổng quát là PSPACE-hard \cite{reif1979}. (2) Đường ngắn nhất giữa vật cản đa diện trong 3D là NP-hard \cite{canny1987}. (3) Trong 2D với vật cản đa giác: đa thức qua visibility graph \cite{lozanoperez1979}, $O(n^2\log n)$ - nhóm dùng để có $c^*$. Phác thảo ý tưởng quy dẫn hoặc trích dẫn.}
+\begin{itemize}
+  \item \textbf{Tổng quát: PSPACE-hard.} Reif~\cite{reif1979} chứng minh bài toán di chuyển một vật gồm nhiều khớp giữa các vật cản đa diện là PSPACE-hard, khi số bậc tự do là một phần của input.
+  \item \textbf{Đường ngắn nhất trong 3D: NP-hard.} Canny và Reif~\cite{canny1987} chứng minh tìm đường ngắn nhất cho một điểm giữa các vật cản đa diện trong $\mathbb{R}^3$ là NP-hard. Khó khăn đến từ việc đường tối ưu có thể rẽ tại một điểm bất kỳ trên cạnh vật cản, nên tập điểm rẽ ứng viên không hữu hạn.
+  \item \textbf{Đường ngắn nhất trong 2D: đa thức.} Trong mặt phẳng, đường tối ưu chỉ rẽ tại đỉnh vật cản~\cite{lozanoperez1979}. Chỉ cần dựng visibility graph trên các đỉnh rồi chạy Dijkstra. Với $m$ hộp, đồ thị có tối đa $V=4m+2$ đỉnh; bản cài của nhóm kiểm tra mọi cặp đỉnh với mọi hộp, tốn $O(V^2m)=O(m^3)$.
+\end{itemize}
+Hai kết quả đầu nói về bài toán tổng quát. Các bài toán P1--P3 dễ hơn: P1 và P2 nằm trong 2D nên $c^*$ tính được bằng visibility graph, còn P3 đối xứng nên $c^*$ có công thức. Nhóm chọn như vậy để đo được optimality gap thật. Planner không được cho biết các cấu trúc này.
 
 \section{Các loại đảm bảo}
-\TODO{Định nghĩa probabilistic completeness và asymptotic optimality (hội tụ hầu chắc chắn về $c^*$); giả thiết clearance $\delta>0$; ví dụ RRT là PC nhưng không AO.}
+\label{sec:dam_bao}
+Gọi $c_n$ là chi phí tốt nhất sau $n$ mẫu ($c_n=\infty$ nếu chưa có lời giải).
+\begin{itemize}
+  \item \textbf{Đầy đủ theo xác suất (PC):} nếu bài toán có lời giải cách vật cản một khoảng $\delta>0$ thì $\lim_{n\to\infty}P(c_n<\infty)=1$.
+  \item \textbf{Tối ưu tiệm cận (AO):} $P\left(\lim_{n\to\infty}c_n=c^*\right)=1$, với giả thiết đường tối ưu là giới hạn của các đường có khoảng cách dương tới vật cản.
+\end{itemize}
+AO kéo theo PC, nhưng chiều ngược lại không đúng. RRT là ví dụ: nó tìm được lời giải với xác suất tiến tới 1, nhưng chi phí hội tụ về một giá trị lớn hơn $c^*$ với xác suất 1~\cite{karaman2011}. Cả hai đảm bảo đều nói về giới hạn. Chúng không cho biết sau 5 giây lời giải tốt tới đâu; câu hỏi đó phải trả lời bằng thực nghiệm (Chương~\ref{chap:thuc_nghiem}).
+
+Khoảng cách $\delta$ cũng giải thích vì sao P2 khó: với khe rộng $w$, mọi đường qua khe có $\delta\le w/2$, tức chỉ còn 0,005 khi $w=0{,}01$.

@@ -1,14 +1,21 @@
 # Gói phụ trách: Gói A – nền tảng, tích hợp. Mọi lệnh chạy từ thư mục gốc repo, sau khi kích hoạt môi trường ảo.
 PY ?= python
 JOBS ?= 4
+GOI ?=
 
-.PHONY: install test smoke tune main ablation extension scaling phs check-results manifest figures anim all clean
+# make test GOI=b: chỉ chạy test của gói B
+TESTS = $(if $(GOI),tests/goi_$(GOI),tests)
 
-install:
+.PHONY: help report install test smoke tune main ablation extension scaling phs check-results manifest figures anim all clean
+
+help:             ## danh sách lệnh
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## *' '{printf "  make %-15s %s\n", $$1, $$2}'
+
+install:          ## cài gói và thư viện vào môi trường ảo đang bật
 	$(PY) -m pip install -e ".[dev,ompl]"
 
-test:
-	$(PY) -m pytest -q
+test:             ## toàn bộ test; GOI=a|b|c|d để chạy test của một gói
+	$(PY) -m pytest -q $(TESTS)
 
 smoke:            ## chạy thử toàn bộ pipeline (~1 phút) - mốc G2
 	$(PY) -m ipp.bench.run configs/smoke.yaml --jobs $(JOBS)
@@ -21,10 +28,10 @@ tune:             ## tập chỉnh tham số (seed 0-9)
 main:             ## thực nghiệm chính 50 lần/planner - ngày 3
 	$(PY) -m ipp.bench.run configs/main.yaml --jobs $(JOBS)
 
-ablation:
+ablation:         ## cách lấy mẫu, tỉa cây, bán kính (gói C)
 	$(PY) -m ipp.bench.run configs/ablation.yaml --jobs $(JOBS)
 
-extension:
+extension:        ## BIT*, SORRT*, RRT* của OMPL (gói D)
 	$(PY) -m ipp.bench.run configs/extension.yaml --jobs $(JOBS)
 
 scaling:          ## log-log + profiling
@@ -50,7 +57,13 @@ anim:             ## animation cho video
 	$(PY) -m ipp.viz.animate --planner rrt --problem clutter --out video/rrt_clutter.mp4
 	$(PY) -m ipp.viz.animate --planner informed --problem wall --out video/irrt_wall.mp4
 
+report:           ## biên dịch report/main.pdf (XeLaTeX)
+	cd report && xelatex -interaction=nonstopmode -halt-on-error main && bibtex main \
+	  && xelatex -interaction=nonstopmode -halt-on-error main && xelatex -interaction=nonstopmode -halt-on-error main
+
+all:              ## chạy lại toàn bộ theo thứ tự
 all: test main ablation extension scaling phs check-results figures anim
 
-clean:
-	rm -rf results figures video .pytest_cache
+clean:            ## XÓA kết quả, hình và video đã sinh (giữ results/README.md)
+	find results -mindepth 1 -maxdepth 1 ! -name README.md -exec rm -rf {} +
+	rm -rf figures video .pytest_cache
