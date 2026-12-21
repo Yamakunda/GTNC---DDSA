@@ -1,7 +1,5 @@
 % Báo cáo BTL CO5115 - Informed & batch sampling-based planning
-% Biên dịch: make report ở thư mục gốc repo (XeLaTeX, chạy kèm bibtex)
-% (Overleaf: Menu -> Compiler -> XeLaTeX). Bố cục theo mẫu báo cáo HCMUT: bìa trường,
-% header logo, footer số trang, bảng phân công ngay sau mục lục, mỗi gói viết chương của mình.
+% Biên dịch: make report ở thư mục gốc repo (XeLaTeX)
 \documentclass[a4paper,11pt]{report}
 \usepackage{fontspec}
 \usepackage[margin=1in]{geometry}
@@ -21,13 +19,12 @@
 
 \graphicspath{{figures/}{../figures/main/}{../figures/ablation/}{../figures/extension/}{../results/scaling/}{../results/phs/}}
 
-% ===== Màu, ghi chú việc còn thiếu =====
+% Màu, ghi chú việc còn thiếu
 \definecolor{brand}{HTML}{0B4F8A}
 \definecolor{todocolor}{HTML}{E07A1F}
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
 \definecolor{backcolour}{rgb}{0.95,0.95,0.96}
 \newcommand{\todo}[1]{\textcolor{todocolor}{\textbf{[TODO: #1]}}}
-\newcommand{\TODO}[1]{\todo{#1}}   % tương thích các chương cũ
 % \hinh[tùy chọn]{file}: chèn hình nếu đã có, nếu chưa chạy make figures thì hiện khung TODO
 \makeatletter
 \newcommand{\hinh}[2][width=\linewidth]{\def\hinh@found{}%
@@ -43,7 +40,6 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \emergencystretch=3em
 
-% ===== Tên tiếng Việt =====
 \newtheorem{theorem}{Định lý}[chapter]
 \newtheorem{lemma}[theorem]{Bổ đề}
 \newtheorem{proposition}[theorem]{Mệnh đề}
@@ -71,7 +67,7 @@
    \interlinepenalty\@M \Huge \bfseries #1\par\nobreak \vskip 20\p@}}
 \makeatother
 
-% ===== Header / footer =====
+% Header / footer
 \setlength{\headheight}{40pt}
 \pagestyle{fancy}
 \fancyhead{}
@@ -95,7 +91,7 @@
 
 \begin{document}
 
-% ===== Bìa =====
+% Bìa
 \begin{titlepage}
 \begin{center}
 \Large{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\

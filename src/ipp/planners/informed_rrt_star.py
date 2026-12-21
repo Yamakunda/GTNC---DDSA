@@ -1,7 +1,5 @@
 """Informed RRT* (Gammell, Srinivasa & Barfoot, IROS 2014) - tự cài.
 
-Gói phụ trách: Gói C – Informed RRT*, lý thuyết
-
 Khác RRT* ở hai điểm:
 1) Sau khi có lời giải (c_best < inf), lấy mẫu trong tập informed X_PHS thay vì cả miền.
    sampler = "direct" (mặc định), "rejection" hoặc "uniform" (= RRT*, dùng cho ablation).
@@ -66,7 +64,6 @@ class InformedRRTStar(RRTStar):
             self.children[int(self.parent[v])].append(v)
         self.nn.rebuild(self.X[: self.n])
         self.pruned_total += removed
-        # chừa chỗ cho các đỉnh mới
         extra = max(1024, self.n)
         self.X = np.vstack([self.X, np.empty((extra, self.d))])
         self.parent = np.concatenate([self.parent, np.full(extra, -1, dtype=np.int64)])

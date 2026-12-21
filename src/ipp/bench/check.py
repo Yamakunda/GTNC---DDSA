@@ -1,7 +1,5 @@
 """Kiểm tra kết quả benchmark trước khi phân tích.
 
-Gói phụ trách: Gói A – nền tảng, tái lập.
-
 Hai việc:
 1. Kiểm tra tính đủ và tính đúng của từng thư mục results/<tên>/:
    - đủ 4 file: runs.parquet, events.parquet, meta.json, problems.json

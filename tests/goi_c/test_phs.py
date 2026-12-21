@@ -1,4 +1,4 @@
-"""Gói phụ trách: Gói C – Informed RRT*, lý thuyết - kiểm tra sampler PHS."""
+"""Kiểm tra sampler PHS."""
 import numpy as np
 
 from ipp.sampling import PHSSampler, phs_volume, unit_ball_volume

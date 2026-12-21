@@ -1,7 +1,5 @@
 """Kiểm chứng phần lý thuyết informed sampling.
 
-Gói phụ trách: Gói C – Informed RRT*, lý thuyết
-
     python -m ipp.analysis.phs_check --out results/phs
 
 1) Tỉ lệ chấp nhận khi lấy mẫu loại bỏ trong hộp bao sát PHS = zeta_d / 2^d (công thức so với Monte Carlo).
@@ -39,7 +37,7 @@ def run(dims=range(2, 11), n_mc=200_000, seed=0) -> pd.DataFrame:
         # (2) miền [0,1]^d
         Y = rng.random((n_mc, d))
         inside_dom = np.linalg.norm(Y - start, axis=1) + np.linalg.norm(Y - goal, axis=1) <= c_best
-        # (3) tính đều của sampler trực tiếp: hệ số co s = 0.5 theo mọi bán trục
+        # (3) tính đều của sampler trực tiếp, hệ số co s = 0.5
         Z = np.array([S.sample(c_best, rng) for _ in range(min(n_mc, 20000))])
         U = np.linalg.solve(S.C, (Z - S.centre).T).T / S.radii(c_best)       # về hình cầu đơn vị
         frac_half = float((np.linalg.norm(U, axis=1) <= 0.5).mean())
@@ -63,7 +61,7 @@ def main(argv=None) -> None:
     out.mkdir(parents=True, exist_ok=True)
     df = run()
     df.to_csv(out / "phs_check.csv", index=False)
-    df.round(5).to_latex(out / "phs_check.tex", index=False)
+    df.round(5).to_latex(out / "phs_check.tex", index=False, escape=True)
     fig, ax = plt.subplots(figsize=(5, 3.4))
     ax.semilogy(df["d"], df["accept_box_theory"], "o-", label=r"$\zeta_d/2^d$ (lý thuyết)")
     ax.semilogy(df["d"], df["accept_box_mc"], "x", label="Monte Carlo, hộp bao PHS")

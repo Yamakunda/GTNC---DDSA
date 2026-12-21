@@ -1,7 +1,5 @@
 """Sinh mọi bảng và đồ thị cho chương 5 của báo cáo từ một thư mục kết quả.
 
-Gói phụ trách: Gói D – thực nghiệm, thống kê
-
     python -m ipp.analysis.make_figures results/main --out figures/main
 
 Đầu ra:
@@ -152,8 +150,8 @@ def plot_problems(problems: dict, out: Path) -> None:
         ax.set_yticks([])
         ax.set_title(f"{name}\nc* = {p['c_star']:.4f}", fontsize=7)
     fig.tight_layout()
-    fig.savefig(out / "problems.png", dpi=160)
-    fig.savefig(out / "problems.pdf")
+    fig.savefig(out / "problems.png", dpi=160, bbox_inches="tight")
+    fig.savefig(out / "problems.pdf", bbox_inches="tight")
     plt.close(fig)
 
 

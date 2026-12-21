@@ -1,7 +1,5 @@
 """Giao diện chung cho mọi planner (tự cài và OMPL).
 
-Gói phụ trách: Gói A – nền tảng, tích hợp
-
 Mọi planner trả về PlanResult gồm danh sách Event. Một Event được ghi khi chi phí tốt nhất
 giảm (để vẽ đường cost-time chính xác) và định kỳ mỗi `record_every` giây.
 """

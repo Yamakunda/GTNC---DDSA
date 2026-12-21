@@ -1,4 +1,4 @@
-"""Gói phụ trách: Gói A – nền tảng, tích hợp - unit test cho collision checker."""
+"""Unit test cho collision checker."""
 import numpy as np
 
 from ipp.geometry import BoxWorld

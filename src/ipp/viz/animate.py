@@ -1,7 +1,5 @@
 """Animation cho video: cây RRT* / Informed RRT* lớn dần và ellipsoid informed co lại (2D).
 
-Gói phụ trách: Gói C – Informed RRT*, lý thuyết - phần ellipsoid; Gói B – RRT*, kd-tree dùng chung cho cây RRT*.
-
     python -m ipp.viz.animate --planner informed --problem clutter --out video/irrt_clutter.mp4
     python -m ipp.viz.animate --planner rrt --problem box --out video/rrt_box.gif
 

@@ -1,4 +1,4 @@
-"""Gói phụ trách: Gói A – nền tảng, tích hợp - OMPL chạy được qua bridge và dùng chung collision checker."""
+"""OMPL chạy được qua bridge và dùng chung collision checker."""
 import pytest
 
 ompl = pytest.importorskip("ompl")

@@ -1,4 +1,4 @@
-# Chạy thử nhanh toàn bộ pipeline (~1-2 phút). Dùng để kiểm tra mốc G2.
+# Chạy thử nhanh toàn bộ pipeline (~1 phút).
 name: smoke
 runs: 3
 seed_base: 100

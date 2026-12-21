@@ -1,7 +1,5 @@
 """Thống kê theo quy chuẩn mục 3.3 của đề.
 
-Gói phụ trách: Gói D – thực nghiệm, thống kê
-
 - median + CI 95% của median bằng thống kê thứ tự (nhị thức), xử lý được run chưa giải (cost = inf)
 - success rate theo thời gian
 - Mann-Whitney U hai phía + hiệu chỉnh Holm cho nhiều cặp + effect size Vargha-Delaney A12
@@ -87,7 +85,7 @@ def summary_table(runs: pd.DataFrame) -> pd.DataFrame:
             "edge_checks_med": np.median(g["edge_checks"]), "state_checks_med": np.median(g["state_checks"]),
             "iters_med": np.median(g["iterations"]), "valid_paths": (g["path_valid"] != False).mean(),  # noqa: E712
         })
-        for c in ("mem_peak_mb", "mem_solve_mb"):          # kết quả cũ (trước khi đo bộ nhớ) không có hai cột này
+        for c in ("mem_peak_mb", "mem_solve_mb"):  # results/ cũ chưa có hai cột này
             if c in g:
                 rows[-1][f"{c}_med"] = np.median(g[c])
     return pd.DataFrame(rows)

@@ -1,7 +1,5 @@
 """Kd-tree tăng dần có "bucket" ở lá, tự cài cho RRT*/Informed RRT*.
 
-Gói phụ trách: Gói B – RRT*, kd-tree
-
 Thiết kế (giải thích trong báo cáo, mục 3.5 và 4.4):
 - Mỗi lá giữ tối đa `leaf_size` chỉ số điểm (mảng NumPy). Khoảng cách trong lá tính một lần bằng NumPy,
   nên hằng số trong Python nhỏ hơn nhiều so với kd-tree mỗi nút một điểm.
@@ -44,7 +42,6 @@ class KDTree:
     def __len__(self) -> int:
         return self.n
 
-    # ------------------------------------------------------------ insertion
     def add(self, x) -> int:
         if self.n == self.pts.shape[0]:
             self.pts = np.vstack([self.pts, np.empty_like(self.pts)])
@@ -108,7 +105,6 @@ class KDTree:
         node.right = self._build(right, depth + 1)
         return node
 
-    # --------------------------------------------------------------- queries
     def _leaf_d2(self, idx, x):
         diff = self.pts[idx] - x
         return np.einsum("ij,ij->i", diff, diff)

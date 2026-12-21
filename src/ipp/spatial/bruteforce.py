@@ -1,7 +1,4 @@
-"""Tìm láng giềng brute force (NumPy) - mốc so sánh cho kd-tree, O(n d) mỗi truy vấn.
-
-Gói phụ trách: Gói B – RRT*, kd-tree
-"""
+"""Tìm láng giềng brute force (NumPy) - mốc so sánh cho kd-tree, O(n d) mỗi truy vấn."""
 from __future__ import annotations
 
 import numpy as np

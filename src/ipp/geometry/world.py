@@ -1,7 +1,5 @@
 """Môi trường gồm các hộp chữ nhật song song trục (axis-aligned box) trong R^d.
 
-Gói phụ trách: Gói A – nền tảng, tích hợp
-
 Quy ước:
 - Vật cản là PHẦN TRONG MỞ của hộp: điểm nằm đúng trên mặt hộp được coi là tự do.
   Nhờ vậy đường ngắn nhất (đi sát cạnh/đỉnh hộp) thuộc bao đóng của C_free và c*
@@ -48,7 +46,6 @@ class BoxWorld:
         self.counters = Counters()
         self.timed = timed
 
-    # ------------------------------------------------------------------ info
     @property
     def m(self) -> int:
         return self.box_lo.shape[0]
@@ -61,8 +58,11 @@ class BoxWorld:
     def volume(self) -> float:
         return float(np.prod(self.bounds_hi - self.bounds_lo))
 
-    def free_volume_upper(self) -> float:
-        """Cận trên của mu(X_free): thể tích miền trừ tổng thể tích hộp (bỏ qua chồng lấn -> có thể âm, nên lấy max)."""
+    def free_volume_estimate(self) -> float:
+        """Ước lượng mu(X_free): thể tích miền trừ tổng thể tích hộp, tối thiểu 25% miền.
+
+        Phần chồng nhau của các hộp bị trừ nhiều lần, nên giá trị này không lớn hơn mu(X_free) khi chưa chạm mức 25%.
+        """
         lo = np.maximum(self.box_lo, self.bounds_lo)
         hi = np.minimum(self.box_hi, self.bounds_hi)
         vol_boxes = np.prod(np.clip(hi - lo, 0, None), axis=1).sum() if self.m else 0.0
@@ -72,7 +72,6 @@ class BoxWorld:
         return BoxWorld(self.bounds_lo, self.bounds_hi, self.box_lo, self.box_hi,
                         self.timed if timed is None else timed)
 
-    # ---------------------------------------------------------------- states
     def _points_free(self, X: np.ndarray) -> np.ndarray:
         """X: (k, d) -> mảng bool (k,), không tăng bộ đếm."""
         ok = np.all((X >= self.bounds_lo) & (X <= self.bounds_hi), axis=1)
@@ -95,7 +94,6 @@ class BoxWorld:
             self.counters.cc_time += time.perf_counter() - t0
         return res
 
-    # ----------------------------------------------------------------- edges
     def _segments_hit(self, A: np.ndarray, B: np.ndarray) -> np.ndarray:
         """Slab test chính xác. A, B: (k, d). Trả về (k,) True nếu đoạn AB cắt phần trong mở của hộp nào đó.
 
@@ -106,20 +104,21 @@ class BoxWorld:
         """
         if self.m == 0:
             return np.zeros(A.shape[0], dtype=bool)
-        V = B - A                                  # (k, d)
+        # broadcast (k đoạn, m hộp, d chiều)
+        V = B - A
         zero = V == 0.0
         safeV = np.where(zero, 1.0, V)
-        lo = self.box_lo[None, :, :]               # (1, m, d)
+        lo = self.box_lo[None, :, :]
         hi = self.box_hi[None, :, :]
-        a = A[:, None, :]                          # (k, 1, d)
+        a = A[:, None, :]
         v = safeV[:, None, :]
         t1 = (lo - a) / v
         t2 = (hi - a) / v
         tmin = np.minimum(t1, t2)
         tmax = np.maximum(t1, t2)
         if zero.any():
-            z = zero[:, None, :]                   # (k, 1, d)
-            inside = (lo < a) & (a < hi)           # (k, m, d)
+            z = zero[:, None, :]
+            inside = (lo < a) & (a < hi)
             tmin = np.where(z, np.where(inside, -np.inf, np.inf), tmin)
             tmax = np.where(z, np.where(inside, np.inf, -np.inf), tmax)
         t_enter = np.maximum(tmin.max(axis=2), 0.0)
@@ -148,7 +147,6 @@ class BoxWorld:
             self.counters.cc_time += time.perf_counter() - t0
         return res
 
-    # ----------------------------------------------------------------- misc
     def to_dict(self) -> dict:
         return {
             "bounds_lo": self.bounds_lo.tolist(),

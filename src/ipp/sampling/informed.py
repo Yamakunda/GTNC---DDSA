@@ -1,7 +1,5 @@
 """Informed sampling trong prolate hyperspheroid (PHS) - Gammell et al., IROS 2014 / T-RO 2018.
 
-Gói phụ trách: Gói C – Informed RRT*, lý thuyết
-
 Tập informed L2:  X_PHS = { x : ||x - x_start|| + ||x_goal - x|| <= c_best }.
 Mọi đường đi qua x có độ dài >= ||x - x_start|| + ||x_goal - x|| (bất đẳng thức tam giác),
 nên điểm ngoài X_PHS không thể nằm trên đường tốt hơn c_best -> chỉ cần lấy mẫu trong X_PHS.

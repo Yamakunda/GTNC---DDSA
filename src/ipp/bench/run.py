@@ -1,7 +1,5 @@
 """Chạy benchmark theo file config YAML, song song nhiều tiến trình.
 
-Gói phụ trách: Gói A – nền tảng, tích hợp
-
 Ví dụ:
     python -m ipp.bench.run configs/smoke.yaml --jobs 2
     python -m ipp.bench.run configs/main.yaml --jobs 8
@@ -38,7 +36,6 @@ from ..planners import make_planner
 from ..problems import make_problem
 
 
-# ------------------------------------------------------------------ config
 def expand(spec: dict) -> list[dict]:
     """{'kind': 'singlebox', 'd': [2, 3]} -> [{'kind': 'singlebox', 'd': 2}, {'kind': 'singlebox', 'd': 3}]."""
     keys = [k for k, v in spec.items() if isinstance(v, list)]
@@ -59,7 +56,6 @@ def budget_for(cfg: dict, d: int) -> float:
     return float(b)
 
 
-# ------------------------------------------------------------------ worker
 def _worker_init(log_path: str) -> None:
     # nanobind (OMPL) in cảnh báo "leaked instances" khi tiến trình thoát: đẩy stderr vào file log
     fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
@@ -101,14 +97,13 @@ def run_job(job: dict) -> tuple[dict, list[dict]]:
     row.update({
         "problem": problem.name, "planner": job["planner_label"], "run": job["run"],
         "d": problem.d, "budget": job["budget"], "c_star": problem.c_star, "c_min": problem.c_min,
-        "mem_peak_mb": mem_peak, "mem_solve_mb": mem_peak - mem_base,      # đỉnh cả tiến trình; phần tăng do planner
+        "mem_peak_mb": mem_peak, "mem_solve_mb": mem_peak - mem_base,
     })
     ev = [dict(e.as_dict(), problem=problem.name, planner=job["planner_label"], run=job["run"])
           for e in res.events]
     return row, ev
 
 
-# --------------------------------------------------------------------- meta
 def collect_meta(cfg: dict) -> dict:
     def ver(mod):
         try:
@@ -147,7 +142,6 @@ def collect_meta(cfg: dict) -> dict:
     }
 
 
-# ---------------------------------------------------------------------- main
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Chạy benchmark")
     ap.add_argument("config")

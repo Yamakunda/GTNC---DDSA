@@ -1,4 +1,4 @@
-"""Gói phụ trách: Gói B – RRT* - bất biến I1-I4, đường đi hợp lệ, tái lập theo seed."""
+"""Bất biến I1-I4, đường đi hợp lệ, tái lập theo seed."""
 import numpy as np
 import pytest
 

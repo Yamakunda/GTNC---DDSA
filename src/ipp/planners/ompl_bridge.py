@@ -1,7 +1,5 @@
 """Bọc planner của OMPL 2.x (pip install ompl) để chạy chung bài toán, chung collision checker.
 
-Gói phụ trách: Gói A – nền tảng, tích hợp
-
 - StateValidityChecker và MotionValidator đều gọi BoxWorld của nhóm -> OMPL và planner tự cài
   dùng CHUNG một hàm kiểm tra va chạm (slab test chính xác) và chung bộ đếm.
 - OMPL không trả về từng lần cải thiện chi phí qua Python, nên ta gọi solve() nhiều lần với
@@ -42,8 +40,7 @@ class OMPLPlanner(Planner):
         global _SEEDED
         ou.setLogLevel(ou.LOG_ERROR)
         if not _SEEDED:
-            # OMPL chỉ cho đặt seed MỘT lần mỗi tiến trình (trước khi tạo RNG). Vì vậy kết quả OMPL
-            # chỉ tái lập được theo tiến trình, không theo từng lần chạy -> ghi rõ trong báo cáo.
+            # OMPL chỉ cho đặt seed một lần mỗi tiến trình, nên bench/run.py mở tiến trình riêng cho mỗi lần chạy.
             ou.RNG.setSeed(int(seed) % (2 ** 31 - 1) + 1)
             _SEEDED = True
         W = problem.world

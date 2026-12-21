@@ -1,4 +1,4 @@
-"""Gói phụ trách: Gói A – nền tảng, tích hợp - runner ghi đủ bộ nhớ đỉnh, và mỗi lần chạy OMPL có seed riêng."""
+"""Runner ghi đủ bộ nhớ đỉnh, và mỗi lần chạy OMPL có seed riêng."""
 import subprocess
 import sys
 

@@ -1,4 +1,4 @@
-"""Gói phụ trách: Gói B – RRT*, kd-tree - kd-tree phải cho kết quả giống hệt brute force."""
+"""Kd-tree phải cho kết quả giống hệt brute force."""
 import numpy as np
 from hypothesis import given, settings, strategies as st
 

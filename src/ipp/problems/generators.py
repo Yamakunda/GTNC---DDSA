@@ -1,7 +1,5 @@
 """Bộ sinh 3 lớp bài toán P1-P3 (có seed cố định).
 
-Gói phụ trách: Gói A – nền tảng, tích hợp
-
 P1 clutter_2d   : 2D, nhiều hộp ngẫu nhiên -> nhiều lớp đồng luân. c* = visibility graph.
 P2 wall_gap_2d  : 2D, tường có khe rộng w (w giảm dần -> hành lang hẹp). c* = visibility graph.
    bugtrap_2d   : biến thể bẫy chữ U của P2.
@@ -33,7 +31,6 @@ def clutter_2d(seed: int = 0, n_obs: int = 50, min_half: float = 0.015, max_half
             c = rng.uniform(0.0, 1.0, size=2)
             h = rng.uniform(min_half, max_half, size=2)
             lo, hi = c - h, c + h
-            # không phủ lên start/goal (chừa lề margin)
             if all(np.any(p < lo - margin) or np.any(p > hi + margin) for p in (start, goal)):
                 lo_list.append(lo)
                 hi_list.append(hi)

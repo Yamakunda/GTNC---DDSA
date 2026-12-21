@@ -1,7 +1,5 @@
 """Lời giải tối ưu tham chiếu c* để tính optimality gap.
 
-Gói phụ trách: Gói D – thực nghiệm, thống kê
-
 1) c_star_2d: visibility graph + Dijkstra cho môi trường hộp 2D.
    Cơ sở lý thuyết (Lozano-Pérez & Wesley 1979): đường ngắn nhất tránh vật cản đa giác
    là đường gấp khúc chỉ đổi hướng tại đỉnh vật cản. Vì vậy chỉ cần xét đồ thị có đỉnh =

@@ -1,7 +1,5 @@
 """Kiểm chứng độ phức tạp: log-log và profiling.
 
-Gói phụ trách: Gói B – RRT*, kd-tree
-
     python -m ipp.analysis.scaling --out results/scaling           # đầy đủ (~10-15 phút)
     python -m ipp.analysis.scaling --out results/scaling --quick   # chạy thử (~1 phút)
 

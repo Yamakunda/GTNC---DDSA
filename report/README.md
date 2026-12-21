@@ -7,7 +7,7 @@ Bố cục theo mẫu HCMUT: bìa trường, header logo, bảng phân công và
 **Trạng thái hiện tại:** Chương 1–4 và phần thiết lập của Chương 5 là bản nháp. Người phụ trách phải đọc, kiểm chứng và sửa lại theo cách hiểu của mình. Các mục cần số liệu thực nghiệm còn để `\todo{...}` (chữ cam). Trước khi nộp, lệnh sau phải không còn kết quả:
 
 ```bash
-grep -rnE '\\(todo|TODO)\{' report/chapters report/main.tex | grep -v newcommand
+grep -rnE '\\todo\{' report/chapters report/main.tex | grep -v newcommand
 ```
 
 | File | Nội dung | Gói viết |
@@ -28,6 +28,8 @@ grep -rnE '\\(todo|TODO)\{' report/chapters report/main.tex | grep -v newcommand
 | `chapters/07_conclusion.tex` | Kết luận | D |
 | `chapters/appendix.tex` | Tái lập, tham số đã thử, bảng đầy đủ | A, D |
 | `figures/` | Hình vẽ tay (sơ đồ kiến trúc...). Hình từ dữ liệu lấy thẳng từ `../figures/` | – |
+
+Trước khi nộp, đối chiếu lại nơi đăng, năm và số trang của từng mục trong `references.bib`.
 
 Số liệu chép từ mục "Tóm tắt kết quả" của `goi/<X>/README.md`, không gõ tay từ trí nhớ.
 

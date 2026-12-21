@@ -1,4 +1,4 @@
-"""Gói phụ trách: Gói C – Informed RRT* - bất biến I1-I4 khi có tỉa cây, hội tụ nhanh hơn RRT* ở d = 4."""
+"""Bất biến I1-I4 khi có tỉa cây, hội tụ nhanh hơn RRT* ở d = 4."""
 import numpy as np
 import pytest
 

@@ -2,6 +2,8 @@
 
 Repo này là bài tập lớn môn Giải thuật nâng cao (HK261, chủ đề 1). Nhóm tự cài **RRT\*** và **Informed RRT\*** bằng Python, rồi so với RRT-Connect, Informed RRT\* và BIT\* của thư viện OMPL trên 3 lớp bài toán trong R²–R⁴. Mọi planner dùng chung một bộ kiểm tra va chạm và một bộ chạy thực nghiệm.
 
+**Mới vào nhóm?** Đọc [docs/BAI_TOAN.md](docs/BAI_TOAN.md) trước: bài toán và hai thuật toán, giải thích bằng hình trong 5 phút.
+
 Công việc chia thành 4 gói, mỗi thành viên nhận một gói:
 
 | Gói | Tài liệu | Nội dung | Câu hỏi trả lời |
@@ -153,6 +155,7 @@ Tham số đã chốt và lý do nằm ở mục "Quyết định đã chốt" t
 
 ```
 .
+├── docs/BAI_TOAN.md          # giới thiệu bài toán cho người mới
 ├── goi/<X>/                    # tài liệu của từng gói: A | B | C | D
 │   ├── README.md               #   kết quả, quyết định đã chốt, các file, lệnh chạy
 │   └── VIDEO.md                #   kịch bản video và câu hỏi có thể bị hỏi

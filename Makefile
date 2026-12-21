@@ -1,9 +1,8 @@
-# Gói phụ trách: Gói A – nền tảng, tích hợp. Mọi lệnh chạy từ thư mục gốc repo, sau khi kích hoạt môi trường ảo.
+# Mọi lệnh chạy từ thư mục gốc repo, sau khi kích hoạt môi trường ảo.
 PY ?= python
 JOBS ?= 4
 GOI ?=
 
-# make test GOI=b: chỉ chạy test của gói B
 TESTS = $(if $(GOI),tests/goi_$(GOI),tests)
 
 .PHONY: help report install test smoke tune main ablation extension scaling phs check-results manifest figures anim all clean

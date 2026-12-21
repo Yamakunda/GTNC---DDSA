@@ -1,4 +1,4 @@
-# Gói phụ trách: Gói A – kiểm tra kết quả (ipp.bench.check)
+"""ipp.bench.check phải bắt được kết quả thiếu, sai hoặc khác bản đã chốt."""
 import json
 
 import numpy as np

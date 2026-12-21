@@ -1,4 +1,4 @@
-"""Gói phụ trách: Gói D – thực nghiệm, thống kê - bảng summary.tex phải chèn thẳng được vào báo cáo."""
+"""Bảng summary.tex phải chèn thẳng được vào báo cáo."""
 import re
 
 import pandas as pd

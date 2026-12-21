@@ -1,7 +1,5 @@
 """RRT* (Karaman & Frazzoli, IJRR 2011) - tự cài.
 
-Gói phụ trách: Gói B – RRT*, kd-tree
-
 Mã giả (mỗi vòng lặp):
   x_rand  <- Sample()                       (goal bias khi chưa có lời giải)
   x_near  <- Nearest(T, x_rand)
@@ -57,7 +55,6 @@ class RRTStar(Planner):
         if label:
             self.name = label
 
-    # ================================================================ tree
     def _setup(self, problem) -> None:
         W = problem.world
         d = problem.d
@@ -67,7 +64,7 @@ class RRTStar(Planner):
         self.start = problem.start.astype(float)
         self.goal = problem.goal.astype(float)
         self.eta = self.eta_param if self.eta_param else self.eta_frac * W.extent
-        mu = W.free_volume_upper()
+        mu = W.free_volume_estimate()
         self.gamma_star = (2 * (1 + 1 / d)) ** (1 / d) * (mu / unit_ball_volume(d)) ** (1 / d)
         self.gamma = self.gamma_factor * self.gamma_star
         self.k_rrt = math.e * (1 + 1 / d) * self.gamma_factor
@@ -118,7 +115,6 @@ class RRTStar(Planner):
     def c_best(self) -> float:
         return float(self.cost[self.goal_idx]) if self.goal_idx >= 0 else np.inf
 
-    # ============================================================ sampling
     def _sample(self, rng: np.random.Generator) -> np.ndarray:
         if self.goal_idx < 0 and rng.random() < self.goal_bias:
             return self.goal.copy()
@@ -135,7 +131,6 @@ class RRTStar(Planner):
         r = min(self.gamma * (math.log(n) / n) ** (1 / self.expo), self.eta)
         return self.nn.radius(x_new, r)
 
-    # =============================================================== solve
     def solve(self, problem, time_budget: float, seed: int, max_iters: int | None = None,
               record_every: float = 0.05, snapshot_every: int = 0) -> PlanResult:
         rng = np.random.default_rng(seed)
@@ -177,7 +172,8 @@ class RRTStar(Planner):
             dists = np.linalg.norm(self.X[near] - x_new, axis=1)
             through = self.cost[near] + dists
             parent, c_new = -1, np.inf
-            for j in np.argsort(through):                     # ChooseParent
+            # ChooseParent
+            for j in np.argsort(through):
                 if W.segment_valid(self.X[near[j]], x_new):
                     parent, c_new = int(near[j]), float(through[j])
                     break
@@ -186,7 +182,8 @@ class RRTStar(Planner):
             new = self._add_node(x_new, parent, c_new)
             if self.goal_idx < 0 and np.linalg.norm(x_new - self.goal) < 1e-12:
                 self.goal_idx = new
-            improve = (c_new + dists) < self.cost[near] - 1e-12      # Rewire
+            # Rewire
+            improve = (c_new + dists) < self.cost[near] - 1e-12
             for j in np.flatnonzero(improve):
                 i = int(near[j])
                 if i == parent or i == 0:
@@ -232,7 +229,6 @@ class RRTStar(Planner):
         cnt = self.W.counters
         res.events.append(Event(t, it, self.n, c, cnt.state_checks, cnt.edge_checks))
 
-    # ============================================================ utilities
     def extract_path(self) -> np.ndarray | None:
         if self.goal_idx < 0:
             return None
@@ -252,7 +248,7 @@ class RRTStar(Planner):
             errs.append("I1: chỉ số cha sai")
         depth = np.full(n, -1)
         depth[0] = 0
-        for v in range(1, n):                       # đi lên gốc, phát hiện chu trình
+        for v in range(1, n):
             path, u, steps = [], v, 0
             while depth[u] < 0 and steps <= n:
                 path.append(u)

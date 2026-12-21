@@ -1,7 +1,4 @@
-"""Định nghĩa một bài toán lập kế hoạch đường đi.
-
-Gói phụ trách: Gói A – nền tảng, tích hợp
-"""
+"""Định nghĩa một bài toán lập kế hoạch đường đi."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

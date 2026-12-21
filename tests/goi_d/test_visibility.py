@@ -1,4 +1,4 @@
-"""Gói phụ trách: Gói D – thực nghiệm, thống kê - c* tham chiếu phải đúng trên các trường hợp biết trước đáp án."""
+"""c* tham chiếu phải đúng trên các trường hợp biết trước đáp án."""
 import numpy as np
 
 from ipp.geometry import BoxWorld

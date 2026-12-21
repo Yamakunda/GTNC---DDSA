@@ -1,4 +1,3 @@
-# Gói phụ trách: Gói A – nền tảng, tích hợp - chạy unit test cho mỗi push / pull request
 name: tests
 on: [push, pull_request]
 jobs:
