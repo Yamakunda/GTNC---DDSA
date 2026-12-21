@@ -17,7 +17,7 @@ make figures                            # figures/main, figures/extension
 | 2 | `cost_time_*.pdf` | Median + CI 95%, success rate theo thời gian |
 | 3 | `summary.tex`, `tests_cost.csv` | Chỉ nói "A tốt hơn B" khi có ý nghĩa sau Holm, kèm A12 |
 | 4 | `within5_vs_d.pdf` | Lợi ích của informed sampling tăng theo d |
-| 5 | Mở rộng | BIT\*, SORRT\* của OMPL so với bản tự cài |
+| 5 | Mở rộng | BIT\*, SORRT\* của OMPL so với bản tự cài (số từ [goi/A](../A/README.md)) |
 | 6 | Kết luận | 3 kết luận có số; hạn chế (Python, robot điểm, chi phí là độ dài) |
 
 ## Nếu bị hỏi

@@ -1,4 +1,4 @@
-# Mở rộng A-lite (khung 3 giờ ở ngày 3). Gói phụ trách: Gói D – thực nghiệm, thống kê
+# Mở rộng A-lite (khung 3 giờ ở ngày 3). Gói phụ trách: Gói A – nền tảng, tích hợp
 # So planner batch/informed khác của OMPL với Informed RRT* tự cài; profiling lấy từ analysis/scaling.py.
 # Ghi chú: AIT*/EIT* chưa có trong Python bindings của ompl 2.0.3 (pip). AORRTC bị treo khi chạy với
 # MotionValidator viết bằng Python (đã thử, không trả về sau thời hạn) nên không dùng.

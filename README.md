@@ -9,7 +9,7 @@ Công việc chia thành 4 gói, mỗi thành viên nhận một gói:
 | A – Nền tảng | [`goi/A`](goi/A/) | Không gian cấu hình, bài toán, cầu nối OMPL, benchmark, tái lập | So sánh có công bằng và tái lập được không? |
 | B – RRT\* | [`goi/B`](goi/B/) | Kd-tree, RRT\*, scaling, profiling | RRT\* hội tụ nhanh tới đâu, thời gian đi vào đâu? |
 | C – Informed RRT\* | [`goi/C`](goi/C/) | Lấy mẫu PHS, Informed RRT\*, kiểm chứng lý thuyết, ablation | Informed sampling giúp bao nhiêu, theo số chiều? |
-| D – Thực nghiệm | [`goi/D`](goi/D/) | c\* chính xác, thống kê, đồ thị, mở rộng | Kết luận nào có ý nghĩa thống kê? |
+| D – Thực nghiệm | [`goi/D`](goi/D/) | c\* chính xác, thống kê, đồ thị | Kết luận nào có ý nghĩa thống kê? |
 
 Ai nhận gói nào và cách làm việc chung (nhánh, commit, PR) nằm trong [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -164,7 +164,7 @@ Tham số đã chốt và lý do nằm ở mục "Quyết định đã chốt" t
 │   ├── planners/                         # base, ompl_bridge (A); rrt_star (B); informed_rrt_star (C)
 │   └── analysis/                         # scaling (B); phs_check (C); stats, make_figures (D)
 ├── tests/goi_<x>/              # test của từng gói: goi_a | goi_b | goi_c | goi_d
-├── configs/                    # smoke, tune, main (A); ablation (C); extension (D)
+├── configs/                    # smoke, tune, main, extension (A); ablation (C)
 ├── results/                    # kết quả (không đưa vào repo), xem results/README.md
 ├── report/                     # báo cáo XeLaTeX, xem report/README.md
 ├── .github/                    # CI và mẫu pull request

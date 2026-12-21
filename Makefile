@@ -31,7 +31,7 @@ main:             ## thực nghiệm chính 50 lần/planner - ngày 3
 ablation:         ## cách lấy mẫu, tỉa cây, bán kính (gói C)
 	$(PY) -m ipp.bench.run configs/ablation.yaml --jobs $(JOBS)
 
-extension:        ## BIT*, SORRT*, RRT* của OMPL (gói D)
+extension:        ## BIT*, SORRT*, RRT* của OMPL (gói A)
 	$(PY) -m ipp.bench.run configs/extension.yaml --jobs $(JOBS)
 
 scaling:          ## log-log + profiling

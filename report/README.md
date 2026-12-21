@@ -17,13 +17,15 @@ grep -rnE '\\(todo|TODO)\{' report/chapters report/main.tex | grep -v newcommand
 | `chapters/02_problem.tex` | Phát biểu bài toán, độ khó, các loại đảm bảo | A |
 | `chapters/03_algorithms.tex` | 3.1, 3.2, 3.5 | B |
 | | 3.3, 3.4 | C |
-| `chapters/04_analysis.tex` | 4.1–4.3 | C |
-| | 4.4 | B |
-| `chapters/05_experiments.tex` | 5.1 Kiến trúc và thiết lập, 5.2 kiểm tra tính đúng, 5.3–5.6 bài toán, kết quả, kiểm định, gap, 5.9 so với bài báo | D |
+| `chapters/04_analysis.tex` | 4.1, 4.4 | B |
+| | 4.2, 4.3 | C |
+| `chapters/05_experiments.tex` | 5.1 Kiến trúc và thiết lập, 5.2 kiểm tra tính đúng, 5.3 bài toán | A |
+| | 5.4–5.6 kết quả, kiểm định, gap, 5.9 so với bài báo | D |
 | | 5.7 Scaling và profiling | B |
 | | 5.8 Ablation | C |
 | | 5.10 Đã thử nhưng không áp dụng | mỗi gói 1–2 dòng |
-| `chapters/06_extensions.tex`, `07_conclusion.tex` | Mở rộng, kết luận | D |
+| `chapters/06_extensions.tex` | Mở rộng | A |
+| `chapters/07_conclusion.tex` | Kết luận | D |
 | `chapters/appendix.tex` | Tái lập, tham số đã thử, bảng đầy đủ | A, D |
 | `figures/` | Hình vẽ tay (sơ đồ kiến trúc...). Hình từ dữ liệu lấy thẳng từ `../figures/` | – |
 

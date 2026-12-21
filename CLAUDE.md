@@ -73,7 +73,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - [x] Bổ sung đo **bộ nhớ đỉnh** vào `bench/run.py` (cột `mem_peak_mb`, `mem_solve_mb`).
 - [x] `make tune`: giữ mặc định `eta_frac` 0,2 và `goal_bias` 5% (số ở `goi/A/README.md`).
 - [x] Chạy `main` bản tạm 20 lần/planner để cả nhóm viết trước. **Không dùng để kết luận.**
-- [ ] Gói B, C rà xong mã thuật toán (sửa mã sau `make main` thì phải chạy lại).
+- [ ] Gói B, C rà xong mã thuật toán trong ngày 23/12 (sửa mã sau `make main` thì phải chạy lại).
 - [ ] Chốt `configs/main.yaml`, rồi `git tag g3-config && git push --tags`.
 
 ### Ngày 3 (24/12): chạy chính (đường găng)
@@ -82,7 +82,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
   - mọi đường đi đều `path_valid`
 - [ ] Chạy song song hoặc sau đó:
   - `make ablation`
-  - `make extension` (có thể bỏ nếu trễ)
+  - `make extension` (gói A, có thể bỏ nếu trễ)
   - `make scaling`
   - `make phs`
 - [ ] `make check-results` phải đạt. Sau đó `make manifest`, commit `scripts/results.manifest` (`goi-a: chốt kết quả main`).
@@ -105,7 +105,7 @@ Trước khi viết: đọc mục "Văn phong" trong `report/README.md`. Mỗi t
 
 ### Thứ tự cắt bỏ nếu trễ
 1. VAMP / Panda (mục 6.3)
-2. Thí nghiệm mở rộng (D3)
+2. Thí nghiệm mở rộng (A4)
 3. Bớt biến thể ablation
 4. Giảm số lần chạy chính từ 50 xuống 30
 

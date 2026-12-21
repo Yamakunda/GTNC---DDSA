@@ -36,7 +36,7 @@ Việc trên đường găng: **B1** kd-tree (tối ngày 1), **B2** RRT\* (trư
 | `src/ipp/planners/rrt_star.py` | `RRTStar.solve`, `check_invariants` |
 | `src/ipp/analysis/scaling.py` | `nn_query`, `rrt_total`, `profile_breakdown`, `cprofile_top` |
 | `tests/goi_b/` | So kd-tree với brute force (hypothesis), độ sâu cây; bất biến I1–I4 và tái lập theo seed của RRT\* |
-| `report/chapters/03_algorithms.tex` (3.1, 3.2, 3.5), `04_analysis.tex` (4.4), `05_experiments.tex` (5.7) | Phần viết của gói B |
+| `report/chapters/03_algorithms.tex` (3.1, 3.2, 3.5), `04_analysis.tex` (4.1, 4.4), `05_experiments.tex` (5.7) | Phần viết của gói B |
 | `VIDEO.md` | Kịch bản video của gói |
 
 ## Chạy
@@ -53,4 +53,6 @@ python -m ipp.viz.animate --planner rrt --problem clutter --out video/rrt_clutte
 |---|---|
 | B1. Kd-tree | Có mã và test |
 | B2. RRT\* | Có mã và test |
+| Rà mã RRT\* và kd-tree | Xong trong 23/12, trước khi gói A chạy bản chốt |
 | Chạy `make scaling` đầy đủ | Chưa chạy |
+| Viết báo cáo: 3.1, 3.2, 3.5, 4.1, 4.4, 5.7 | 3.x và 4.x có bản nháp, cần đọc và kiểm chứng; 5.7 chờ `make scaling` |

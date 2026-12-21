@@ -1,4 +1,4 @@
-# Gói A · Nền tảng, tích hợp, tái lập – <người nhận>
+# Gói A · Nền tảng, tích hợp, tái lập, mở rộng – <người nhận>
 
 | Phần | Việc | Câu hỏi trả lời |
 |---|---|---|
@@ -6,8 +6,9 @@
 | `src/ipp/problems/` | 3 lớp bài toán P1–P3 có seed | Planner được thử trên những tình huống nào, c* là bao nhiêu? |
 | `src/ipp/planners/ompl_bridge.py` | Chạy planner OMPL trên cùng bài toán, cùng collision checker | So với baseline RRT-Connect và bản C++ của OMPL thế nào? |
 | `src/ipp/bench/run.py`, `configs/` | Chạy song song N lần, ghi kết quả và cấu hình máy | Kết quả có tái lập được không? |
+| `configs/extension.yaml` | Mở rộng: BIT\*, SORRT\*, RRT\* của OMPL | Planner batch/informed khác so với bản tự cài thế nào? |
 
-Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **A3** chạy `make main` (trưa ngày 3), **A5** tái lập + nộp (ngày 5).
+Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **A3** chạy `make main` (trưa ngày 3), **A5** tái lập + nộp (ngày 5). **A4** (mở rộng) bỏ được nếu trễ.
 
 ## Tóm tắt kết quả
 
@@ -18,6 +19,7 @@ Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **
 - `results/main` (bản tạm): 900 lần chạy trong 24 phút với 4 tiến trình trên Apple M5 (4 lõi nhanh + 6 lõi tiết kiệm điện), RAM 24 GB. Tất cả đều tìm được đường, 100% đường đi hợp lệ, không có chi phí nào nhỏ hơn c\*.
 - Gap median ở P3, d = 4 sau 15 s (bản tạm): Informed RRT\* tự cài 1,95%, Informed RRT\* (OMPL) 2,18%, BIT\* (OMPL) 8,13%, RRT\* 8,54%.
 - Bộ nhớ tăng thêm khi giải P3, d = 4 (median, bản tạm): RRT\* 31,8 MB, Informed RRT\* 11,8 MB, RRT-Connect (OMPL) 0,75 MB. Số bộ nhớ của P1 trong bản tạm bị thấp hơn thật, vì tiến trình con còn tính lại c\*; mã đã sửa, bản chốt sẽ đúng.
+- Mở rộng: <BIT\*, SORRT\* so với Informed RRT\* tự cài>.
 
 ## Quyết định đã chốt
 
@@ -48,9 +50,10 @@ Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **
 | `src/ipp/planners/ompl_bridge.py` | `OMPLPlanner` |
 | `src/ipp/bench/run.py` | Runner song song, ghi `runs.parquet`, `events.parquet`, `problems.json`, `meta.json`; đo bộ nhớ đỉnh |
 | `configs/smoke.yaml`, `tune.yaml`, `main.yaml` | Chạy thử, chỉnh tham số, thực nghiệm chính |
+| `configs/extension.yaml` | Thí nghiệm mở rộng |
 | `src/ipp/bench/check.py` | `make check-results`, `make manifest`: kiểm tra và chốt bản kết quả |
 | `tests/goi_a/` | Test collision checker, OMPL bridge, runner, bộ nhớ đỉnh và kiểm tra kết quả |
-| `report/chapters/01_introduction.tex`, `02_problem.tex` | Chương 1–2 |
+| `report/chapters/01_introduction.tex`, `02_problem.tex`, `05_experiments.tex` (5.1–5.3), `06_extensions.tex` | Phần viết của gói A |
 | `VIDEO.md` | Kịch bản video của gói |
 
 ## Chạy
@@ -62,6 +65,7 @@ make tune JOBS=4                           # chọn eta_frac, goal_bias trên se
 git tag g3-config && git push --tags       # đóng băng config trước A3
 caffeinate -i make main JOBS=4             # A3, ~70 phút; cắm sạc, tắt Low Power Mode (Linux bỏ caffeinate -i)
 make check-results DIRS=results/main       # phải đạt trước khi chia sẻ
+make extension JOBS=4 && python -m ipp.analysis.make_figures results/extension   # A4, ~15 phút, sau make main
 make manifest && git add scripts/results.manifest   # chốt bản kết quả cho cả nhóm
 ```
 
@@ -80,4 +84,6 @@ make manifest && git add scripts/results.manifest   # chốt bản kết quả c
 | A2. Runner, bộ nhớ đỉnh và cầu nối OMPL | Có mã và test |
 | Chỉnh tham số (`make tune`) | Xong, giữ mặc định |
 | A3. Chạy `make main`, chốt manifest | Có bản tạm 20 lần; bản chốt 50 lần chờ B, C rà mã |
+| A4. Thí nghiệm mở rộng (nhận từ gói D) | Chưa chạy |
+| Viết báo cáo: Chương 1–2, mục 5.1–5.3, Chương 6 | Chương 1–2 và 5.1–5.3 có bản nháp; Chương 6 chờ A4 |
 | A5. Tái lập trên máy sạch, nộp bài | Chưa làm |

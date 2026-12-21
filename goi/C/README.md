@@ -37,7 +37,7 @@ Việc trên đường găng: **C1** sampler PHS (tối ngày 1), **C2** Informe
 | `src/ipp/viz/animate.py` | Animation cây + ellipsoid co lại |
 | `configs/ablation.yaml` | 10 biến thể × 4 bài toán × 30 lần |
 | `tests/goi_c/` | Kiểm tra sampler, bất biến của Informed RRT\* |
-| `report/chapters/03_algorithms.tex` (3.3, 3.4), `04_analysis.tex` (4.1–4.3), `05_experiments.tex` (5.8) | Phần viết của gói C |
+| `report/chapters/03_algorithms.tex` (3.3, 3.4), `04_analysis.tex` (4.2, 4.3), `05_experiments.tex` (5.8) | Phần viết của gói C |
 | `VIDEO.md` | Kịch bản video của gói |
 
 ## Chạy
@@ -56,4 +56,6 @@ python -m ipp.viz.animate --planner informed --problem clutter --out video/irrt_
 | C1. Lấy mẫu PHS | Có mã và test |
 | C2. Informed RRT\* | Có mã và test |
 | `make phs` | Đã chạy ngày 21/12/2026 |
+| Rà mã Informed RRT\* | Xong trong 23/12, trước khi gói A chạy bản chốt |
 | `make ablation` | Chưa chạy |
+| Viết báo cáo: 3.3, 3.4, 4.2, 4.3, 5.8 | 3.x và 4.x có bản nháp, cần đọc và kiểm chứng; 5.8 chờ `make ablation` |
