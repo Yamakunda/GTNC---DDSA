@@ -1,0 +1,17 @@
+# Thực nghiệm CHÍNH (tập báo cáo, seed >= 100). Đóng băng file này ở mốc G3.
+# 9 bài toán x 5 planner x 50 lần. Ước tính ~3.5 giờ CPU, ~30 phút với 8 tiến trình.
+name: main
+runs: 50
+seed_base: 100
+budget: {2: 5.0, 3: 15.0, 4: 15.0}
+problems:
+  - {kind: clutter2d, seed: [100, 101]}          # P1
+  - {kind: wallgap2d, w: [0.04, 0.02, 0.01]}     # P2: hành lang hẹp dần
+  - {kind: bugtrap2d}                            # P2: bẫy chữ U
+  - {kind: singlebox, d: [2, 3, 4]}              # P3: R^2 - R^4
+planners:
+  - {name: "RRT*", cls: rrt_star}
+  - {name: "Informed RRT*", cls: informed_rrt_star}
+  - {name: "RRT-Connect (OMPL)", cls: ompl, planner: RRTConnect}
+  - {name: "Informed RRT* (OMPL)", cls: ompl, planner: InformedRRTstar}
+  - {name: "BIT* (OMPL)", cls: ompl, planner: BITstar}

@@ -1,0 +1,15 @@
+# Chạy thử nhanh toàn bộ pipeline (~1-2 phút). Dùng để kiểm tra mốc G2.
+name: smoke
+runs: 3
+seed_base: 100
+budget: 1.0
+problems:
+  - {kind: clutter2d, seed: 100}
+  - {kind: wallgap2d, w: 0.02}
+  - {kind: singlebox, d: [2, 4]}
+planners:
+  - {name: "RRT*", cls: rrt_star}
+  - {name: "Informed RRT*", cls: informed_rrt_star}
+  - {name: "RRT-Connect (OMPL)", cls: ompl, planner: RRTConnect}
+  - {name: "Informed RRT* (OMPL)", cls: ompl, planner: InformedRRTstar}
+  - {name: "BIT* (OMPL)", cls: ompl, planner: BITstar}

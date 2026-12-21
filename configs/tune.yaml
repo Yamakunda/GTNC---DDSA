@@ -1,0 +1,15 @@
+# Tập CHỈNH THAM SỐ (seed 0-9). Không dùng các seed này trong bảng kết quả báo cáo (mục 3.3 của đề).
+name: tune
+runs: 10
+seed_base: 0
+budget: {2: 3.0, 3: 8.0, 4: 8.0}
+problems:
+  - {kind: clutter2d, seed: [0, 1]}
+  - {kind: wallgap2d, w: 0.02}
+  - {kind: singlebox, d: [2, 4]}
+planners:
+  - {name: "RRT* eta0.1", cls: rrt_star, eta_frac: 0.1}
+  - {name: "RRT* eta0.2", cls: rrt_star, eta_frac: 0.2}
+  - {name: "RRT* eta0.3", cls: rrt_star, eta_frac: 0.3}
+  - {name: "RRT* goalbias0.02", cls: rrt_star, goal_bias: 0.02}
+  - {name: "RRT* goalbias0.1", cls: rrt_star, goal_bias: 0.1}

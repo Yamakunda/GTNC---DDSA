@@ -1,0 +1,18 @@
+% Gói viết: Gói A – nền tảng, tích hợp - 3-4 trang - điểm 6.1 của kế hoạch
+\section{Phát biểu bài toán và độ khó}
+
+\subsection{Ký hiệu}
+Không gian cấu hình $X = [0,1]^d$, vật cản $X_{obs}$ là hợp phần trong mở của các hộp song song trục,
+$X_{free} = X \setminus X_{obs}$. Đường đi $\sigma:[0,1]\to X_{free}$ liên tục, chi phí $c(\sigma)$ là độ dài.
+
+\subsection{Phát biểu hình thức}
+\textbf{Input:} $X$, $X_{obs}$ (cho gián tiếp qua hàm kiểm tra va chạm), $x_{start}$, $x_{goal}$.
+\textbf{Output:} $\sigma$ với $\sigma(0)=x_{start}$, $\sigma(1)=x_{goal}$, $\sigma(\tau)\in X_{free}$.
+\textbf{Mục tiêu:} $\min_\sigma c(\sigma)$; $c^*$ là infimum.
+\TODO{Giải thích vì sao lấy phần trong mở: đường tối ưu chạm biên vật cản.}
+
+\subsection{Độ khó}
+\TODO{(1) Bài toán lập kế hoạch chuyển động tổng quát là PSPACE-hard \cite{reif1979}. (2) Đường ngắn nhất giữa vật cản đa diện trong 3D là NP-hard \cite{canny1987}. (3) Trong 2D với vật cản đa giác: đa thức qua visibility graph \cite{lozanoperez1979}, $O(n^2\log n)$ - nhóm dùng để có $c^*$. Phác thảo ý tưởng quy dẫn hoặc trích dẫn.}
+
+\subsection{Các loại đảm bảo}
+\TODO{Định nghĩa probabilistic completeness và asymptotic optimality (hội tụ hầu chắc chắn về $c^*$); giả thiết clearance $\delta>0$; ví dụ RRT là PC nhưng không AO.}

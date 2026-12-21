@@ -1,0 +1,50 @@
+% Khung báo cáo BTL CO5115 - Informed & batch sampling-based planning
+% Biên dịch bằng XeLaTeX: xelatex main && bibtex main && xelatex main && xelatex main
+% (Overleaf: Menu -> Compiler -> XeLaTeX). Font Latin Modern (mặc định của fontspec) có đủ dấu tiếng Việt.
+% Có thể chép các chương vào template HCMUT (Assignment/Assingment_InitialFiles/main.tex) nếu muốn giữ bìa trường.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,hyperref,xcolor}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\graphicspath{{../figures/main/}{../figures/ablation/}{../figures/extension/}{../results/scaling/}{../results/phs/}}
+\newtheorem{theorem}{Định lý}
+\newtheorem{lemma}{Bổ đề}
+\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh sách hình}
+\renewcommand{\listtablename}{Danh sách bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\appendixname}{Phụ lục}
+
+\title{Informed \& batch sampling-based planning\\\large Bài tập lớn CO5115 -- Giải thuật nâng cao, HK261}
+\author{Nguyễn Duy (2670274) \and Nguyễn Lê Thành Đạt (2670267) \and Nguyễn Trường Sơn (2670360) \and Nguyễn Hoàng Ân (2670247)}
+\date{12/2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+\TODO{150--250 từ: bài toán, 2 planner tự cài, 3 lớp bài toán, 2--3 kết quả chính có số liệu (vd gap median của Informed RRT* so với RRT* ở d = 4). Viết cuối cùng - gói A.}
+\end{abstract}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\input{chapters/01_introduction}
+\input{chapters/02_problem}
+\input{chapters/03_algorithms}
+\input{chapters/04_analysis}
+\input{chapters/05_experiments}
+\input{chapters/06_extensions}
+\input{chapters/07_conclusion}
+
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\appendix
+\input{chapters/appendix}
+\end{document}

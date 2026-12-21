@@ -1,0 +1,19 @@
+% Gói viết: Gói A – nền tảng, tích hợp - 3-4 trang - rubric "Tổng quan & hiểu bài toán" 10%
+\section{Giới thiệu}
+
+\subsection{Bối cảnh và ý nghĩa thực tế}
+\TODO{Lấy từ mục 2 của kế hoạch: tay máy công nghiệp (MoveIt dùng OMPL làm planner mặc định), UAV, xe tự hành; bảng "nhu cầu thực tế $\to$ metric".}
+
+\subsection{Thách thức}
+\TODO{Lời nguyền số chiều (xác suất mẫu có ích giảm theo $d$), hành lang hẹp, đánh đổi thời gian tới lời giải đầu và chất lượng (anytime).}
+
+\subsection{Hệ thống hóa các hướng tiếp cận}
+\TODO{Bảng so sánh có phản biện: tìm kiếm trên lưới (A*) -- sampling khả thi (PRM, RRT, RRT-Connect) -- tối ưu tiệm cận (PRM*, RRT* \cite{karaman2011}) -- informed và batch (Informed RRT* \cite{gammell2014,gammell2018}, BIT* \cite{gammell2015}, AIT*/EIT* \cite{strub2022}) -- tăng tốc phần cứng (VAMP \cite{thomason2024}, FCIT* \cite{wilson2025}). Mỗi hướng: đảm bảo, ưu, nhược.}
+
+\subsection{Đóng góp của nhóm}
+\begin{itemize}
+  \item Tự cài RRT* và Informed RRT* (Python) cùng kd-tree tăng dần và collision checker chính xác dùng chung với OMPL.
+  \item Bộ benchmark 3 lớp bài toán trong $\mathbb{R}^2$--$\mathbb{R}^4$ có $c^*$ chính xác (visibility graph / giải tích) để tính optimality gap.
+  \item Kiểm chứng thực nghiệm công thức xác suất informed sampling theo $d$ và độ phức tạp $O(n\log n)$.
+  \item \TODO{1 ý về phần mở rộng sau khi có kết quả.}
+\end{itemize}

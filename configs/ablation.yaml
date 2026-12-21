@@ -1,0 +1,23 @@
+# Ablation và độ nhạy tham số (mục 6.5 của kế hoạch). Gói phụ trách: Gói C – Informed RRT*, lý thuyết
+# 30 lần chạy/cấu hình theo quy chuẩn 3.3 của đề.
+name: ablation
+runs: 30
+seed_base: 100
+budget: {2: 3.0, 3: 8.0, 4: 8.0}
+problems:
+  - {kind: singlebox, d: [2, 3, 4]}
+  - {kind: clutter2d, seed: 100}
+planners:
+  # (a) chiến lược lấy mẫu - ablation chính
+  - {name: "IRRT* direct", cls: informed_rrt_star, sampler: direct}
+  - {name: "IRRT* rejection", cls: informed_rrt_star, sampler: rejection}
+  - {name: "IRRT* uniform", cls: informed_rrt_star, sampler: uniform}
+  # (b) tỉa cây
+  - {name: "IRRT* no-prune", cls: informed_rrt_star, prune: false}
+  # (c) bán kính láng giềng
+  - {name: "RRT* gamma0.5", cls: rrt_star, gamma_factor: 0.5}
+  - {name: "RRT* gamma1.1", cls: rrt_star, gamma_factor: 1.1}
+  - {name: "RRT* gamma2", cls: rrt_star, gamma_factor: 2.0}
+  - {name: "RRT* gamma4", cls: rrt_star, gamma_factor: 4.0}
+  - {name: "RRT* knn", cls: rrt_star, neighbors: knn}
+  - {name: "RRT* exp d+1", cls: rrt_star, exponent: "d+1"}
