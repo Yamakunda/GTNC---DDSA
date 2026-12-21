@@ -45,5 +45,6 @@ Việc trên đường găng: **D4** bảng, đồ thị, kiểm định từ `r
 pytest tests/test_visibility.py -v
 python -m ipp.analysis.make_figures results/smoke        # làm quen với đầu ra (ngày 1)
 make extension JOBS=4 && python -m ipp.analysis.make_figures results/extension   # D3, tối đa 3 giờ
+make check-results DIRS=results/main                      # D4: phải đạt (đúng bản gói A đã chốt)
 python -m ipp.analysis.make_figures results/main          # D4, sáng ngày 4
 ```

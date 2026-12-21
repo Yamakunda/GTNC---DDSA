@@ -26,6 +26,7 @@ Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **
 | Hộp chạm biên miền | Kéo dài ra ngoài miền 0,1 | Nếu không, planner lách được dọc biên miền |
 | Goal | Một điểm, không phải vùng | c* nhất quán giữa planner tự cài và OMPL |
 | OMPL | Dùng chung checker qua `StateValidityChecker` + lớp con `MotionValidator`; gọi `solve()` theo bước 0,005 s tới lời giải đầu rồi 0,05 s | So sánh công bằng; vẫn lấy được đường cost–time |
+| Chia sẻ kết quả | Gói A chạy `make main` một lần, ghi `scripts/results.manifest`; các gói khác phân tích đúng bản đó | Kết quả phụ thuộc thời gian, chạy lại không ra cùng byte |
 | Seed | Tập báo cáo seed = 100 + lần chạy; tập chỉnh seed 0–9 | Quy chuẩn 3.3 của đề |
 | Ngân sách | 5 s (R²), 15 s (R³, R⁴); 50 lần/planner | Chạy xong `make main` trong ngày 3 |
 | Planner OMPL bị loại | AORRTC (treo khi dùng MotionValidator Python); AIT\*/EIT\* chưa có trong bản pip | Đã thử với ompl 2.0.3 |
@@ -41,7 +42,8 @@ Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **
 | `src/ipp/planners/ompl_bridge.py` | `OMPLPlanner` |
 | `src/ipp/bench/run.py` | Runner song song, ghi `runs.parquet`, `events.parquet`, `problems.json`, `meta.json` |
 | `configs/smoke.yaml`, `tune.yaml`, `main.yaml` | Chạy thử, chỉnh tham số, thực nghiệm chính |
-| `tests/test_world.py`, `tests/test_ompl_bridge.py` | Test collision checker và OMPL bridge |
+| `src/ipp/bench/check.py` | `make check-results`, `make manifest`: kiểm tra và chốt bản kết quả |
+| `tests/test_world.py`, `tests/test_ompl_bridge.py`, `tests/test_check.py` | Test collision checker và OMPL bridge |
 | `report/chapters/01_introduction.tex`, `02_problem.tex` | Chương 1–2 |
 
 ## Chạy
@@ -51,4 +53,6 @@ make smoke JOBS=4                          # G2: chạy trọn luồng
 make tune JOBS=4                           # chọn eta_frac, goal_bias trên seed 0-9
 git tag g3-config && git push --tags       # đóng băng config trước A3
 caffeinate -i make main JOBS=7             # A3 (macOS; Linux bỏ caffeinate -i)
+make check-results DIRS=results/main       # phải đạt trước khi chia sẻ
+make manifest && git add scripts/results.manifest   # chốt bản kết quả cho cả nhóm
 ```

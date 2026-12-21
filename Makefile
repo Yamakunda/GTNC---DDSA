@@ -2,7 +2,7 @@
 PY ?= python
 JOBS ?= 4
 
-.PHONY: install test smoke tune main ablation extension scaling phs figures anim all clean
+.PHONY: install test smoke tune main ablation extension scaling phs check-results manifest figures anim all clean
 
 install:
 	$(PY) -m pip install -e ".[dev,ompl]"
@@ -33,7 +33,14 @@ scaling:          ## log-log + profiling
 phs:              ## kiểm chứng công thức informed sampling
 	$(PY) -m ipp.analysis.phs_check --out results/phs
 
-figures:          ## bảng + đồ thị cho chương 5
+check-results:    ## kiểm tra results/: đủ lần chạy, đường đi hợp lệ, chi phí >= c*, khớp scripts/results.manifest
+	$(PY) -m ipp.bench.check $(DIRS)
+
+manifest:         ## (gói A, sau khi chốt kết quả ngày 3) ghi scripts/results.manifest rồi commit file đó
+	$(PY) -m ipp.bench.check --write results/main $(wildcard results/ablation) $(wildcard results/extension)
+
+figures:          ## bảng + đồ thị cho chương 5 (kiểm tra results/main trước)
+	$(PY) -m ipp.bench.check results/main
 	$(PY) -m ipp.analysis.make_figures results/main
 	-$(PY) -m ipp.analysis.make_figures results/ablation
 	-$(PY) -m ipp.analysis.make_figures results/extension
@@ -43,7 +50,7 @@ anim:             ## animation cho video
 	$(PY) -m ipp.viz.animate --planner rrt --problem clutter --out video/rrt_clutter.mp4
 	$(PY) -m ipp.viz.animate --planner informed --problem wall --out video/irrt_wall.mp4
 
-all: test main ablation extension scaling phs figures anim
+all: test main ablation extension scaling phs check-results figures anim
 
 clean:
 	rm -rf results figures video .pytest_cache

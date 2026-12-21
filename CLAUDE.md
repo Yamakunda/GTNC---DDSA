@@ -1,0 +1,115 @@
+# CLAUDE.md – BTL CO5115: Informed & batch sampling-based planning
+
+Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dùng bằng **tiếng Việt**.
+
+## 1. Bối cảnh
+
+- Môn CO5115 Giải thuật nâng cao, HCMUT, HK261. Đề tài chủ đề 1. Đề gốc: `../../00_De_bai/` (PDF).
+- Nhóm 4 người, làm trong 5 ngày, **hạn nộp dự kiến thứ Bảy 26/12/2026**:
+  - Nguyễn Duy 2670274
+  - Nguyễn Lê Thành Đạt 2670267
+  - Nguyễn Trường Sơn 2670360
+  - Nguyễn Hoàng Ân 2670247
+- **Chưa gán người cho gói.** Mỗi người tự chọn một gói A–D. Không tự ý điền tên vào bảng.
+- Repo: https://github.com/Yamakunda/GTNC---DDSA.git, nhánh `main`. Commit gần nhất: `3f8c2e3`.
+- Kế hoạch đầy đủ (Claude Docs, chỉ xem trên claude.ai):
+  - Bản đầy đủ: https://claude.ai/artifact/B6NxfCeL9GFh2AGSnCLzvv
+  - Bản ngắn: https://claude.ai/artifact/EeUepMQK3Uy5t9RjnvreMP
+- Thư mục chung của nhóm nằm ở cấp trên repo (`BTL_Informed_Planning/`):
+  - `04_Ket_qua_chia_se/`: chép kết quả để chia sẻ
+  - `05_Bao_cao/`, `06_Video/`, `07_Hop_nhom/`, `08_Nop_bai/`
+
+## 2. Repo có gì (đọc trước khi sửa)
+
+- `README.md`: kiến trúc, bảng lệnh, cây thư mục.
+- `CONTRIBUTING.md`: gói nào sở hữu file nào, quy ước nhánh `goi-<x>/<việc>`, commit `goi-<x>: ...`, PR, đặt tên.
+- `goi/A–D/README.md`: Tóm tắt kết quả (hiện là **số chạy thử**), Quyết định đã chốt, Các file, Chạy.
+- `goi/VIDEO.md`: kịch bản video.
+- `scripts/results.manifest` (có sau ngày 3): SHA-256 của bản kết quả đã chốt. `make check-results` kiểm tra kết quả đủ, hợp lệ và đúng bản đó.
+- `report/`: XeLaTeX theo mẫu HCMUT. **Văn phong viết theo mục "Văn phong" trong `report/README.md`** (học từ báo cáo repo DataEngineering_Project_261). `report/README.md` ghi gói nào viết mục nào. Chỗ còn thiếu đánh dấu `\todo{}`. Hình chèn bằng `\hinh{file.pdf}`: lệnh này tự tìm trong `../figures/*` và hiện khung TODO nếu chưa có hình.
+- Mã ở `src/ipp/`. Test ở `tests/` (29 test).
+
+## 3. Lưu ý kỹ thuật (đã gặp, đừng lặp lại)
+
+**OMPL 2.0.3 (pip, nanobind)**
+- Tạo state bằng `space.allocState()`.
+- `ou.RNG.setSeed` chỉ gọi được **một lần mỗi tiến trình**. Đã xử lý bằng cờ `_SEEDED`.
+- AIT*/EIT* không có trong bản pip.
+- AORRTC treo khi dùng MotionValidator Python. Đã chặn trong `_BROKEN`, đừng gỡ ra.
+
+**Runner và môi trường**
+- Benchmark dùng multiprocessing `spawn`. Log của worker nằm ở `results/<tên>/worker_stderr.log`.
+- macOS: chạy job dài bằng `caffeinate -i make main JOBS=<số lõi - 1>`.
+
+**Git**
+- Không commit `results/`, `figures/`, `video/`, `.venv/`.
+- Không sửa `configs/main.yaml` sau khi đã gắn tag `g3-config`.
+
+**Báo cáo**
+- Biên dịch bằng XeLaTeX (`cd report && xelatex main && bibtex main && xelatex main && xelatex main`). pdflatex không chạy được vì thiếu T5.
+- Số liệu trong báo cáo và README gói phải lấy từ `results/`, không gõ từ trí nhớ.
+
+## 4. Việc tiếp theo (theo thứ tự)
+
+Đánh dấu `[x]` khi xong.
+
+### Ngày 0–1 (21–22/12): khởi động
+- [ ] Người dùng tự `git push origin main` (môi trường Cowork không push được).
+- [ ] Dựng môi trường trên máy Mac:
+  - `python3.12 -m venv .venv && source .venv/bin/activate && pip install -e ".[dev,ompl]"`
+  - `make test` → 29 passed
+  - `make smoke JOBS=4` → mở `figures/smoke/cost_time_P3_box_d4.png` kiểm tra.
+- [ ] Bật branch protection cho `main` (GitHub → Settings → Branches). Việc này người dùng tự làm.
+- [ ] Nhóm chọn gói. Sau đó điền tên vào:
+  - bảng mục 1 của `CONTRIBUTING.md`
+  - `report/chapters/00_phan_cong.tex`
+  - tiêu đề `goi/<X>/README.md` (chỗ `<người nhận>`)
+- [ ] Bìa báo cáo (`report/main.tex`): điền tên giảng viên và số nhóm. Hỏi người dùng, không đoán.
+- [ ] Docs kế hoạch còn ghi mục 5.6/5.7. Báo cáo hiện là **5.7 Scaling (B), 5.8 Ablation (C)**. Nhắc người dùng sửa trên claude.ai, vì Claude Code không sửa được Docs.
+
+### Ngày 2 (23/12): chỉnh tham số, mốc G3
+- [ ] `make tune JOBS=<n>`. Đọc `results/tune`, chọn `eta_frac` và `goal_bias`. Ghi lựa chọn và lý do vào "Quyết định đã chốt" của gói A/B.
+- [ ] Chốt `configs/main.yaml`, rồi `git tag g3-config && git push --tags`.
+
+### Ngày 3 (24/12): chạy chính (đường găng)
+- [ ] `caffeinate -i make main JOBS=<n>`, khoảng 30 phút với 8 lõi. Kiểm tra trong `runs.parquet`:
+  - đủ 9 × 5 × 50 = 2.250 dòng
+  - mọi đường đi đều `path_valid`
+- [ ] Chạy song song hoặc sau đó:
+  - `make ablation`
+  - `make extension` (có thể bỏ nếu trễ)
+  - `make scaling`
+  - `make phs`
+- [ ] `make check-results` phải đạt. Sau đó `make manifest`, commit `scripts/results.manifest` (`goi-a: chốt kết quả main`).
+- [ ] `make figures`. Chép `results/` và `figures/` sang `../../04_Ket_qua_chia_se/`.
+- [ ] Các thành viên khác chép `results/` về máy, chạy `make check-results`: phải ra OK, không LỆCH.
+
+### Ngày 4 (25/12): số liệu và báo cáo
+Trước khi viết: đọc mục "Văn phong" trong `report/README.md`. Mỗi thành phần viết theo khung Mục tiêu / Đầu vào / Xử lý / Cơ sở lý thuyết / Tham số đã chốt / Kiểm chứng và kết quả. Mỗi nhận xét phải có số lấy từ `results/` (đã qua `make check-results`). Có thể đối chiếu bản gốc: `/Users/yamakun/Desktop/Yamakun/DataEngineering_Project_261`, lệnh `git show 61f4183:report/main.tex`, mục 4.1 (chỉ đọc, không sửa repo đó).
+- [ ] Thay số chạy thử bằng số thật trong "Tóm tắt kết quả" của `goi/A–D/README.md`.
+- [ ] Điền bảng 5.2 "Kiểm tra tính đúng" trong `05_experiments.tex` bằng đầu ra của `make check-results`, `make phs` và `pytest tests/test_kdtree.py -v`.
+- [ ] Chương 5: dùng `\hinh{cost_time_<bài toán>.pdf}` và `\input{../figures/main/summary.tex}`. Kiểm định lấy từ `tests_*.csv`. Chỉ kết luận "A tốt hơn B" khi `significant = True` sau Holm.
+- [ ] Chương 1–4, 6, 7 và tóm tắt (abstract): mỗi gói viết phần của mình (xem `report/README.md`).
+- [ ] Phụ lục: tái lập, tham số đã thử, bảng đầy đủ.
+
+### Ngày 5 (26/12): video, tái lập, nộp
+- [ ] `make anim`. Quay video theo `goi/VIDEO.md`, mỗi đoạn có tên người trình bày.
+- [ ] Kiểm tra tái lập: clone sạch vào thư mục mới, rồi `make test && make smoke && make check-results DIRS=results/smoke`.
+- [ ] `grep -rn "todo\|TODO" report/ goi/` phải không còn kết quả (trừ định nghĩa macro trong `main.tex`).
+- [ ] Biên dịch PDF cuối. Đóng gói vào `../../08_Nop_bai/`: PDF báo cáo, zip mã (không kèm `.venv`, `results`), link video.
+
+### Thứ tự cắt bỏ nếu trễ
+1. VAMP / Panda (mục 6.3)
+2. Thí nghiệm mở rộng (D3)
+3. Bớt biến thể ablation
+4. Giảm số lần chạy chính từ 50 xuống 30
+
+Không cắt: kiểm định thống kê, c*, video, khai báo AI.
+
+## 5. Cách làm việc với Claude Code ở repo này
+
+- Trước khi sửa file thuộc một gói, xem gói đó trong `CONTRIBUTING.md`. Sửa phần chung (`pyproject.toml`, `Makefile`, `planners/__init__.py`, `main.tex`) thì báo người dùng.
+- Sau mỗi thay đổi mã: chạy `make test`.
+- Commit theo quy ước `goi-<x>: ...` và chỉ commit khi người dùng yêu cầu. Thành viên khác nên commit bằng tài khoản của họ (lịch sử commit dùng để đối chiếu đóng góp).
+- Không đọc hoặc commit `.env` hay bí mật.
+- Khai báo AI (mục 5.4 của đề) ghi ở `00_phan_cong.tex`. Cập nhật phạm vi dùng AI khi có thay đổi.

@@ -38,7 +38,7 @@ Người nhận từng gói ghi trong [CONTRIBUTING.md](CONTRIBUTING.md). Cách 
 | OMPL | 2.0.3 (pip, bindings nanobind) | Planner tham chiếu C++ |
 | pandas + pyarrow | – | Lưu kết quả dạng parquet |
 | matplotlib | – | Đồ thị, animation |
-| pytest + hypothesis | – | 25 test, kiểm thử dựa trên tính chất |
+| pytest + hypothesis | – | 29 test, kiểm thử dựa trên tính chất |
 
 ## 1. Chuẩn bị
 
@@ -54,7 +54,7 @@ pip install -e ".[dev,ompl]"
 ## 2. Kiểm tra
 
 ```bash
-make test            # 25 passed, ~2–3 phút
+make test            # 29 passed, ~2–3 phút
 make smoke JOBS=4    # chạy thử cả pipeline, ~1 phút
 ```
 
@@ -70,10 +70,25 @@ Mở `figures/smoke/cost_time_P3_box_d4.png`: thấy 5 đường cost–time là
 | `make extension JOBS=8` | BIT\*, SORRT\*, RRT\* của OMPL so với bản tự cài | `results/extension/` | ~15 phút |
 | `make scaling` | Log–log kd-tree / brute force, profiling | `results/scaling/` | ~10 phút |
 | `make phs` | Kiểm chứng công thức xác suất PHS | `results/phs/` | 1 phút |
-| `make figures` | Bảng và đồ thị cho báo cáo | `figures/<tên>/` | 1 phút |
+| `make check-results` | Kiểm tra kết quả: đủ lần chạy, đường đi hợp lệ, chi phí ≥ c\*, khớp manifest | – | vài giây |
+| `make figures` | Bảng và đồ thị cho báo cáo (tự kiểm tra `results/main` trước) | `figures/<tên>/` | 1 phút |
 | `make anim` | Animation MP4 cho video | `video/` | 2 phút |
 
-`make all` chạy tất cả theo thứ tự. `meta.json` trong mỗi thư mục kết quả ghi CPU, hệ điều hành và phiên bản thư viện.
+`make all` chạy tất cả theo thứ tự.
+
+### Kiểm tra kết quả (giống `make check-data` của repo Data Engineering)
+
+Kết quả benchmark phụ thuộc thời gian, nên chạy lại không ra cùng byte. Vì vậy cả nhóm phân tích **chung một bản** do gói A chạy ở ngày 3:
+
+```bash
+# Gói A, sau khi make main xong và check-results đạt:
+make manifest                     # ghi scripts/results.manifest (SHA-256 + số dòng từng file)
+git add scripts/results.manifest && git commit -m "goi-a: chốt kết quả main"
+# rồi chép results/ sang 04_Ket_qua_chia_se/
+
+# Các gói khác, sau khi chép results/ từ 04_Ket_qua_chia_se/ về:
+make check-results                # OK = đang dùng đúng bản đã chốt; LỆCH = chép lại
+``` `meta.json` trong mỗi thư mục kết quả ghi CPU, hệ điều hành và phiên bản thư viện.
 
 ## 4. Các lệnh hữu ích
 
@@ -84,6 +99,7 @@ Mở `figures/smoke/cost_time_P3_box_d4.png`: thấy 5 đường cost–time là
 | Xem bảng tóm tắt | `python -m ipp.analysis.make_figures results/smoke` → `figures/smoke/summary.csv` |
 | Animation một planner | `python -m ipp.viz.animate --planner informed --problem clutter --out video/irrt.mp4` |
 | Biên dịch báo cáo | `cd report && xelatex main && bibtex main && xelatex main && xelatex main` |
+| Kiểm tra một thư mục kết quả | `make check-results DIRS=results/ablation` |
 | Tìm chỗ còn thiếu | `grep -rn "todo\|TODO" report/ goi/` |
 | Xóa kết quả | `make clean` |
 
@@ -116,7 +132,8 @@ Các quyết định đã chốt và lý do nằm trong mục "Quyết định �
 │   ├── analysis/            stats, make_figures (D); scaling (B); phs_check (C)
 │   └── viz/                 animation                                     (C)
 ├── configs/                 smoke, tune, main (A); ablation (C); extension (D)
-├── tests/                   25 test, đầu mỗi file ghi gói phụ trách
+├── scripts/results.manifest ← SHA-256 của bản kết quả đã chốt (gói A ghi sau ngày 3)
+├── tests/                   29 test, đầu mỗi file ghi gói phụ trách
 ├── report/                  XeLaTeX theo mẫu HCMUT, xem report/README.md
 ├── .github/                 CI + mẫu pull request
 ├── results/ figures/ video/ ← sinh ra khi chạy, không commit

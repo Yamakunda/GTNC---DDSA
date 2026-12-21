@@ -12,7 +12,8 @@ Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đ
 \toprule
 \textbf{Kiểm tra} & \textbf{Cách làm} & \textbf{Kết quả} \\
 \midrule
-Đường đi hợp lệ & Mỗi đường trả về được kiểm tra lại từng cạnh bằng \texttt{Problem.path\_valid} & \todo{x/y lần chạy} \\
+Đủ và hợp lệ & \texttt{make check-results}: đủ số lần chạy mỗi cặp, mọi đường trả về qua \texttt{Problem.path\_valid}, chi phí $\ge c^*$ & \todo{x/y lần chạy} \\
+Cùng bản kết quả & SHA-256 trong \texttt{scripts/results.manifest} & \todo{số file khớp} \\
 $c^*$ của P3 & Công thức giải tích so với visibility graph ở $d=2$ & khớp đến $10^{-9}$ (\texttt{test\_visibility}) \\
 Bất biến I1--I4 & \texttt{check\_invariants} sau mỗi 200 vòng trong test & \todo{số lần chạy, 0 vi phạm} \\
 Sampler PHS & Tỉ lệ chấp nhận Monte Carlo so với $\zeta_d/2^d$ & \todo{sai lệch lớn nhất} \\
