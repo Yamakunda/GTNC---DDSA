@@ -1,18 +1,18 @@
 % Người viết: 4.1-4.3 - Gói C – Informed RRT*, lý thuyết; 4.4 - Gói B – RRT*, kd-tree
-\section{Phân tích thuật toán}
+\chapter{Phân tích thuật toán}
 
-\subsection{Tính đúng}
+\section{Tính đúng}
 \TODO{Bất biến I1--I4 (cây, chi phí nhất quán, cạnh hợp lệ, $c_{best}$ không tăng) và chứng minh rewire không tạo chu trình (nếu $x$ là tổ tiên của $x_{new}$ thì $cost(x_{new})+\|x_{new}-x\|\ge cost(x)$). Điều kiện dừng: hết ngân sách. Unit test \texttt{test\_planners.py} kiểm tra I1--I4.}
 
-\subsection{Đảm bảo: PC và AO}
+\section{Đảm bảo: PC và AO}
 \[ \gamma_{RRT^*} > \left(2\left(1+\tfrac1d\right)\right)^{1/d}\left(\frac{\mu(X_{free})}{\zeta_d}\right)^{1/d} \]
 \TODO{Phân biệt PC và AO; RRT* AO với điều kiện trên \cite{karaman2011}; Solovey et al.\ \cite{solovey2020} chỉ ra lỗ hổng chứng minh, đề xuất số mũ $1/(d+1)$ (nhóm có biến thể \texttt{exponent: "d+1"} trong ablation). Bảng đảm bảo của các planner.}
 
-\subsection{Tập informed và xác suất theo số chiều}
+\section{Tập informed và xác suất theo số chiều}
 \begin{lemma}
 Với mọi đường $\sigma$ đi qua $x$: $c(\sigma)\ge\|x-x_{start}\|+\|x_{goal}-x\|$. Do đó mọi trạng thái có thể cải thiện $c_{best}$ đều nằm trong $X_{PHS}=\{x:\|x-x_{start}\|+\|x_{goal}-x\|\le c_{best}\}$.
 \end{lemma}
 \TODO{Chứng minh (bất đẳng thức tam giác); công thức $\lambda(X_{PHS})=c_{best}(c_{best}^2-c_{min}^2)^{(d-1)/2}\zeta_d/2^d$; tỉ lệ chấp nhận $\zeta_d/2^d$; Bảng \texttt{phs\_check.tex} và Hình \texttt{phs\_probability.pdf} (lý thuyết khớp Monte Carlo).}
 
-\subsection{Độ phức tạp}
+\section{Độ phức tạp}
 \TODO{Bảng mỗi vòng lặp: sampling $O(d)$/$O(d^2)$, nearest $O(\log n)$ kỳ vọng, near worst-case $O(dn^{1-1/d}+k)$ với $k=O(\log n)$, kiểm tra cạnh $O(k\,m\,d)$, rewire + lan truyền worst-case $O(n)$; tổng $O(n\log n)$ kỳ vọng với kd-tree so với $O(n^2)$ brute force; bộ nhớ $O(nd)$.}

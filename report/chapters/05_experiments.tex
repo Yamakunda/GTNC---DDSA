@@ -1,30 +1,53 @@
-% Gói viết: Gói D – thực nghiệm, thống kê chủ trì; 5.6 gói B; 5.7 gói C - 8-10 trang - rubric "Thực nghiệm" 25%
-\section{Thực nghiệm}
+% Gói viết: Gói D – thực nghiệm, thống kê chủ trì; 5.7 gói B; 5.8 gói C - 8-10 trang - rubric "Thực nghiệm" 25%
+\chapter{Thực nghiệm}
 
-\subsection{Thiết lập}
+\section{Thiết lập}
 \TODO{Chép từ \texttt{results/main/meta.json}: CPU, số lõi, hệ điều hành, Python, numpy, ompl. Ngân sách 5 s (2D), 15 s (3D, 4D); 50 lần chạy/planner/bài toán; seed $\ge100$ cho tập báo cáo, seed 0--9 cho tập chỉnh (\texttt{configs/tune.yaml}). Không gian tham số đã thử: bảng ở phụ lục D.}
 
-\subsection{Bộ bài toán}
+\section{Kiểm tra tính đúng của kết quả}
+Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đến từ lời giải hợp lệ và $c^*$ dùng để tính gap là đúng (Bảng~\ref{tab:kiem_tra}).
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{3.4cm}Yp{3.2cm}@{}}
+\toprule
+\textbf{Kiểm tra} & \textbf{Cách làm} & \textbf{Kết quả} \\
+\midrule
+Đường đi hợp lệ & Mỗi đường trả về được kiểm tra lại từng cạnh bằng \texttt{Problem.path\_valid} & \todo{x/y lần chạy} \\
+$c^*$ của P3 & Công thức giải tích so với visibility graph ở $d=2$ & khớp đến $10^{-9}$ (\texttt{test\_visibility}) \\
+Bất biến I1--I4 & \texttt{check\_invariants} sau mỗi 200 vòng trong test & \todo{số lần chạy, 0 vi phạm} \\
+Sampler PHS & Tỉ lệ chấp nhận Monte Carlo so với $\zeta_d/2^d$ & \todo{sai lệch lớn nhất} \\
+Kd-tree & So với brute force trên dữ liệu ngẫu nhiên (hypothesis) & \todo{số ca, 0 sai} \\
+Planner OMPL & Dùng chung bộ kiểm tra va chạm; đối chiếu số lần kiểm tra & \todo{} \\
+\bottomrule
+\end{tabularx}
+\caption{Các kiểm tra tính đúng trước khi phân tích}
+\label{tab:kiem_tra}
+\end{table}
+
+\section{Bộ bài toán}
 \begin{figure}[h]\centering
-\includegraphics[width=\linewidth]{problems.pdf}
+\hinh{problems.pdf}
 \caption{Các bài toán 2D và đường tối ưu tính bằng visibility graph.}
 \end{figure}
 \TODO{Mô tả P1 (clutter, seed 100--101), P2 (khe $w=0.04, 0.02, 0.01$ và bẫy chữ U), P3 (một hộp, $d=2,3,4$, $c^*$ giải tích).}
 
-\subsection{Kết quả chính}
+\section{Kết quả chính}
 \TODO{Chèn \texttt{cost\_time\_<bài toán>.pdf} cho mỗi bài toán, \texttt{time\_first\_box.pdf}, \texttt{success\_vs\_w.pdf}; bảng \texttt{summary.tex}. Nhận xét bằng số.}
 
-\subsection{Kiểm định thống kê}
+\section{Kiểm định thống kê}
 \TODO{Từ \texttt{tests\_cost.csv}, \texttt{tests\_time.csv}: Mann--Whitney U hai phía, hiệu chỉnh Holm, effect size $A_{12}$ \cite{vargha2000}. Chỉ kết luận "A tốt hơn B" khi \texttt{significant = True}.}
 
-\subsection{Optimality gap}
+\section{Optimality gap}
 \TODO{Gap median và IQR theo bài toán; giải thích vì sao gap tăng theo $d$ (Hình \texttt{within5\_vs\_d.pdf}).}
 
-\subsection{Scaling và profiling}
+\section{Scaling và profiling}
 \TODO{Hình \texttt{loglog\_nn\_query.pdf}, \texttt{loglog\_rrt\_total.pdf}: so độ dốc đo được với lý thuyết; Hình \texttt{profile\_breakdown.pdf}: tỷ trọng sampling / nearest-neighbour / collision / phần còn lại. Nêu điểm giao kd-tree -- brute force do hằng số của Python.}
 
-\subsection{Ablation và độ nhạy tham số}
+\section{Ablation và độ nhạy tham số}
 \TODO{Từ \texttt{figures/ablation}: direct vs rejection vs uniform theo $d$; pruning; $\gamma\in\{0.5,1.1,2,4\}\gamma^*$; r-disc vs k-nearest; số mũ $1/d$ vs $1/(d+1)$.}
 
-\subsection{So sánh với bài báo}
+\section{So sánh với bài báo}
 \TODO{Đối chiếu xu hướng với Gammell et al.\ 2018 (lợi ích của informed sampling tăng theo $d$); giải thích chênh lệch (Python, ngân sách, bài toán khác).}
+
+\section{Đã thử nhưng không áp dụng}
+\todo{Mỗi gói ghi 1--2 dòng: phương án đã thử, kết quả đo, lý do bỏ. Ví dụ: kd-tree duyệt từng lá (chậm gấp $\sim$2 lần so với gom lá); AORRTC của OMPL (treo khi dùng MotionValidator Python); kiểm tra cạnh bằng rời rạc hóa (phụ thuộc độ phân giải, có thể cắt góc).}

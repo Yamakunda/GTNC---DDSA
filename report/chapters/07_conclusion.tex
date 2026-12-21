@@ -1,3 +1,25 @@
 % Gói viết: Gói D – thực nghiệm, thống kê - 1 trang
-\section{Kết luận và hạn chế}
-\TODO{3--4 kết luận bằng số liệu. Hạn chế: Python (hằng số lớn), robot điểm và vật cản hộp, chi phí là độ dài, không có động lực học, OMPL chỉ tái lập được theo tiến trình. Hướng phát triển: kiểm tra cạnh theo lô (FCIT*), VAMP, chi phí khác $L_2$.}
+\chapter{Kết luận và hướng phát triển}
+
+\section{Tổng kết kết quả đạt được}
+\todo{Một đoạn mở đầu: đã cài gì, thử trên bao nhiêu bài toán, bao nhiêu lần chạy. Sau đó 3--4 gạch đầu dòng, mỗi dòng có số liệu.}
+\begin{itemize}
+  \item \textbf{Hội tụ:} \todo{gap median Informed RRT* vs RRT* ở $d=4$ sau 15 s, kèm kết quả kiểm định.}
+  \item \textbf{Theo số chiều:} \todo{thời gian để chi phí $\le 1{,}05\,c^*$ theo $d$.}
+  \item \textbf{Cài đặt:} \todo{độ dốc log--log; tỉ trọng NN / collision trong profiling.}
+  \item \textbf{So với OMPL:} \todo{BIT*, SORRT* so với bản tự cài; ghi rõ khác biệt ngôn ngữ.}
+\end{itemize}
+
+\section{Hạn chế}
+\begin{itemize}
+  \item Cài đặt bằng Python nên hằng số lớn; thời gian tuyệt đối không so trực tiếp được với C++.
+  \item Robot là điểm, vật cản là hộp trục song song, chi phí là độ dài $L_2$, không có ràng buộc động lực học.
+  \item Planner OMPL chỉ tái lập được theo tiến trình vì seed chỉ đặt được một lần.
+\end{itemize}
+
+\section{Hướng phát triển}
+\begin{itemize}
+  \item Kiểm tra cạnh theo lô và trì hoãn (FCIT*, AIT*/EIT*) khi bindings hỗ trợ.
+  \item Thử trên tay máy thật (MotionBenchMaker, Panda 7 bậc tự do) với VAMP.
+  \item Hàm chi phí khác độ dài, ví dụ khoảng cách an toàn tới vật cản.
+\end{itemize}

@@ -1,10 +1,10 @@
 % Người viết: 3.1, 3.2, 3.5 - Gói B – RRT*, kd-tree; 3.3, 3.4 - Gói C – Informed RRT*, lý thuyết
-\section{Thuật toán}
+\chapter{Thuật toán}
 
-\subsection{RRT và RRT-Connect (baseline)}
+\section{RRT và RRT-Connect (baseline)}
 \TODO{Ngắn: mở rộng cây ngẫu nhiên; RRT-Connect hai cây, dừng ở lời giải đầu, không tối ưu.}
 
-\subsection{RRT*}
+\section{RRT*}
 \begin{algorithm}[h]
 \caption{RRT* (một vòng lặp) - khớp với \texttt{src/ipp/planners/rrt\_star.py}}
 $x_{rand} \gets$ \textsc{Sample}()\;
@@ -25,11 +25,11 @@ $x_{nearest} \gets$ \textsc{Nearest}$(T, x_{rand})$; $x_{new} \gets$ \textsc{Ste
 \end{algorithm}
 \TODO{Giải thích goal bias, cách đưa goal vào cây, lựa chọn r-disc / k-nearest.}
 
-\subsection{Informed RRT*}
+\section{Informed RRT*}
 \TODO{Tập informed $X_{PHS}$; lấy mẫu trực tiếp $x = C L x_{ball} + x_{centre}$ (ghi công thức $C$ từ SVD, $L$); quy tắc dùng rejection khi PHS lớn hơn miền; tỉa cây theo $cost(v)+\|v-x_{goal}\|>c_{best}$ và lập luận không tạo đỉnh mồ côi (docstring của \texttt{informed\_rrt\_star.py}).}
 
-\subsection{BIT* và SORRT* (bản của OMPL, dùng làm tham chiếu)}
+\section{BIT* và SORRT* (bản của OMPL, dùng làm tham chiếu)}
 \TODO{Mô tả ý tưởng: tìm kiếm theo lô trên random geometric graph, hàng đợi cạnh theo $g+\hat c+\hat h$; SORRT* là Informed RRT* lấy mẫu có thứ tự. Không tự cài.}
 
-\subsection{Cấu trúc dữ liệu}
+\section{Cấu trúc dữ liệu}
 \TODO{Kd-tree bucket (lá 16 điểm, tách tại trung vị theo chiều trải rộng nhất, truy vấn nhánh-và-cận; radius gom lá rồi tính khoảng cách một lần); collision checker slab test chính xác; mảng cha/chi phí/danh sách con cho cây.}

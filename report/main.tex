@@ -1,38 +1,143 @@
-% Khung báo cáo BTL CO5115 - Informed & batch sampling-based planning
+% Báo cáo BTL CO5115 - Informed & batch sampling-based planning
 % Biên dịch bằng XeLaTeX: xelatex main && bibtex main && xelatex main && xelatex main
-% (Overleaf: Menu -> Compiler -> XeLaTeX). Font Latin Modern (mặc định của fontspec) có đủ dấu tiếng Việt.
-% Có thể chép các chương vào template HCMUT (Assignment/Assingment_InitialFiles/main.tex) nếu muốn giữ bìa trường.
-\documentclass[11pt,a4paper]{article}
+% (Overleaf: Menu -> Compiler -> XeLaTeX). Bố cục theo mẫu báo cáo HCMUT: bìa trường,
+% header logo, footer số trang, bảng phân công ngay sau mục lục, mỗi gói viết chương của mình.
+\documentclass[a4paper,11pt]{report}
 \usepackage{fontspec}
-\usepackage[margin=2.5cm]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{graphicx,booktabs,hyperref,xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{fancyhdr,lastpage}
 \usepackage[ruled,vlined,linesnumbered]{algorithm2e}
-\graphicspath{{../figures/main/}{../figures/ablation/}{../figures/extension/}{../results/scaling/}{../results/phs/}}
-\newtheorem{theorem}{Định lý}
-\newtheorem{lemma}{Bổ đề}
-\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+\usepackage{graphicx,subcaption,float}
+\usepackage{array,booktabs,tabularx,multirow,makecell}
+\usepackage{enumitem,indentfirst,setspace}
+\usepackage{xcolor,listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup[table]{position=bottom}
+\setlength{\parskip}{6pt}
+
+\graphicspath{{figures/}{../figures/main/}{../figures/ablation/}{../figures/extension/}{../results/scaling/}{../results/phs/}}
+
+% ===== Màu, ghi chú việc còn thiếu =====
+\definecolor{brand}{HTML}{0B4F8A}
+\definecolor{todocolor}{HTML}{E07A1F}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.96}
+\newcommand{\todo}[1]{\textcolor{todocolor}{\textbf{[TODO: #1]}}}
+\newcommand{\TODO}[1]{\todo{#1}}   % tương thích các chương cũ
+% \hinh[tùy chọn]{file}: chèn hình nếu đã có, nếu chưa chạy make figures thì hiện khung TODO
+\makeatletter
+\newcommand{\hinh}[2][width=\linewidth]{\def\hinh@found{}%
+  \@for\hinh@dir:={,figures/,../figures/main/,../figures/ablation/,../figures/extension/,../results/scaling/,../results/phs/}\do{%
+    \ifx\hinh@found\@empty\IfFileExists{\hinh@dir#2}{\edef\hinh@found{\hinh@dir#2}}{}\fi}%
+  \ifx\hinh@found\@empty\fbox{\parbox{0.9\linewidth}{\centering\todo{chưa có \texttt{\detokenize{#2}} -- chạy make figures}}}%
+  \else\includegraphics[#1]{\hinh@found}\fi}
+\makeatother
+
+\lstset{language=Python, backgroundcolor=\color{backcolour}, basicstyle=\ttfamily\small,
+  numbers=left, numberstyle=\tiny\color{codegray}, breaklines=true, frame=single,
+  rulecolor=\color{codegray!40}, columns=fullflexible, keepspaces=true, showstringspaces=false}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\emergencystretch=3em
+
+% ===== Tên tiếng Việt =====
+\newtheorem{theorem}{Định lý}[chapter]
+\newtheorem{lemma}[theorem]{Bổ đề}
+\newtheorem{proposition}[theorem]{Mệnh đề}
 \renewcommand{\contentsname}{Mục lục}
 \renewcommand{\listfigurename}{Danh sách hình}
 \renewcommand{\listtablename}{Danh sách bảng}
-\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\bibname}{Tài liệu tham khảo}
 \renewcommand{\figurename}{Hình}
 \renewcommand{\tablename}{Bảng}
-\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\chaptername}{Chương}
 \renewcommand{\appendixname}{Phụ lục}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\lstlistingname}{Đoạn mã}
+\SetAlgorithmName{Thuật toán}{thuật toán}{Danh sách thuật toán}
 
-\title{Informed \& batch sampling-based planning\\\large Bài tập lớn CO5115 -- Giải thuật nâng cao, HK261}
-\author{Nguyễn Duy (2670274) \and Nguyễn Lê Thành Đạt (2670267) \and Nguyễn Trường Sơn (2670360) \and Nguyễn Hoàng Ân (2670247)}
-\date{12/2026}
+% Tiêu đề chương gọn: bỏ khoảng trống 50pt mặc định của class report
+\makeatletter
+\renewcommand{\@makeschapterhead}[1]{%
+  {\parindent \z@ \raggedright \normalfont
+   \interlinepenalty\@M \Huge \bfseries #1\par\nobreak \vskip 20\p@}}
+\renewcommand{\@makechapterhead}[1]{%
+  {\parindent \z@ \raggedright \normalfont
+   \huge \bfseries \@chapapp\space \thechapter \par\nobreak \vskip 6\p@
+   \interlinepenalty\@M \Huge \bfseries #1\par\nobreak \vskip 20\p@}}
+\makeatother
+
+% ===== Header / footer =====
+\setlength{\headheight}{40pt}
+\pagestyle{fancy}
+\fancyhead{}
+\fancyhead[L]{%
+ \begin{tabular}{rl}
+   \begin{picture}(25,15)(0,0)\put(0,-8){\includegraphics[width=8mm,height=8mm]{hcmut.png}}\end{picture} &
+   \begin{tabular}{l}
+     \textbf{\ttfamily Trường Đại học Bách khoa TP.Hồ Chí Minh}\\
+     \textbf{\ttfamily Khoa Khoa học và Kỹ thuật Máy tính}
+   \end{tabular}
+ \end{tabular}}
+\fancyfoot{}
+\fancyfoot[L]{\scriptsize\ttfamily Bài tập lớn môn Giải thuật nâng cao (CO5115) -- Học kỳ 261}
+\fancyfoot[R]{\scriptsize\ttfamily Trang {\thepage}/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\fancypagestyle{plain}{}   % trang mở chương cũng có header/footer
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
 
 \begin{document}
-\maketitle
+
+% ===== Bìa =====
+\begin{titlepage}
+\begin{center}
+\Large{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\
+TRƯỜNG ĐẠI HỌC BÁCH KHOA\\
+KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}
+\end{center}
+\vspace{1cm}
+\begin{center}\includegraphics[width=5cm]{hcmut.png}\end{center}
+\vspace{0.5cm}
+\begin{center}
+\begin{tabular}{c}
+\multicolumn{1}{l}{\textbf{\Large GIẢI THUẬT NÂNG CAO (CO5115)}}\\[6pt]
+\hline\\
+\textbf{\LARGE INFORMED \& BATCH}\\[4pt]
+\textbf{\LARGE SAMPLING-BASED PLANNING}\\[6pt]
+{\large RRT*, Informed RRT* và so sánh với BIT*, SORRT* (OMPL)}\\[6pt]
+\hline
+\end{tabular}
+\end{center}
+\vspace{2cm}
+\begin{center}
+\begin{tabular}{rl}
+Giảng viên: & \todo{tên giảng viên}\\[4pt]
+Nhóm: & \todo{số nhóm}\\[4pt]
+Học viên: & Nguyễn Duy -- 2670274\\
+ & Nguyễn Lê Thành Đạt -- 2670267\\
+ & Nguyễn Trường Sơn -- 2670360\\
+ & Nguyễn Hoàng Ân -- 2670247\\
+\end{tabular}
+\end{center}
+\vfill
+\begin{center}{\footnotesize TP. Hồ Chí Minh, 12/2026}\end{center}
+\end{titlepage}
+
 \begin{abstract}
-\TODO{150--250 từ: bài toán, 2 planner tự cài, 3 lớp bài toán, 2--3 kết quả chính có số liệu (vd gap median của Informed RRT* so với RRT* ở d = 4). Viết cuối cùng - gói A.}
+\todo{150--250 từ: bài toán, 2 planner tự cài, 3 lớp bài toán, 2--3 kết quả chính có số liệu (vd gap median của Informed RRT* so với RRT* ở d = 4). Viết cuối cùng -- gói A.}
 \end{abstract}
+
 \tableofcontents
 \listoffigures
 \listoftables
+
+\input{chapters/00_phan_cong}
 
 \input{chapters/01_introduction}
 \input{chapters/02_problem}
@@ -42,6 +147,8 @@
 \input{chapters/06_extensions}
 \input{chapters/07_conclusion}
 
+\clearpage
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
 \bibliographystyle{ieeetr}
 \bibliography{references}
 
