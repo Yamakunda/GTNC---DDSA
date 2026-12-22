@@ -9,6 +9,11 @@ Lấy mẫu trực tiếp (direct): x = C L x_ball + x_centre
   L       = diag(c_best/2, r, ..., r),  r = sqrt(c_best^2 - c_min^2) / 2
   C       = ma trận quay đưa trục e1 thành hướng (x_goal - x_start); lấy từ SVD của a1 e1^T
 Chi phí O(d^2) mỗi mẫu (nhân ma trận), C tính một lần.
+
+Trường hợp suy biến:
+- c_best = c_min (đường thẳng đã tối ưu): r = 0, PHS co về đoạn thẳng start-goal, lấy mẫu trực tiếp vẫn chạy.
+- start trùng goal (c_min = 0): không có hướng a1; PHS là hình cầu bán kính c_best/2 nên lấy C = I.
+- Lấy mẫu loại bỏ khi PHS dẹt và nằm chéo: tỉ lệ chấp nhận tiến về 0, xem InformedSampler.MAX_REJECT.
 """
 from __future__ import annotations
 
@@ -43,12 +48,13 @@ class PHSSampler:
         self.d = self.start.shape[0]
         self.centre = (self.start + self.goal) / 2
         self.c_min = float(np.linalg.norm(self.goal - self.start))
-        a1 = (self.goal - self.start) / self.c_min
-        M = np.outer(a1, np.eye(self.d)[0])               # a1 e1^T
-        U, _, Vt = np.linalg.svd(M)
-        D = np.eye(self.d)
-        D[-1, -1] = np.linalg.det(U) * np.linalg.det(Vt.T)
-        self.C = U @ D @ Vt                                 # C e1 = a1, det C = +1
+        self.C = np.eye(self.d)
+        if self.c_min > 0:
+            a1 = (self.goal - self.start) / self.c_min
+            U, _, Vt = np.linalg.svd(np.outer(a1, np.eye(self.d)[0]))      # a1 e1^T
+            D = np.eye(self.d)
+            D[-1, -1] = np.linalg.det(U) * np.linalg.det(Vt.T)
+            self.C = U @ D @ Vt                             # C e1 = a1, det C = +1
 
     def radii(self, c_best: float) -> np.ndarray:
         r = sqrt(max(c_best ** 2 - self.c_min ** 2, 0.0)) / 2
@@ -75,10 +81,19 @@ class InformedSampler:
     mode = "direct"    : lấy mẫu trực tiếp trong PHS (Gammell 2014)
     mode = "rejection" : lấy mẫu đều trong hộp bao của PHS rồi loại điểm ngoài PHS
     mode = "uniform"   : bỏ qua thông tin c_best (tương đương RRT*) - dùng cho ablation
-    Khi thể tích PHS lớn hơn miền thì lấy mẫu đều trong miền rồi loại sẽ rẻ hơn (quy tắc trong T-RO 2018).
+    Khi thể tích PHS lớn hơn miền thì lấy mẫu đều trong miền rồi loại điểm ngoài PHS (Alg. 1 trong T-RO 2018).
+
+    Cả "direct" và "rejection" đều cho phân phối đều trên PHS ∩ miền, chỉ khác chi phí mỗi mẫu.
     """
 
+    # Hộp bao song song trục tọa độ không co theo PHS khi PHS nằm chéo: c_best -> c_min thì tỉ lệ chấp nhận -> 0
+    # và vòng lặp loại bỏ không dừng (bỏ qua cả ngân sách thời gian). Sau MAX_REJECT lần trượt liên tiếp thì lấy
+    # mẫu trực tiếp. Phân phối không đổi, vì số lần trượt độc lập với vị trí mẫu được nhận.
+    MAX_REJECT = 1000
+
     def __init__(self, world, start, goal, mode: str = "direct"):
+        if mode not in ("direct", "rejection", "uniform"):
+            raise ValueError(f"không biết cách lấy mẫu {mode!r}")
         self.world = world
         self.phs = PHSSampler(start, goal)
         self.mode = mode
@@ -101,20 +116,22 @@ class InformedSampler:
                 if self.phs.contains(x, c_best):
                     self.accepted += 1
                     return x
-        if self.mode == "direct":
-            while True:
-                self.attempts += 1
-                x = self.phs.sample(c_best, rng)
-                if np.all(x >= self.lo) and np.all(x <= self.hi):
-                    self.accepted += 1
-                    return x
         if self.mode == "rejection":
             blo, bhi = self.phs.bounding_box(c_best)
             blo, bhi = np.maximum(blo, self.lo), np.minimum(bhi, self.hi)
-            while True:
+            for _ in range(self.MAX_REJECT):
                 self.attempts += 1
                 x = rng.uniform(blo, bhi)
                 if self.phs.contains(x, c_best):
                     self.accepted += 1
                     return x
-        raise ValueError(self.mode)
+            return self._direct(c_best, rng)
+        return self._direct(c_best, rng)
+
+    def _direct(self, c_best: float, rng) -> np.ndarray:
+        while True:
+            self.attempts += 1
+            x = self.phs.sample(c_best, rng)
+            if np.all(x >= self.lo) and np.all(x <= self.hi):
+                self.accepted += 1
+                return x
