@@ -23,11 +23,11 @@ Trong một vòng lặp, danh sách đỉnh cần rewire được tính trước
 
 Từ Mệnh đề~\ref{prop:rewire}, chi phí của $x_{goal}$ không bao giờ tăng; tỉa cây giữ nguyên đường tốt nhất, nên I4 đúng cho cả hai planner. Thuật toán dừng khi hết ngân sách thời gian hoặc số vòng lặp. Nếu $x_{goal}$ đã nằm trong cây, đường trả về là chuỗi cạnh từ gốc tới $x_{goal}$, hợp lệ theo I1 và I3.
 
-Hàm \texttt{check\_invariants} kiểm tra trực tiếp bốn bất biến trên cây cuối cùng. Sáu cấu hình (ba của RRT*, ba của Informed RRT*) chạy 3.000 vòng trên bài toán P1 đều không vi phạm.
+Hàm \texttt{check\_invariants} kiểm tra trực tiếp bốn bất biến trên cây cuối cùng. Mười cấu hình (ba của RRT*, bảy của Informed RRT*) chạy 3.000 vòng trên bài toán P1 đều không vi phạm.
 
 \section{Đảm bảo: đầy đủ theo xác suất và tối ưu tiệm cận}
 \label{sec:pc_ao}
-\begin{theorem}[Karaman và Frazzoli~\cite{karaman2011}]
+\begin{theorem}[Karaman và Frazzoli~\cite{karaman2011}]\label{thm:ao}
 RRT* tối ưu tiệm cận nếu
 \[ \gamma > \gamma^* = \left(2\left(1+\tfrac1d\right)\right)^{1/d}\left(\frac{\lambda(X_{free})}{\zeta_d}\right)^{1/d}. \]
 \end{theorem}
@@ -36,6 +36,15 @@ RRT* tối ưu tiệm cận nếu
 Solovey và cộng sự~\cite{solovey2020} chỉ ra một lỗ hổng trong chứng minh gốc: các đỉnh được thêm vào cây theo thứ tự, nên không thể coi chúng như một tập mẫu độc lập có sẵn. Nhóm tác giả đưa ra chứng minh khác với bán kính tỉ lệ $(\log n/n)^{1/(d+1)}$, tức lớn hơn một chút. Báo cáo dùng số mũ $1/d$ của bài báo gốc và thử số mũ $1/(d+1)$ trong ablation.
 
 \textbf{Kiểm tra điều kiện trên bài toán cụ thể.} Mã nguồn ước lượng $\lambda(X_{free})$ bằng thể tích miền trừ tổng thể tích các hộp. Khi các hộp chồng lên nhau, phần chồng bị trừ nhiều lần, nên ước lượng thấp hơn giá trị thật và $\gamma$ nhỏ hơn dự định. Nhóm tính lại $\lambda(X_{free})$ bằng Monte Carlo ($10^6$ mẫu, seed 0): ở P1, tỉ số $\gamma/\gamma^*$ thực tế là 1,07 thay vì 1,1; ở bẫy chữ U là 1,097; các bài toán còn lại đúng 1,10. Điều kiện $\gamma>\gamma^*$ vẫn thỏa trên cả chín bài toán.
+
+\textbf{Informed RRT* kế thừa hai đảm bảo này.} Lập luận dưới đây theo~\cite{gammell2018}, bổ sung phần tỉa cây của bản cài:
+\begin{itemize}
+  \item \textbf{PC:} trước khi có lời giải, Informed RRT* chạy đúng các bước của RRT*, nên xác suất tìm được lời giải sau $n$ vòng lặp là như nhau.
+  \item \textbf{Không loại lời giải tốt hơn:} mọi đường ngắn hơn $c_{best}$ nằm trọn trong $X_{PHS}$ (Bổ đề~\ref{lem:informed}). Lấy mẫu đều trong $X_{PHS}\cap X$ vì vậy vẫn phủ mọi đường cần tìm, với mật độ cao hơn.
+  \item \textbf{Bán kính:} bài toán thu hẹp có vùng tự do $X_{PHS}\cap X_{free}$, thể tích không lớn hơn $\lambda(X_{free})$. Bản cài giữ $\gamma$ tính theo $\lambda(X_{free})$, nên $\gamma$ vẫn vượt ngưỡng $\gamma^*$ của bài toán thu hẹp.
+  \item \textbf{Tỉa cây:} chỉ xảy ra hữu hạn lần (mục~\ref{sec:do_phuc_tap}). Sau lần tỉa cuối, thuật toán là RRT* trên miền thu hẹp, bắt đầu từ một cây đã có sẵn đường tới $x_{goal}$. Vì vậy cả hai tiêu chuẩn tỉa ở mục~\ref{sec:irrtstar} đều giữ AO; chúng chỉ khác nhau về tốc độ hội tụ trong thời gian hữu hạn.
+\end{itemize}
+Đây là đảm bảo có điều kiện: nó cần đúng các giả thiết của RRT*, gồm cả phần chứng minh mà Solovey và cộng sự~\cite{solovey2020} chỉ ra còn thiếu, và chi phí phải là độ dài Euclid để $\|x-x_{start}\|+\|x_{goal}-x\|$ là cận dưới.
 
 Bảng~\ref{tab:dam_bao} tóm tắt đảm bảo của các planner được so sánh.
 
@@ -48,7 +57,7 @@ Bảng~\ref{tab:dam_bao} tóm tắt đảm bảo của các planner được so 
 \midrule
 RRT-Connect & Có & Không & Dừng ở lời giải đầu \\
 RRT* & Có & Có & Khi $\gamma>\gamma^*$ \\
-Informed RRT* & Có & Có & Lấy mẫu trong tập informed không loại lời giải tốt hơn nào (Bổ đề~\ref{lem:informed}) \\
+Informed RRT* & Có & Có & Cùng điều kiện với RRT*, chi phí là độ dài Euclid \\
 BIT*, SORRT* & Có & Có & Theo bài báo gốc; không kiểm chứng lại \\
 \bottomrule
 \end{tabularx}
@@ -72,9 +81,9 @@ Bổ đề cho điều kiện cần, không phải điều kiện đủ: một �
 \label{eq:phs}
 \lambda(X_{PHS})=\frac{c_{best}\left(c_{best}^2-c_{min}^2\right)^{(d-1)/2}\zeta_d}{2^d}.
 \end{equation}
-Nếu $X_{PHS}\subseteq X$, xác suất một mẫu đều trong miền rơi vào tập informed là $\lambda(X_{PHS})/\lambda(X)$. Khi $c_{best}\to c_{min}$, xác suất này giảm theo $(c_{best}^2-c_{min}^2)^{(d-1)/2}$, tức càng nhanh khi $d$ càng lớn. Đây là lý do RRT* lãng phí phần lớn số mẫu ở số chiều cao.
+Nếu $X_{PHS}\subseteq X$, xác suất một mẫu đều trong miền rơi vào tập informed là $\lambda(X_{PHS})/\lambda(X)$. Khi $c_{best}\to c_{min}$, xác suất này giảm theo $(c_{best}^2-c_{min}^2)^{(d-1)/2}$, tức càng nhanh khi $d$ càng lớn. Đây là lý do RRT* lãng phí phần lớn số mẫu ở số chiều cao. Gammell và cộng sự~\cite{gammell2018} (Định lý 14) phát biểu kết quả này cho mọi hình hộp chứa $X_{PHS}$: xác suất một mẫu đều trong hộp cải thiện được lời giải không vượt quá $\zeta_d/2^d$, giảm nhanh hơn hàm mũ theo $d$.
 
-\textbf{Vì sao phải lấy mẫu trực tiếp.} Cách đơn giản hơn là lấy mẫu đều trong hộp bao của PHS rồi loại điểm nằm ngoài. Với hộp bao có cạnh song song với trục của PHS, tỉ lệ chấp nhận đúng bằng $\zeta_d/2^d$, không phụ thuộc $c_{best}$. Hộp bao theo trục tọa độ, khi PHS bị xoay, chỉ có thể lớn hơn nên tỉ lệ còn thấp hơn. Bảng~\ref{tab:phs} so công thức với Monte Carlo (\texttt{make phs}: 200.000 mẫu, $c_{min}=0{,}8$, $c_{best}=1{,}05\,c_{min}$).
+\textbf{Vì sao phải lấy mẫu trực tiếp.} Cách đơn giản hơn là lấy mẫu đều trong hộp bao của PHS rồi loại điểm nằm ngoài. Với hộp bao có cạnh song song với trục của PHS, tỉ lệ chấp nhận đúng bằng $\zeta_d/2^d$, không phụ thuộc $c_{best}$. Bảng~\ref{tab:phs} so công thức với Monte Carlo (\texttt{make phs}: 200.000 mẫu, $c_{min}=0{,}8$, $c_{best}=1{,}05\,c_{min}$).
 
 \begin{table}[H]
 \centering\small
@@ -104,7 +113,19 @@ Tỉ lệ chấp nhận đo được lệch nhiều nhất 0,0014 so với công
 \label{fig:phs}
 \end{figure}
 
-\textbf{Giới hạn của lợi ích.} Khi có vật cản, $c_{best}$ chỉ giảm tới $c^*>c_{min}$, nên tập informed không co về một điểm. Với P3 ($c^*=0{,}9602$, $c_{min}=0{,}8$), thay $c_{best}=c^*$ vào công thức~\eqref{eq:phs} được 0,400 ở $d=2$; 0,142 ở $d=3$; và 0,044 ở $d=4$. Khi đã gần hội tụ, Informed RRT* vì thế có mật độ mẫu trong vùng có ích cao hơn RRT* khoảng 2,5; 7,1 và 22,5 lần. Đây là dự đoán lý thuyết mà mục~\ref{sec:gap} và \ref{sec:ablation} sẽ đối chiếu với kết quả đo.
+\textbf{Khi PHS nằm chéo.} Hộp bao dễ dựng nhất có cạnh song song với trục tọa độ, không phải với trục của PHS. Đặt hai tiêu điểm trên đường chéo của miền ($c_{min}=0{,}8$, $c_{best}=1{,}05\,c_{min}$), tỉ lệ chấp nhận chỉ còn 0,438 ở $d=2$; 0,196 ở $d=3$; và 0,086 ở $d=4$ (Monte Carlo lệch dưới 0,001), so với 0,785; 0,524; và 0,308 khi PHS song song trục. Tỉ lệ này còn phụ thuộc $c_{best}$: khi $c_{best}\to c_{min}$, PHS dẹt lại nhưng hộp bao của đoạn thẳng nằm chéo thì không, nên tỉ lệ tiến về 0. Ở $d=4$, nó giảm còn 0,012 khi $c_{best}=1{,}01\,c_{min}$ và 0,0004 khi $c_{best}=1{,}001\,c_{min}$. Lấy mẫu trực tiếp không gặp vấn đề này vì $C$ xoay hình cầu về đúng hướng của PHS.
+
+\textbf{Thời gian mỗi mẫu.} Hình~\ref{fig:phs_time} đo thời gian để có một mẫu được nhận trong bản cài Python của nhóm (Intel i7-10875H, Windows 11, NumPy 2.5.5, median của 5 lần đo). Lấy mẫu trực tiếp tốn 25--30~µs ở mọi $d$ từ 2 tới 10. Lấy mẫu loại bỏ tốn 51~µs ở $d=2$; 96~µs ở $d=4$; và 1,2~ms ở $d=8$ khi PHS song song trục. Khi PHS nằm chéo, ba số này là 67~µs, 263~µs và 8,7~ms. Bài báo gốc đo được lấy mẫu loại bỏ nhanh hơn ở $d=2$~\cite{gammell2018}; bản Python thì không, vì mỗi lần thử phải gọi vài hàm NumPy.
+
+\begin{figure}[H]\centering
+\hinh[width=0.72\linewidth]{phs_time.pdf}
+\caption{Thời gian để có một mẫu trong tập informed, $c_{best}=1{,}05\,c_{min}$ (\texttt{make phs})}
+\label{fig:phs_time}
+\end{figure}
+
+\textbf{Tốc độ hội tụ.} Trong miền không vật cản và với bán kính láng giềng vô hạn, Informed RRT* hội tụ tuyến tính: về giới hạn, mỗi vòng lặp nhân sai số kỳ vọng với $(d-1)/(d+1)$, còn RRT* hội tụ dưới tuyến tính~\cite{gammell2018} (Định lý 18 và 20). Các bài toán trong báo cáo có vật cản và $r_n$ hữu hạn, nên kết quả này chỉ giải thích xu hướng, không phải đảm bảo cho số đo ở Chương~\ref{chap:thuc_nghiem}.
+
+\textbf{Giới hạn của lợi ích.} Khi có vật cản, $c_{best}$ chỉ giảm tới $c^*>c_{min}$, nên tập informed không co về một điểm. Với P3 ($c^*=0{,}9602$, $c_{min}=0{,}8$), thay $c_{best}=c^*$ vào công thức~\eqref{eq:phs} được 0,400 ở $d=2$; 0,142 ở $d=3$; và 0,044 ở $d=4$. Khi đã gần hội tụ, Informed RRT* vì thế có mật độ mẫu trong vùng có ích cao hơn RRT* khoảng 2,5; 7,1 và 22,5 lần. Đây là dự đoán lý thuyết mà mục~\ref{sec:gap} và \ref{sec:ablation} đối chiếu với kết quả đo. Ngược lại, ở P2 với $w=0{,}02$ ($c^*=1{,}4482$, $c_{min}=0{,}8$), công thức~\eqref{eq:phs} cho 1,37, tức PHS có thể tích lớn hơn cả miền ngay cả khi đã đạt $c^*$. Phần PHS nằm trong miền chiếm 75\% miền (Monte Carlo), nên mật độ mẫu tăng nhiều nhất 1,33 lần và lợi ích dự đoán là nhỏ.
 
 \section{Độ phức tạp}
 \label{sec:do_phuc_tap}
