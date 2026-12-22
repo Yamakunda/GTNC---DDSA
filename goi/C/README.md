@@ -10,7 +10,7 @@ Việc trên đường găng: **C1** sampler PHS (tối ngày 1), **C2** Informe
 
 ## Tóm tắt kết quả
 
-> Số từ `make phs`, `configs/ablation_iters.yaml` và `configs/ablation.yaml`, chạy 22/12/2026 trên i7-10875H, Windows 11. Gap là median của 30 lần chạy, seed 100–129. Chi tiết và kiểm định: mục 5.8 của báo cáo. Số của thực nghiệm chính (`make main`) thuộc gói A và D. `meta.json` của `results/ablation` ghi commit `bcc5bff`; nội dung mã trùng với `141061d` trên nhánh này, chỉ khác thông điệp commit.
+> Số từ `make phs`, `configs/ablation_iters.yaml` và `configs/ablation.yaml`, chạy 22/12/2026 trên i7-10875H, Windows 11. Gap là median của 30 lần chạy, seed 100–129. Chi tiết và kiểm định: mục 5.8 của báo cáo. Số của thực nghiệm chính (`make main`) thuộc gói A và D. `meta.json` ghi commit `bcc5bff` (`ablation`) và `0d06ef8` (`ablation_iters`); nội dung trùng với `91fef36` và `73b8600` trên nhánh này, chỉ khác thông điệp commit.
 
 - Tỉ lệ chấp nhận khi lấy mẫu loại bỏ trong hộp bao PHS = ζ_d/2^d: 0,785 (d = 2), 0,308 (d = 4), 0,0159 (d = 8); Monte Carlo 200.000 mẫu lệch nhiều nhất 0,0014 với d từ 2 đến 10.
 - Với c_best = 1,05 c_min trong [0,1]^d, xác suất mẫu đều rơi vào PHS: 0,169 (d = 2), 0,0044 (d = 4).
