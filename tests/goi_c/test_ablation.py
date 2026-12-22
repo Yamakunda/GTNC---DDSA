@@ -61,6 +61,9 @@ def test_planned_tests_and_outputs(tmp_path):
     assert (q["p_holm"].dropna() >= q["p"].dropna()).all()
     A.write_rows(t, tmp_path / "rows.tex")
     A.plot_gap(t, tmp_path / "gap")
+    for by in ("it", "t"):
+        A.plot_convergence(pd.DataFrame(events), pd.DataFrame(runs), tmp_path / f"conv_{by}", by)
+        assert (tmp_path / f"conv_{by}.pdf").stat().st_size > 0
     rows = (tmp_path / "rows.tex").read_text(encoding="utf-8")
     assert len(rows.splitlines()) == 1 + len(level) and "nan" not in rows
     ref_row = next(x for x in rows.splitlines() if x.startswith("IRRT* direct"))

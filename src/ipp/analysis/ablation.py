@@ -12,6 +12,7 @@ Mann-Whitney hai phía trên chi phí cuối, hiệu chỉnh Holm trong từng b
   ablation_tests.csv   mỗi dòng một cặp (biến thể, mốc): gap, CI, p, p sau Holm, A12, số vòng, tỉ lệ mẫu có ích
   ablation_rows.tex    các dòng bảng để chép vào báo cáo
   <tên>_gap.pdf/png    gap median và CI 95% của từng biến thể
+  <tên>_conv.pdf/png   gap theo số vòng lặp (hoặc thời gian) của RRT*, lấy mẫu đều và lấy mẫu trực tiếp
 """
 from __future__ import annotations
 
@@ -25,6 +26,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator  # noqa: E402
 from scipy.stats import mannwhitneyu  # noqa: E402
 from statsmodels.stats.multitest import multipletests  # noqa: E402
 
@@ -121,10 +123,17 @@ def write_rows(t: pd.DataFrame, path: Path) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def _log_axis(axis, subs) -> None:
+    """Vạch của trục log: ghi số thường (0.5, 1, 2) thay cho 10^k; không có vạch phụ nên nhãn không chồng nhau."""
+    axis.set_major_locator(LogLocator(subs=subs))
+    axis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    axis.set_minor_locator(NullLocator())
+
+
 def plot_gap(t: pd.DataFrame, path: Path) -> None:
     probs = list(dict.fromkeys(t["problem"]))
     order = list(dict.fromkeys(t["planner"]))
-    fig, axes = plt.subplots(1, len(probs), figsize=(1.9 * len(probs) + 1.2, 0.27 * len(order) + 1.1), sharey=True)
+    fig, axes = plt.subplots(1, len(probs), figsize=(1.4 * len(probs) + 1.2, 0.24 * len(order) + 1.0), sharey=True)
     for ax, pr in zip(np.atleast_1d(axes), probs):
         g = t[t["problem"] == pr].set_index("planner")
         ax.axvline(100 * g.loc[REF, "gap_med"], color=ACCENT, lw=0.8, ls=":", zorder=1)
@@ -137,7 +146,11 @@ def plot_gap(t: pd.DataFrame, path: Path) -> None:
             filled = p == REF or r["significant"]
             ax.plot(100 * r["gap_med"], y, "o", ms=5.5, mec=col, mew=1.3, mfc=col if filled else "white", zorder=3)
         ax.set_title(pr, fontsize=8, color=INK)
-        ax.set_xlim(left=0)
+        if g["gap_med"].max() > 10 * g["gap_med"].min() > 0:       # một biến thể quá kém sẽ ép các chấm khác vào nhau
+            ax.set_xscale("log")
+            _log_axis(ax.xaxis, (1, 2, 5))
+        else:
+            ax.set_xlim(left=0)
         ax.grid(axis="x", color="#e6e6e6", lw=0.6)
         ax.set_axisbelow(True)
         ax.tick_params(labelsize=7, colors=INK, length=0)
@@ -155,6 +168,44 @@ def plot_gap(t: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
+def plot_convergence(events: pd.DataFrame, runs: pd.DataFrame, path: Path, by: str = "it") -> None:
+    """Gap median và CI 95% theo số vòng lặp (by="it") hoặc thời gian (by="t"); lần chạy chưa giải có gap vô hạn."""
+    base = next(p for p in RRT_BASE if p in set(runs["planner"]))
+    lines = [(base, "RRT*", "#e4572e", "--"), ("IRRT* uniform", "Tỉa cây, lấy mẫu đều", "#29a36a", "-."),
+             (REF, "Informed RRT* (trực tiếp)", ACCENT, "-")]
+    c_star = runs.groupby("problem")["c_star"].first()
+    probs = list(dict.fromkeys(runs["problem"]))
+    fig, axes = plt.subplots(1, len(probs), figsize=(1.35 * len(probs) + 0.5, 2.3))
+    for ax, pr in zip(np.atleast_1d(axes), probs):
+        ev = events[(events["problem"] == pr) & events["planner"].isin([x[0] for x in lines])]
+        end = ev.groupby(["planner", "run"])[by].max().min()
+        grid = np.geomspace(end / 100, end, 60)
+        at = S.cost_at_times(ev.assign(t=ev[by]), grid)
+        for plan, label, col, ls in lines:
+            ci = np.array([S.median_ci(100 * (c / c_star[pr] - 1)) for _, c in at[at["planner"] == plan].groupby("t")["cost"]])
+            ci[~np.isfinite(ci)] = np.nan
+            ax.plot(grid, ci[:, 0], color=col, ls=ls, lw=1.5, label=label)
+            ax.fill_between(grid, ci[:, 1], ci[:, 2], color=col, alpha=0.15, lw=0)
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        _log_axis(ax.xaxis, (1, 3) if ax.get_xlim()[1] < 30 * ax.get_xlim()[0] else (1,))
+        _log_axis(ax.yaxis, (1, 2, 5))
+        ax.set_title(pr, fontsize=8, color=INK)
+        ax.grid(color="#e6e6e6", lw=0.6)
+        ax.tick_params(labelsize=6.5, colors=INK, length=0, which="both")
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+    first = np.atleast_1d(axes)[0]
+    first.set_ylabel("Gap (%)", fontsize=8, color=INK)
+    fig.supxlabel("Số vòng lặp" if by == "it" else "Thời gian (s)", fontsize=8, color=INK)
+    fig.legend(*first.get_legend_handles_labels(), loc="upper center", ncol=3, fontsize=7.5, frameon=False,
+               handlelength=3)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.savefig(path.with_suffix(".pdf"))
+    fig.savefig(path.with_suffix(".png"), dpi=170)
+    plt.close(fig)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("results", nargs="+")
@@ -163,12 +214,15 @@ def main(argv=None) -> None:
     for res in map(Path, args.results):
         out = Path(args.out) / res.name
         out.mkdir(parents=True, exist_ok=True)
-        t = planned_tests(*S.load(res))
-        order = {p["name"]: i for i, p in enumerate(json.load(open(res / "meta.json", encoding="utf-8"))["config"]["planners"])}
+        runs, events, problems = S.load(res)
+        cfg = json.load(open(res / "meta.json", encoding="utf-8"))["config"]
+        t = planned_tests(runs, events, problems)
+        order = {p["name"]: i for i, p in enumerate(cfg["planners"])}
         t = t.sort_values(["problem", "planner"], key=lambda c: c.map(order) if c.name == "planner" else c)
         t.to_csv(out / "ablation_tests.csv", index=False)
         write_rows(t, out / "ablation_rows.tex")
         plot_gap(t, out / f"{res.name}_gap")
+        plot_convergence(events, runs.sort_values("problem"), out / f"{res.name}_conv", "it" if cfg.get("max_iters") else "t")
         cols = ["problem", "planner", "gap_med", "gap_lo", "gap_hi", "gap_ref", "A12", "p_holm", "verdict", "iters_med",
                 "useful_frac"]
         print(t[cols].round(4).to_string(index=False))
