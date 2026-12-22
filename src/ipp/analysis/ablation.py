@@ -113,7 +113,7 @@ def write_rows(t: pd.DataFrame, path: Path) -> None:
         for pr in probs:
             r = g.loc[pr]
             cell = _num(100 * r["gap_med"], ".2f") if np.isfinite(r["gap_med"]) else r"$\infty$"
-            if r["ref"]:
+            if pd.notna(r["ref"]):              # None thành NaN khi vào DataFrame
                 cell = rf"\textbf{{{cell}}}" if r["significant"] else cell
                 cell += r" {\scriptsize(" + ("$<$0{,}001" if r["p_holm"] < 1e-3 else _num(r["p_holm"], ".3f")) + ")}"
             cells.append(cell)

@@ -128,7 +128,7 @@ def plot_time(t: pd.DataFrame, out: Path) -> None:
                     color="#2a6fdb" if mode == "direct" else "#e4572e", label=f"{name}, PHS {phs}")
     ax.set_xlabel("Số chiều d")
     ax.set_ylabel("Thời gian mỗi mẫu (µs)")
-    ax.legend(fontsize=7, frameon=False)
+    ax.legend(fontsize=7, frameon=False, handlelength=3.5)
     fig.tight_layout()
     fig.savefig(out / "phs_time.png", dpi=160)
     fig.savefig(out / "phs_time.pdf")
