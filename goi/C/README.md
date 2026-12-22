@@ -10,33 +10,44 @@ Việc trên đường găng: **C1** sampler PHS (tối ngày 1), **C2** Informe
 
 ## Tóm tắt kết quả
 
-> Hai dòng đầu là số thật từ `make phs` (21/12/2026). Hai dòng sau là số chạy thử hoặc còn thiếu, thay bằng số từ `make main` và `make ablation`.
+> Số từ `make phs`, `configs/ablation_iters.yaml` và `configs/ablation.yaml`, chạy 22/12/2026 trên i7-10875H, Windows 11. Gap là median của 30 lần chạy, seed 100–129. Chi tiết và kiểm định: mục 5.8 của báo cáo. Số của thực nghiệm chính (`make main`) thuộc gói A và D.
 
 - Tỉ lệ chấp nhận khi lấy mẫu loại bỏ trong hộp bao PHS = ζ_d/2^d: 0,785 (d = 2), 0,308 (d = 4), 0,0159 (d = 8); Monte Carlo 200.000 mẫu lệch nhiều nhất 0,0014 với d từ 2 đến 10.
 - Với c_best = 1,05 c_min trong [0,1]^d, xác suất mẫu đều rơi vào PHS: 0,169 (d = 2), 0,0044 (d = 4).
-- Smoke P3 d = 4 sau 1 s: gap median Informed RRT\* 3,9% so với RRT\* 8,8%.
-- Ablation: <direct / rejection / uniform theo d>, <ảnh hưởng của γ>, <tỉa cây bật / tắt>.
+- Lấy mẫu trực tiếp tốn 25–30 µs mỗi mẫu ở mọi d từ 2 đến 10. Lấy mẫu loại bỏ tốn 96 µs (PHS song song trục) tới 263 µs (PHS chéo) ở d = 4.
+- Informed RRT\* so với RRT\*, cùng thời gian, P3 d = 2 / 3 / 4: gap 0,29 / 1,09 / 2,90% so với 0,71 / 4,00 / 10,03% (p < 0,001). Cùng 3.000 vòng: 0,49 / 2,27 / 4,11% so với 1,31 / 6,77 / 13,97%.
+- Lợi ích đến từ lấy mẫu informed: thay bằng lấy mẫu đều (vẫn tỉa cây) làm gap tăng 2,1–2,7 lần (cùng thời gian). Trực tiếp và loại bỏ không khác có ý nghĩa.
+- Tắt tỉa cây, hoặc tỉa theo chi phí hiện tại: chi phí cuối không khác có ý nghĩa ở bài toán nào.
+- Bán kính theo tập informed: kém hơn 1,6–2,8 lần ở P3; ở P1 chưa kết luận được (p = 0,081).
+- γ = 0,5·γ\*: gap lớn hơn 7–10 lần. γ = 2·γ\*: gap của RRT\* giảm 1,6–2,2 lần ở cả bốn bài toán.
 
 ## Quyết định đã chốt
 
 | Chủ đề | Quyết định | Lý do |
 |---|---|---|
 | Cách lấy mẫu | Trực tiếp: x = C·L·x_ball + tâm, C từ SVD của a1·e1ᵀ | O(d²) mỗi mẫu, không phụ thuộc tỉ lệ chấp nhận ζ_d/2^d |
-| PHS lớn hơn miền | Lấy mẫu đều trong miền rồi loại điểm ngoài PHS | Quy tắc trong Gammell et al. T-RO 2018 |
+| PHS lớn hơn miền | Lấy mẫu đều trong miền rồi loại điểm ngoài PHS | Alg. 1 trong Gammell et al. T-RO 2018 |
 | Mẫu ra ngoài miền | Lấy lại | Giữ phân phối đều trên PHS ∩ miền |
-| Tỉa cây | Bỏ đỉnh có cost + ‖v − goal‖ > c_best, khi c_best giảm ≥ 1% | An toàn (không bỏ đỉnh trên đường tốt nhất), không sinh đỉnh mồ côi |
-| Ablation chính | direct, rejection, uniform; bật / tắt tỉa cây; γ ∈ {0,5; 1,1; 2; 4}·γ\*; số mũ 1/d và 1/(d+1) | Đề yêu cầu ít nhất một ablation và độ nhạy tham số |
+| Tỉa cây | Khi c_best giảm ≥ 1%: bỏ đỉnh v nếu ‖v − start‖ + ‖goal − v‖ > c_best **và** mọi con cháu của v cũng vậy (`prune_rule="admissible"`) | Alg. 7 trong T-RO 2018. Vế trái là cận dưới của mọi đường qua v, nên không bỏ nhầm đỉnh có ích |
+| Tiêu chuẩn tỉa cũ, cost(v) + ‖goal − v‖ > c_best | Không dùng, giữ làm biến thể `prune_rule="cost"` | cost(v) còn giảm được nhờ rewire nên có thể bỏ nhầm đỉnh (T-RO 2018, mục V-B). Trên seed 0–9, hai tiêu chuẩn không khác nhau có ý nghĩa ở cả 5 bài toán (p sau Holm nhỏ nhất 0,13) |
+| Bán kính láng giềng | Giữ như RRT\*, tính theo λ(X_free) (`rewire="free"`) | Bán kính theo tập informed (công thức 22, T-RO 2018) kém hơn có ý nghĩa ở 4/5 bài toán trên seed 0–9 |
+| Lấy mẫu loại bỏ khi PHS dẹt, nằm chéo | Sau 1.000 lần trượt liên tiếp thì lấy mẫu trực tiếp | Tỉ lệ chấp nhận → 0 khi c_best → c_min; trước đây vòng lặp không dừng, bỏ qua cả ngân sách thời gian |
+| start trùng goal | C = I, planner trả về ngay đường có chi phí 0 | c_min = 0 nên không có hướng để xoay |
+| Ablation | Mỗi biến thể khác bản mặc định đúng một thành phần, so với một mốc định trước. Hai ngân sách: cùng thời gian và cùng 3.000 vòng lặp | Đề yêu cầu ít nhất một ablation và độ nhạy tham số. So 66 cặp làm hiệu chỉnh Holm quá chặt |
 
 ## Các file
 
 | File | Dùng để |
 |---|---|
 | `src/ipp/sampling/informed.py` | `PHSSampler`, `InformedSampler`, `phs_volume`, `unit_ball_volume` |
-| `src/ipp/planners/informed_rrt_star.py` | `InformedRRTStar` (kế thừa `RRTStar`), `_prune` |
-| `src/ipp/analysis/phs_check.py` | Bảng và hình xác suất theo d |
+| `src/ipp/planners/informed_rrt_star.py` | `InformedRRTStar` (kế thừa `RRTStar`): tùy chọn `sampler`, `prune`, `prune_rule`, `rewire` |
+| `src/ipp/analysis/phs_check.py` | Bảng và hình xác suất theo d, thời gian mỗi mẫu |
+| `src/ipp/analysis/ablation.py` | Bảng, kiểm định và hình cho mục 5.8 |
 | `src/ipp/viz/animate.py` | Animation cây + ellipsoid co lại |
-| `configs/ablation.yaml` | 10 biến thể × 4 bài toán × 30 lần |
-| `tests/goi_c/` | Kiểm tra sampler, bất biến của Informed RRT\* |
+| `configs/ablation.yaml` | Cùng thời gian: 12 biến thể × 4 bài toán × 30 lần |
+| `configs/ablation_iters.yaml` | Cùng 3.000 vòng lặp: 7 biến thể × 5 bài toán × 30 lần; kết quả không phụ thuộc tốc độ máy |
+| `configs/tune_informed.yaml` | Chọn tiêu chuẩn tỉa và bán kính trên seed 0–9, quy tắc chọn ghi ở đầu file |
+| `tests/goi_c/` | Sampler, bất biến, tỉa cây, trường hợp biên, cấu hình ablation, phân tích ablation |
 | `report/chapters/03_algorithms.tex` (3.3, 3.4), `04_analysis.tex` (4.2, 4.3), `05_experiments.tex` (5.8) | Phần viết của gói C |
 | `VIDEO.md` | Kịch bản video của gói |
 
@@ -45,7 +56,10 @@ Việc trên đường găng: **C1** sampler PHS (tối ngày 1), **C2** Informe
 ```bash
 make test GOI=c
 make phs
-make ablation JOBS=4 && python -m ipp.analysis.make_figures results/ablation
+make ablation JOBS=4                                                # ~50 phút với 4 tiến trình
+python -m ipp.bench.run configs/ablation_iters.yaml --jobs 4        # ~15 phút
+make check-results DIRS="results/ablation results/ablation_iters"
+python -m ipp.analysis.ablation results/ablation results/ablation_iters   # bảng, kiểm định, hình mục 5.8
 python -m ipp.viz.animate --planner informed --problem clutter --out video/irrt_clutter.mp4
 ```
 
@@ -53,9 +67,9 @@ python -m ipp.viz.animate --planner informed --problem clutter --out video/irrt_
 
 | Việc | Trạng thái |
 |---|---|
-| C1. Lấy mẫu PHS | Có mã và test |
-| C2. Informed RRT\* | Có mã và test |
-| `make phs` | Đã chạy ngày 21/12/2026 |
-| Rà mã Informed RRT\* | Xong trong 23/12, trước khi gói A chạy bản chốt |
-| `make ablation` | Chưa chạy |
-| Viết báo cáo: 3.3, 3.4, 4.2, 4.3, 5.8 | 3.x và 4.x có bản nháp, cần đọc và kiểm chứng; 5.8 chờ `make ablation` |
+| C1. Lấy mẫu PHS | Xong, 46 test |
+| C2. Informed RRT\* | Xong, 25 test |
+| `make phs` | Đã chạy ngày 22/12/2026, thêm PHS chéo và thời gian mỗi mẫu |
+| Rà mã Informed RRT\* | Xong ngày 22/12. Tiêu chuẩn tỉa mặc định đã đổi, nên gói A chạy bản chốt **sau** khi gộp nhánh này |
+| Ablation | Đã chạy ngày 22/12/2026: 1.440 lần cùng thời gian, 1.050 lần cùng số vòng, đều có lời giải hợp lệ |
+| Viết báo cáo: 3.3, 3.4, 4.2, 4.3, 5.8 | Đã viết, chờ gói B rà |
