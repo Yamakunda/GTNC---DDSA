@@ -1,0 +1,20 @@
+# Tập CHỈNH của gói C (seed 0-9, tách khỏi tập báo cáo): chọn tiêu chuẩn tỉa cây và bán kính cho Informed RRT*.
+#   python -m ipp.bench.run configs/tune_informed.yaml --jobs 4
+#   python -m ipp.analysis.make_figures results/tune_informed
+# Quy tắc chọn, định trước khi chạy (Mann-Whitney trên chi phí cuối, hiệu chỉnh Holm theo từng bài toán):
+#   - tỉa cây: dùng "admissible" (đúng bài báo, không bỏ nhầm đỉnh), trừ khi nó kém "cost" có ý nghĩa ở một bài toán;
+#   - bán kính: giữ "free", chỉ đổi sang "informed" khi tốt hơn có ý nghĩa ở ít nhất một bài toán
+#     và không kém hơn có ý nghĩa ở bài toán nào.
+name: tune_informed
+runs: 10
+seed_base: 0
+budget: {2: 3.0, 3: 8.0, 4: 8.0}
+problems:
+  - {kind: clutter2d, seed: [0, 1]}
+  - {kind: wallgap2d, w: 0.02}
+  - {kind: singlebox, d: [2, 4]}
+planners:
+  - {name: "admissible free", cls: informed_rrt_star, prune_rule: admissible, rewire: free}
+  - {name: "cost free", cls: informed_rrt_star, prune_rule: cost, rewire: free}
+  - {name: "admissible informed", cls: informed_rrt_star, prune_rule: admissible, rewire: informed}
+  - {name: "cost informed", cls: informed_rrt_star, prune_rule: cost, rewire: informed}
