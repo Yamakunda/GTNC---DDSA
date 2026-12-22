@@ -57,7 +57,7 @@ Có hai giới hạn khi đọc kết quả của OMPL. Thứ nhất, bản Pyth
 
 \section{Kiểm tra tính đúng của kết quả}
 \label{sec:kiem_tra}
-Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đến từ lời giải hợp lệ và $c^*$ dùng để tính gap là đúng (Bảng~\ref{tab:kiem_tra}). Bộ kiểm thử gồm 100 test và đều đạt trên Linux với OMPL 2.0.3: gói A 12 test, gói B 7, gói C 75, gói D 6.
+Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đến từ lời giải hợp lệ và $c^*$ dùng để tính gap là đúng (Bảng~\ref{tab:kiem_tra}). Bộ kiểm thử gồm 101 test và đều đạt trên Linux với OMPL 2.0.3: gói A 12 test, gói B 7, gói C 76, gói D 6.
 \begin{table}[H]
 \centering\small
 \renewcommand{\arraystretch}{1.2}
@@ -155,7 +155,7 @@ Gap được tính là $(c-c^*)/c^*$, luôn không âm vì $c^*$ chính xác và
     \item \emph{Cùng số vòng lặp} (\texttt{ablation\_iters.yaml}): 7 biến thể, 3.000 vòng, thêm P2 với $w=0{,}02$ làm đối chứng. Kết quả chỉ phụ thuộc seed, không phụ thuộc tốc độ máy, nên chạy lại được đúng số liệu.
   \end{itemize}
   \item \textbf{Kiểm soát:} mọi biến thể dùng chung bản đồ, điểm đầu, điểm đích, seed, $\eta$, goal bias, kd-tree và bộ kiểm tra va chạm. Mỗi biến thể Informed RRT* khác bản mặc định đúng một tham số; một test kiểm tra điều này trên file cấu hình. Cùng seed thì các biến thể lấy mẫu và tỉa cây có cùng lời giải đầu, nên khác biệt chỉ đến từ pha cải thiện.
-  \item \textbf{Kiểm định:} mỗi biến thể so với một mốc định trước, không so mọi cặp. Mốc của các biến thể Informed RRT* và của RRT* là bản mặc định (lấy mẫu trực tiếp); mốc của các biến thể bán kính là RRT* với $\gamma=1{,}1\gamma^*$. Dùng Mann--Whitney trên chi phí cuối, hiệu chỉnh Holm trong từng bài toán, mức 0,05.
+  \item \textbf{Kiểm định:} mỗi biến thể so với một mốc định trước, không so mọi cặp. Mốc của các biến thể Informed RRT* và của RRT* là bản mặc định (lấy mẫu trực tiếp); mốc của các biến thể bán kính là RRT* với $\gamma=1{,}1\gamma^*$. Dùng Mann--Whitney trên chi phí cuối, hiệu chỉnh Holm trong từng bài toán, mức 0,05. Vì các biến thể dùng chung seed, nhóm làm thêm phân tích độ nhạy bằng Wilcoxon signed-rank ghép cặp theo seed~\cite{wilcoxon1945}, cùng hiệu chỉnh Holm. Phân tích này được thêm sau khi đã xem kết quả chính, nên chỉ dùng để đối chiếu.
   \item \textbf{Máy chạy:} Intel i7-10875H (8 lõi), Windows 11, Python 3.12.7, NumPy 2.5.5. Thí nghiệm cùng thời gian chạy 4 tiến trình song song; thí nghiệm cùng số vòng lặp chạy 6, vì số tiến trình không ảnh hưởng tới chi phí của nó. Máy này khác máy của thực nghiệm chính, nên không so số tuyệt đối của mục này với mục~\ref{sec:ket_qua}.
 \end{itemize}
 
@@ -253,9 +253,9 @@ RRT* exp d+1 & \textbf{0{,}99} {\scriptsize($<$0{,}001)} & \textbf{0{,}43} {\scr
 \end{figure}
 
 \begin{itemize}
-  \item \textbf{Toàn bộ phần informed:} lợi ích vẫn còn khi tính cả chi phí mỗi vòng lặp. Gap của RRT* gấp 2,4; 3,7; và 3,5 lần Informed RRT* ở P3 với $d=2,3,4$, và gấp 3,3 lần ở P1 ($p<0{,}001$, $A_{12}\ge0{,}95$). Để đạt chi phí dưới $1{,}05\,c^*$ ở $d=3$, Informed RRT* cần 0,15 s, RRT* cần 3,2 s. Ở $d=4$, Informed RRT* cần 0,92 s, còn RRT* quá nửa số lần chạy chưa đạt sau 8 s.
+  \item \textbf{Toàn bộ phần informed:} lợi ích vẫn còn khi tính cả chi phí mỗi vòng lặp. Gap của RRT* gấp 2,4; 3,7; và 3,5 lần Informed RRT* ở P3 với $d=2,3,4$, và gấp 3,3 lần ở P1 ($p<0{,}001$, $A_{12}$ từ 0,947 tới 1,000). Để đạt chi phí dưới $1{,}05\,c^*$ ở $d=3$, Informed RRT* cần 0,15 s, RRT* cần 3,2 s. Ở $d=4$, Informed RRT* cần 0,92 s, còn RRT* quá nửa số lần chạy chưa đạt sau 8 s.
   \item \textbf{Trực tiếp so với loại bỏ:} không khác có ý nghĩa ($p$ nhỏ nhất 0,168). Lấy mẫu loại bỏ chậm hơn mỗi mẫu (Hình~\ref{fig:phs_time}), nhưng lấy mẫu chỉ là phần nhỏ của một vòng lặp: số vòng chỉ giảm 5--13\%. Với $d\le4$, lý do chọn lấy mẫu trực tiếp là nó không suy biến khi $c_{best}\to c_{min}$, không phải tốc độ.
-  \item \textbf{Bán kính theo tập informed:} gap lớn hơn 1,6; 2,8; và 2,8 lần ở P3 với $d=2,3,4$. Mỗi vòng rẻ hơn (20.552 so với 11.872 vòng ở $d=4$) nhưng không bù được số lần rewire mất đi. Ở P1 chưa kết luận được ($p=0{,}081$).
+  \item \textbf{Bán kính theo tập informed:} gap lớn hơn 1,6; 2,8; và 2,8 lần ở P3 với $d=2,3,4$. Mỗi vòng rẻ hơn (20.552 so với 11.872 vòng ở $d=4$) nhưng không bù được số lần rewire mất đi. Ở P1, kiểm định chính chưa đủ để kết luận ($p=0{,}081$), nhưng phân tích ghép cặp cho thấy nó cũng kém hơn, cả khi cùng thời gian ($p=0{,}019$) lẫn cùng số vòng ($p=0{,}004$).
   \item \textbf{Hệ số bán kính:} $\gamma=0{,}5\gamma^*$ vi phạm điều kiện của Định lý~\ref{thm:ao} và gap lớn hơn 7--10 lần. $\gamma=2\gamma^*$ giảm gap 1,6--2,2 lần ở cả bốn bài toán. $\gamma=4\gamma^*$ cũng tốt hơn ở P3, nhưng ở P1 không khác có ý nghĩa: mỗi vòng đắt hơn nên số vòng giảm từ 12.373 xuống 4.128.
   \item \textbf{Tập láng giềng:} $k$ gần nhất chỉ tốt hơn ở P1 ($p=0{,}005$); ba bài toán còn lại không khác có ý nghĩa.
   \item \textbf{Số mũ $1/(d+1)$:} tốt hơn ở cả bốn bài toán. Số mũ này làm bán kính lớn hơn, giống tăng $\gamma$, nên thí nghiệm không tách được ảnh hưởng của riêng số mũ.
@@ -264,8 +264,10 @@ RRT* exp d+1 & \textbf{0{,}99} {\scriptsize($<$0{,}001)} & \textbf{0{,}43} {\scr
 \textbf{Nếu bỏ từng thành phần.}
 \begin{itemize}
   \item \textbf{Bỏ lấy mẫu informed} (chỉ còn tỉa cây): gap tăng 2,1--2,7 lần, có ý nghĩa ở cả bốn bài toán. Đây là thành phần tạo ra lợi ích.
-  \item \textbf{Bỏ tỉa cây} (chỉ còn lấy mẫu informed): không khác có ý nghĩa ở bài toán nào, cả khi cùng thời gian ($p\ge0{,}40$) lẫn cùng số vòng ($p\ge0{,}11$). Tiêu chuẩn chấp nhận được chỉ bỏ 1--12\% số đỉnh, vì mẫu mới đã nằm trong tập informed. Nhóm vẫn bật tỉa cây vì nó giữ cây nhỏ hơn và không làm kém đi.
+  \item \textbf{Bỏ tỉa cây} (chỉ còn lấy mẫu informed): theo kiểm định chính, không khác có ý nghĩa ở bài toán nào, cả khi cùng thời gian ($p\ge0{,}40$) lẫn cùng số vòng ($p\ge0{,}11$). Phân tích ghép cặp chỉ thấy khác biệt ở P3, $d=4$ với cùng số vòng: gap 4,43\% so với 4,11\% ($p=0{,}004$); khi cùng thời gian thì không ($p=0{,}25$). Lợi ích của tỉa cây nếu có thì nhỏ hơn nhiều so với lấy mẫu informed. Tiêu chuẩn chấp nhận được chỉ bỏ 1--12\% số đỉnh, vì mẫu mới đã nằm trong tập informed. Nhóm vẫn bật tỉa cây vì nó giữ cây nhỏ hơn và không làm chi phí cuối kém đi ở bài toán nào.
 \end{itemize}
+
+\textbf{Phân tích ghép cặp theo seed.} Hai kiểm định cho cùng kết luận ở 71/74 phép so (44 cùng thời gian, 30 cùng số vòng). Ba phép so còn lại chỉ có ý nghĩa khi ghép cặp: bán kính theo tập informed ở P1 với cả hai ngân sách, và tắt tỉa cây ở P3, $d=4$ với cùng số vòng. Cả ba đều nghiêng về bản mặc định.
 
 \textbf{Giới hạn.}
 \begin{itemize}

@@ -3,7 +3,7 @@ Mã nguồn ở \url{https://github.com/Yamakunda/GTNC---DDSA}. Cần Python 3.1
 \begin{lstlisting}[language=bash,numbers=none]
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,ompl]"
-make test           # 100 passed
+make test           # 101 passed
 make all            # test, thực nghiệm, đồ thị, animation
 \end{lstlisting}
 Ngân sách của mỗi lần chạy tính bằng giây, nên chạy lại cho số liệu lệch nhẹ so với báo cáo. Bản kết quả dùng trong báo cáo được chốt bằng SHA-256 trong \texttt{scripts/results.manifest}; lệnh \texttt{make check-results} đối chiếu với bản này. \todo{commit và tag của bản kết quả đã chốt}

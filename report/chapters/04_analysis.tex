@@ -42,7 +42,7 @@ Solovey và cộng sự~\cite{solovey2020} chỉ ra một lỗ hổng trong ch�
   \item \textbf{PC:} trước khi có lời giải, Informed RRT* chạy đúng các bước của RRT*, nên xác suất tìm được lời giải sau $n$ vòng lặp là như nhau.
   \item \textbf{Không loại lời giải tốt hơn:} mọi đường ngắn hơn $c_{best}$ nằm trọn trong $X_{PHS}$ (Bổ đề~\ref{lem:informed}). Lấy mẫu đều trong $X_{PHS}\cap X$ vì vậy vẫn phủ mọi đường cần tìm, với mật độ cao hơn.
   \item \textbf{Bán kính:} bài toán thu hẹp có vùng tự do $X_{PHS}\cap X_{free}$, thể tích không lớn hơn $\lambda(X_{free})$. Bản cài giữ $\gamma$ tính theo $\lambda(X_{free})$, nên $\gamma$ vẫn vượt ngưỡng $\gamma^*$ của bài toán thu hẹp.
-  \item \textbf{Tỉa cây:} chỉ xảy ra hữu hạn lần (mục~\ref{sec:do_phuc_tap}). Sau lần tỉa cuối, thuật toán là RRT* trên miền thu hẹp, bắt đầu từ một cây đã có sẵn đường tới $x_{goal}$. Vì vậy cả hai tiêu chuẩn tỉa ở mục~\ref{sec:irrtstar} đều giữ AO; chúng chỉ khác nhau về tốc độ hội tụ trong thời gian hữu hạn.
+  \item \textbf{Tỉa cây:} chỉ xảy ra hữu hạn lần (mục~\ref{sec:do_phuc_tap}). Sau lần tỉa cuối, thuật toán là RRT* chỉ lấy mẫu trong tập informed (còn co lại khi $c_{best}$ giảm), bắt đầu từ một cây đã có sẵn đường tới $x_{goal}$. Vì vậy cả hai tiêu chuẩn tỉa ở mục~\ref{sec:irrtstar} đều giữ AO; chúng chỉ khác nhau về tốc độ hội tụ trong thời gian hữu hạn.
 \end{itemize}
 Đây là đảm bảo có điều kiện: nó cần đúng các giả thiết của RRT*, gồm cả phần chứng minh mà Solovey và cộng sự~\cite{solovey2020} chỉ ra còn thiếu, và chi phí phải là độ dài Euclid để $\|x-x_{start}\|+\|x_{goal}-x\|$ là cận dưới.
 
