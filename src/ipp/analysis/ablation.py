@@ -7,9 +7,12 @@ MỘT thành phần thì sao", nên ở đây mỗi biến thể chỉ so với 
   - biến thể của Informed RRT* so với "IRRT* direct" (bản mặc định);
   - biến thể bán kính của RRT* so với RRT* gốc; RRT* gốc so với "IRRT* direct".
 Mann-Whitney hai phía trên chi phí cuối, hiệu chỉnh Holm trong từng bài toán; lần chạy chưa giải xếp tệ nhất.
+Phân tích độ nhạy: Wilcoxon signed-rank ghép cặp theo seed (cột p_paired, p_holm_paired), cùng hiệu chỉnh Holm.
+Kết luận chính vẫn theo Mann-Whitney, là kiểm định định trước và cũng là kiểm định của thực nghiệm chính.
 
 Đầu ra trong figures/<tên>/ (tên của thư mục kết quả):
-  ablation_tests.csv   mỗi dòng một cặp (biến thể, mốc): gap, CI, p, p sau Holm, A12, số vòng, tỉ lệ mẫu có ích
+  ablation_tests.csv   mỗi dòng một cặp (biến thể, mốc): gap, CI, p, p sau Holm (thường và ghép cặp), A12, số vòng,
+                       tỉ lệ mẫu có ích
   ablation_rows.tex    các dòng bảng để chép vào báo cáo
   <tên>_gap.pdf/png    gap median và CI 95% của từng biến thể
   <tên>_conv.pdf/png   gap theo số vòng lặp (hoặc thời gian) của RRT*, lấy mẫu đều và lấy mẫu trực tiếp
@@ -27,7 +30,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator  # noqa: E402
-from scipy.stats import mannwhitneyu  # noqa: E402
+from scipy.stats import mannwhitneyu, wilcoxon  # noqa: E402
 from statsmodels.stats.multitest import multipletests  # noqa: E402
 
 from . import stats as S  # noqa: E402
@@ -65,12 +68,20 @@ def useful_fraction(events: pd.DataFrame, prob) -> float:
     return float((steps * prob(c[:-1])).sum() / steps.sum()) if steps.sum() else np.nan
 
 
+def paired_p(x: np.ndarray, y: np.ndarray) -> float:
+    """Wilcoxon signed-rank trên hiệu chi phí cùng seed; hai lần đều chưa giải thì hiệu bằng 0."""
+    with np.errstate(invalid="ignore"):
+        d = np.where(x == y, 0.0, x - y)
+    return float(wilcoxon(d).pvalue) if d.any() else 1.0
+
+
 def planned_tests(runs: pd.DataFrame, events: pd.DataFrame, problems: dict, alpha: float = 0.05) -> pd.DataFrame:
     out = []
     tw = S.time_to_within(events, runs).set_index(["problem", "planner", "run"])["t_within"]
     for prob, g in runs.groupby("problem"):
         planners = list(g["planner"].unique())
         cost = {p: q.sort_values("run")["cost_final"].to_numpy(float) for p, q in g.groupby("planner")}
+        seeds = {p: sorted(q["run"]) for p, q in g.groupby("planner")}
         c_star = g["c_star"].iloc[0]
         p_in = informed_probability(problems[prob])
         rows = []
@@ -91,11 +102,14 @@ def planned_tests(runs: pd.DataFrame, events: pd.DataFrame, problems: dict, alph
             if (ref := rows[-1]["ref"]) is not None:
                 x, y = cost[p], cost[ref]
                 rows[-1].update(gap_ref=float(np.median((y - c_star) / c_star)), A12=S.a12(x, y),
-                                p=1.0 if np.array_equal(x, y) else float(mannwhitneyu(x, y).pvalue))
+                                p=1.0 if np.array_equal(x, y) else float(mannwhitneyu(x, y).pvalue),
+                                p_paired=paired_p(x, y) if seeds[p] == seeds[ref] else np.nan)
         tested = [r for r in rows if r["ref"]]
         rej, p_holm, _, _ = multipletests([r["p"] for r in tested], alpha=alpha, method="holm")
-        for r, ph, rj in zip(tested, p_holm, rej):
-            r.update(p_holm=float(ph), significant=bool(rj),
+        pp = np.array([r["p_paired"] for r in tested])
+        pp_holm = multipletests(pp, alpha=alpha, method="holm")[1] if np.isfinite(pp).all() else np.full_like(pp, np.nan)
+        for r, ph, rj, pph in zip(tested, p_holm, rej, pp_holm):
+            r.update(p_holm=float(ph), significant=bool(rj), p_holm_paired=float(pph),
                      verdict=("kém hơn" if r["A12"] > 0.5 else "tốt hơn") if rj else "không khác biệt")
         out.extend(rows)
     return pd.DataFrame(out)
@@ -223,8 +237,8 @@ def main(argv=None) -> None:
         write_rows(t, out / "ablation_rows.tex")
         plot_gap(t, out / f"{res.name}_gap")
         plot_convergence(events, runs.sort_values("problem"), out / f"{res.name}_conv", "it" if cfg.get("max_iters") else "t")
-        cols = ["problem", "planner", "gap_med", "gap_lo", "gap_hi", "gap_ref", "A12", "p_holm", "verdict", "iters_med",
-                "useful_frac"]
+        cols = ["problem", "planner", "gap_med", "gap_lo", "gap_hi", "gap_ref", "A12", "p_holm", "p_holm_paired", "verdict",
+                "iters_med", "useful_frac"]
         print(t[cols].round(4).to_string(index=False))
         print(f"Đã lưu {out}")
 

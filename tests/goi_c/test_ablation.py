@@ -41,6 +41,17 @@ def test_useful_fraction_matches_counted_samples():
     assert abs(A.useful_fraction(pd.DataFrame([e.as_dict() for e in res.events]), p_in) - np.mean(hits)) < 0.04
 
 
+def test_paired_test_uses_the_seed_pairs():
+    """Hiệu nhỏ nhưng cùng dấu ở mọi seed: chỉ kiểm định ghép cặp thấy được khi dao động giữa các seed lớn hơn nhiều."""
+    x = np.random.default_rng(1).uniform(1.0, 2.0, 30)
+    assert A.paired_p(x, x + 0.01) < 1e-6 and A.paired_p(x, x) == 1.0
+    unsolved = x.copy()
+    unsolved[:3] = np.inf
+    assert A.paired_p(unsolved, unsolved) == 1.0                        # inf - inf không được thành nan
+    worse = np.where(np.isinf(unsolved), np.inf, x + 0.01)
+    assert A.paired_p(unsolved, worse) < 1e-4
+
+
 def test_planned_tests_and_outputs(tmp_path):
     rng = np.random.default_rng(0)
     prob = single_box_nd(2)
@@ -59,6 +70,11 @@ def test_planned_tests_and_outputs(tmp_path):
     assert q.loc["IRRT* uniform", "verdict"] == "kém hơn" and q.loc["IRRT* uniform", "A12"] == 1.0
     assert q.loc["RRT* knn", "ref"] == "RRT* gamma1.1" and np.isclose(q.loc["RRT* knn", "success"], 25 / 30)
     assert (q["p_holm"].dropna() >= q["p"].dropna()).all()
+    assert q["p_holm_paired"].notna().sum() == 3 and q.loc["IRRT* uniform", "p_holm_paired"] < 1e-6
+    thieu = pd.DataFrame(runs).query("not (planner == 'RRT* knn' and run == 0)")      # thiếu một seed: không ghép cặp được
+    u = A.planned_tests(thieu, pd.DataFrame(events), problems).set_index("planner")
+    assert np.isnan(u.loc["RRT* knn", "p_paired"]) and u["p_holm_paired"].isna().all()       # không để lọt p chưa hiệu chỉnh
+    assert u["p_holm"].notna().sum() == 3
     A.write_rows(t, tmp_path / "rows.tex")
     A.plot_gap(t, tmp_path / "gap")
     for by in ("it", "t"):
