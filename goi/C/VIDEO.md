@@ -1,6 +1,6 @@
 # Kịch bản video gói C · Informed RRT\* (~5–6 phút)
 
-Thứ tự chung và quy định quay ở [goi/VIDEO.md](../VIDEO.md). Số liệu lấy từ mục "Tóm tắt kết quả" của [README.md](README.md).
+Người trình bày: Nguyễn Lê Thành Đạt (2670267). Thứ tự chung và quy định quay ở [goi/VIDEO.md](../VIDEO.md). Số liệu lấy từ mục "Tóm tắt kết quả" của [README.md](README.md).
 
 ## Trước khi quay
 
@@ -32,4 +32,5 @@ make anim               # video/irrt_clutter.mp4, video/irrt_wall.mp4
 
 | Triệu chứng | Xử lý |
 |---|---|
+| Không có ffmpeg nên không ra `.mp4` | Đổi đuôi `--out` thành `.gif` (chỉ cần Pillow): `python -m ipp.viz.animate --planner informed --problem clutter --out video/irrt_clutter.gif` |
 | Hình ablation thiếu biến thể | `make check-results DIRS=results/ablation` để tìm cặp chưa đủ lần chạy |

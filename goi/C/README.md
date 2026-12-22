@@ -1,4 +1,4 @@
-# Gói C · Informed RRT\* và lý thuyết – <người nhận>
+# Gói C · Informed RRT\* và lý thuyết – Nguyễn Lê Thành Đạt (2670267)
 
 | Phần | Việc | Câu hỏi trả lời |
 |---|---|---|
@@ -10,15 +10,16 @@ Việc trên đường găng: **C1** sampler PHS (tối ngày 1), **C2** Informe
 
 ## Tóm tắt kết quả
 
-> Số từ `make phs`, `configs/ablation_iters.yaml` và `configs/ablation.yaml`, chạy 22/12/2026 trên i7-10875H, Windows 11. Gap là median của 30 lần chạy, seed 100–129. Chi tiết và kiểm định: mục 5.8 của báo cáo. Số của thực nghiệm chính (`make main`) thuộc gói A và D.
+> Số từ `make phs`, `configs/ablation_iters.yaml` và `configs/ablation.yaml`, chạy 22/12/2026 trên i7-10875H, Windows 11. Gap là median của 30 lần chạy, seed 100–129. Chi tiết và kiểm định: mục 5.8 của báo cáo. Số của thực nghiệm chính (`make main`) thuộc gói A và D. `meta.json` của `results/ablation` ghi commit `bcc5bff`; nội dung mã trùng với `141061d` trên nhánh này, chỉ khác thông điệp commit.
 
 - Tỉ lệ chấp nhận khi lấy mẫu loại bỏ trong hộp bao PHS = ζ_d/2^d: 0,785 (d = 2), 0,308 (d = 4), 0,0159 (d = 8); Monte Carlo 200.000 mẫu lệch nhiều nhất 0,0014 với d từ 2 đến 10.
 - Với c_best = 1,05 c_min trong [0,1]^d, xác suất mẫu đều rơi vào PHS: 0,169 (d = 2), 0,0044 (d = 4).
 - Lấy mẫu trực tiếp tốn 25–30 µs mỗi mẫu ở mọi d từ 2 đến 10. Lấy mẫu loại bỏ tốn 96 µs (PHS song song trục) tới 263 µs (PHS chéo) ở d = 4.
 - Informed RRT\* so với RRT\*, cùng thời gian, P3 d = 2 / 3 / 4: gap 0,29 / 1,09 / 2,90% so với 0,71 / 4,00 / 10,03% (p < 0,001). Cùng 3.000 vòng: 0,49 / 2,27 / 4,11% so với 1,31 / 6,77 / 13,97%.
 - Lợi ích đến từ lấy mẫu informed: thay bằng lấy mẫu đều (vẫn tỉa cây) làm gap tăng 2,1–2,7 lần (cùng thời gian). Trực tiếp và loại bỏ không khác có ý nghĩa.
-- Tắt tỉa cây, hoặc tỉa theo chi phí hiện tại: chi phí cuối không khác có ý nghĩa ở bài toán nào.
-- Bán kính theo tập informed: kém hơn 1,6–2,8 lần ở P3; ở P1 chưa kết luận được (p = 0,081).
+- Tắt tỉa cây, hoặc tỉa theo chi phí hiện tại: chi phí cuối không khác có ý nghĩa theo kiểm định chính. Khi ghép cặp theo seed, tắt tỉa cây chỉ kém hơn ở P3 d = 4 với cùng số vòng (4,43% so với 4,11%, p = 0,004).
+- Bán kính theo tập informed: kém hơn 1,6–2,8 lần ở P3. Ở P1, kiểm định chính chưa kết luận được (p = 0,081), kiểm định ghép cặp cho thấy kém hơn (p = 0,019).
+- Kiểm định ghép cặp (Wilcoxon) và kiểm định chính (Mann–Whitney) cùng kết luận ở 71/74 phép so.
 - γ = 0,5·γ\*: gap lớn hơn 7–10 lần. γ = 2·γ\*: gap của RRT\* giảm 1,6–2,2 lần ở cả bốn bài toán.
 
 ## Quyết định đã chốt
