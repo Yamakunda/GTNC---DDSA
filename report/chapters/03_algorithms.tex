@@ -68,32 +68,92 @@ Goal bias & 5\%, tắt khi có lời giải & Quy ước của nhóm; $\{2\%, 5\
 \section{Informed RRT*}
 \label{sec:irrtstar}
 \begin{itemize}
-  \item \textbf{Mục tiêu:} sau khi có lời giải, chỉ lấy mẫu ở nơi còn có thể cải thiện nó~\cite{gammell2014}.
-  \item \textbf{Đầu vào:} như RRT*, thêm $c_{best}$ hiện tại.
-  \item \textbf{Xử lý:} trước khi có lời giải, thuật toán chạy giống hệt RRT*. Sau đó có hai thay đổi:
-  \begin{enumerate}
-    \item \textbf{Lấy mẫu trong tập informed} (hàm \texttt{InformedSampler.sample}). Tập này là
-    \[ X_{PHS}=\{x\in\mathbb{R}^d:\ \|x-x_{start}\|+\|x_{goal}-x\|\le c_{best}\}, \]
-    một ellipsoid tròn xoay (prolate hyperspheroid, PHS) có hai tiêu điểm là $x_{start}$ và $x_{goal}$. Mẫu đều trong PHS được tạo trực tiếp:
-    \[ x = C\,L\,x_{ball} + \tfrac12(x_{start}+x_{goal}),\qquad L=\mathrm{diag}\left(\tfrac{c_{best}}2,\ \tfrac{\sqrt{c_{best}^2-c_{min}^2}}2,\dots\right), \]
-    với $x_{ball}$ phân phối đều trong hình cầu đơn vị và $C$ là ma trận quay đưa trục thứ nhất về hướng $x_{goal}-x_{start}$. $C$ lấy từ phân tích SVD của $a_1e_1^\top$, $a_1=(x_{goal}-x_{start})/c_{min}$, và chỉ tính một lần.
-    \item \textbf{Tỉa cây} (hàm \texttt{\_prune}). Mỗi khi $c_{best}$ giảm từ 1\% trở lên so với lần tỉa trước, bỏ mọi đỉnh có $cost(v)+\|v-x_{goal}\|>c_{best}$ rồi dựng lại kd-tree.
-  \end{enumerate}
-  Hai trường hợp đặc biệt: mẫu rơi ra ngoài miền thì lấy lại; nếu PHS có thể tích lớn hơn miền thì lấy mẫu đều trong miền và loại điểm nằm ngoài PHS.
-  \item \textbf{Cơ sở lý thuyết:} phép biến đổi $x_{ball}\mapsto x$ là affine nên giữ tính đều. Mọi điểm cải thiện được lời giải đều nằm trong PHS (Bổ đề~\ref{lem:informed}).
+  \item \textbf{Mục tiêu:} sau khi có lời giải, chỉ lấy mẫu ở nơi còn có thể cải thiện nó~\cite{gammell2014,gammell2018}.
+  \item \textbf{Hạn chế của RRT* mà nó khắc phục:} RRT* luôn lấy mẫu đều trong cả miền, vì nó tìm đường tối ưu từ $x_{start}$ tới \emph{mọi} điểm. Bài toán chỉ hỏi một đích. Khi đã có lời giải dài $c_{best}$, điểm nằm quá xa cả $x_{start}$ lẫn $x_{goal}$ không thể thuộc đường ngắn hơn, nhưng RRT* vẫn tốn mẫu ở đó. Phần mẫu có ích nhỏ dần khi $c_{best}$ giảm và khi $d$ tăng (mục~\ref{sec:phs}).
+  \item \textbf{Đầu vào:} như RRT*, thêm hai đại lượng:
+  \begin{itemize}
+    \item $c_{best}$: chi phí của $x_{goal}$ trong cây, bằng $\infty$ khi chưa có lời giải, sau đó chỉ giảm.
+    \item $c_{min}=\|x_{goal}-x_{start}\|$: cận dưới của mọi lời giải, đạt được khi đoạn thẳng nối hai điểm không bị chắn.
+  \end{itemize}
+  \item \textbf{Xử lý:} Thuật toán~\ref{alg:irrtstar} (lớp \texttt{InformedRRTStar}, kế thừa \texttt{RRTStar}). Trước khi có lời giải, thuật toán chạy giống hệt RRT* và lấy mẫu trong cả miền, vì chưa có $c_{best}$ để thu hẹp. Sau đó có hai thay đổi: lấy mẫu trong tập informed và tỉa cây.
+\end{itemize}
 
-  Tỉa cây không làm hỏng cây. Nếu $u$ là con của $v$ thì
-  \[ cost(u)+\|u-x_{goal}\| = cost(v)+\|v-u\|+\|u-x_{goal}\|\ \ge\ cost(v)+\|v-x_{goal}\|, \]
-  nên khi $v$ bị tỉa, mọi con cháu của $v$ cũng bị tỉa và không có đỉnh mồ côi. Đỉnh trên đường tốt nhất có $cost(v)+\|v-x_{goal}\|\le c_{best}$, nên không bao giờ bị tỉa.
-  \item \textbf{Tham số đã chốt:} lấy mẫu trực tiếp; ngưỡng tỉa 1\% là quy ước của nhóm, vì mỗi lần tỉa phải dựng lại kd-tree tốn $O(n\log n)$. Các tham số khác giống RRT*.
-  \item \textbf{Kiểm chứng và kết quả:} test \texttt{tests/goi\_c/} xác nhận $C$ là phép quay, mọi mẫu nằm trong PHS, thể tích khớp Monte Carlo trong 2\%, và bốn bất biến vẫn đúng khi bật tỉa cây. Kết quả so với RRT* ở mục~\ref{sec:ket_qua}, ảnh hưởng của từng thành phần ở mục~\ref{sec:ablation}.
+\begin{algorithm}[H]
+\caption{Informed RRT*}
+\label{alg:irrtstar}
+$T\gets$ cây chỉ gồm $x_{start}$; $c_{best}\gets\infty$; $c_{prune}\gets\infty$\;
+\While{còn ngân sách}{
+  \lIf{$c_{best}=\infty$}{$x_{rand}\gets$ \textsc{Sample}() như RRT*}
+  \lElse{$x_{rand}\gets$ \textsc{SampleInformed}$(c_{best})$}
+  thực hiện các bước còn lại của Thuật toán~\ref{alg:rrtstar} với $x_{rand}$\;
+  \If{$cost(x_{goal})<c_{best}$}{
+    $c_{best}\gets cost(x_{goal})$\;
+    \lIf{$c_{best}<0{,}99\,c_{prune}$}{\textsc{Prune}$(T,c_{best})$; $c_{prune}\gets c_{best}$}
+  }
+}
+\BlankLine
+\SetKwProg{Fn}{}{:}{}
+\Fn{\textsc{SampleInformed}$(c_{best})$}{
+  \Repeat{$x\in X$ \textbf{and} $x\in X_{PHS}$}{
+    \lIf{$\lambda(X_{PHS})<\lambda(X)$}{$x\gets C\,L\,x_{ball}+\frac12(x_{start}+x_{goal})$, với $x_{ball}$ đều trong hình cầu đơn vị}
+    \lElse{$x\gets$ mẫu đều trong $X$}
+  }
+  \Return{$x$}\;
+}
+\Fn{\textsc{Prune}$(T,c_{best})$}{
+  $K\gets\{v\in T:\ \|v-x_{start}\|+\|x_{goal}-v\|\le c_{best}\}$\;
+  thêm vào $K$ mọi tổ tiên của các đỉnh trong $K$\;
+  bỏ khỏi $T$ các đỉnh không thuộc $K$; dựng lại kd-tree\;
+}
+\end{algorithm}
+
+\textbf{Hình học của tập informed.} Tập điểm còn có thể cải thiện lời giải là
+\[ X_{PHS}=\{x\in\mathbb{R}^d:\ \|x-x_{start}\|+\|x_{goal}-x\|\le c_{best}\}, \]
+một ellipsoid tròn xoay (prolate hyperspheroid, PHS) có hai tiêu điểm là $x_{start}$ và $x_{goal}$ (Hình~\ref{fig:phs_hinh_hoc}). Trục lớn dài $c_{best}$, mọi trục còn lại dài $\sqrt{c_{best}^2-c_{min}^2}$, độ lệch tâm là $c_{min}/c_{best}$. Khi $c_{best}$ giảm về $c_{min}$, PHS dẹt dần thành đoạn thẳng nối hai tiêu điểm.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  \draw[brand, thick, fill=brand!6] (0,0) ellipse [x radius=3, y radius=1.8];
+  \coordinate (s) at (-2.4,0); \coordinate (g) at (2.4,0); \coordinate (x) at (1.5,1.559);
+  \draw[dashed, codegray] (s) -- (x) -- (g);
+  \draw[thin] (s) -- (g);
+  \fill (s) circle (2pt) node[below=1pt] {\small $x_{start}$};
+  \fill (g) circle (2pt) node[below=1pt] {\small $x_{goal}$};
+  \fill[brand] (x) circle (1.8pt) node[above right=-1pt, black] {\small $x$};
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}] (-2.4,-0.75) -- (2.4,-0.75) node[midway, fill=brand!6, inner sep=1.5pt] {\small $c_{min}$};
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}] (-3,-2.15) -- (3,-2.15) node[midway, fill=white, inner sep=1.5pt] {\small $c_{best}$};
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}] (3.45,-1.8) -- (3.45,1.8) node[midway, right] {\small $\sqrt{c_{best}^2-c_{min}^2}$};
+\end{tikzpicture}
+\caption{Tập informed ở $d=2$. Điểm $x$ trên biên có tổng khoảng cách tới hai tiêu điểm đúng bằng $c_{best}$}
+\label{fig:phs_hinh_hoc}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Lấy mẫu trực tiếp} (hàm \texttt{InformedSampler.sample}). Mẫu đều trong PHS là ảnh của mẫu đều $x_{ball}$ trong hình cầu đơn vị:
+  \[ x = C\,L\,x_{ball} + \tfrac12(x_{start}+x_{goal}),\qquad L=\mathrm{diag}\left(\tfrac{c_{best}}2,\ \tfrac{\sqrt{c_{best}^2-c_{min}^2}}2,\dots,\tfrac{\sqrt{c_{best}^2-c_{min}^2}}2\right). \]
+  $x_{ball}=u^{1/d}\,z/\|z\|$ với $z\sim\mathcal{N}(0,I_d)$ và $u$ đều trên $[0,1]$. $C$ là phép quay đưa trục thứ nhất về hướng $a_1=(x_{goal}-x_{start})/c_{min}$, lấy từ phân tích SVD $a_1e_1^\top=U\Sigma V^\top$: $C=U\,\mathrm{diag}(1,\dots,1,\det U\det V)\,V^\top$. $C$ chỉ tính một lần cho mỗi bài toán.
+  \item \textbf{Biên miền và vật cản:} mẫu rơi ra ngoài miền thì lấy lại, nên phân phối là đều trên $X_{PHS}\cap X$. Nếu PHS có thể tích lớn hơn miền thì lấy mẫu đều trong miền rồi loại điểm ngoài PHS (Alg.~1 trong~\cite{gammell2018}). Vật cản không xét ở bước này: $x_{new}$ được kiểm tra va chạm như ở RRT*.
+  \item \textbf{Cơ sở lý thuyết của lấy mẫu:} phép biến đổi $x_{ball}\mapsto x$ là affine, định thức không đổi, nên giữ tính đều. Mọi điểm cải thiện được lời giải đều nằm trong PHS (Bổ đề~\ref{lem:informed}).
+  \item \textbf{Cơ sở lý thuyết của tỉa cây:} vế trái $\|v-x_{start}\|+\|x_{goal}-v\|$ là cận dưới độ dài của mọi đường qua $v$, không phụ thuộc hình dạng hiện tại của cây. Đỉnh có cận dưới lớn hơn $c_{best}$ không bao giờ cải thiện được lời giải. Tuy vậy, $v$ vẫn có thể là tổ tiên của một đỉnh có ích, nên chỉ bỏ $v$ khi mọi con cháu của $v$ cũng nằm ngoài PHS (Alg.~7 trong~\cite{gammell2018}). Hệ quả: cây sau khi tỉa vẫn liên thông, mọi đỉnh trong PHS được giữ, và đường tốt nhất được giữ vì $x_{goal}\in X_{PHS}$.
+
+  Tiêu chuẩn đơn giản hơn là bỏ $v$ khi $cost(v)+\|x_{goal}-v\|>c_{best}$. Nó cũng giữ đường tốt nhất, nhưng $cost(v)$ là chi phí \emph{hiện tại} trong cây và còn giảm nhờ rewire. Tiêu chuẩn này vì vậy có thể bỏ nhầm đỉnh có ích~\cite{gammell2018}. Mục~\ref{sec:ablation} so hai tiêu chuẩn.
+  \item \textbf{Trường hợp biên:}
+  \begin{itemize}
+    \item Chưa có lời giải khi hết ngân sách: trả về chi phí $\infty$ và không có đường; tập informed chưa từng được dùng.
+    \item $c_{best}\approx c_{min}$: bán trục nhỏ tính bằng $\sqrt{\max(c_{best}^2-c_{min}^2,0)}/2$, nên sai số làm tròn không tạo căn của số âm. Lấy mẫu trực tiếp vẫn chạy khi PHS suy biến thành đoạn thẳng.
+    \item Lấy mẫu loại bỏ khi PHS dẹt và nằm chéo: tỉ lệ chấp nhận tiến về 0 và vòng lặp không dừng. Sau 1.000 lần trượt liên tiếp, mã chuyển sang lấy mẫu trực tiếp; phân phối của mẫu không đổi.
+    \item $x_{start}=x_{goal}$: $a_1$ không xác định. PHS là hình cầu nên lấy $C=I$; planner trả về ngay đường có chi phí 0.
+  \end{itemize}
+  \item \textbf{Tham số đã chốt:} lấy mẫu trực tiếp; ngưỡng tỉa 1\% là quy ước của nhóm, vì mỗi lần tỉa phải dựng lại kd-tree tốn $O(n\log n)$. Bán kính $r_n$ giữ như RRT*, tính theo $\lambda(X_{free})$. Bài báo đề xuất tính theo $\lambda(X_{PHS})$ để giảm số láng giềng (công thức 22 trong~\cite{gammell2018}); nhóm không dùng vì nó hội tụ chậm hơn trên các bài toán ở đây (mục~\ref{sec:ablation}). Các tham số khác giống RRT*.
+  \item \textbf{Kiểm chứng và kết quả:} test \texttt{tests/goi\_c/} xác nhận: cùng seed thì lời giải đầu trùng với RRT* ở cùng vòng lặp; mọi mẫu sau đó nằm trong PHS của $c_{best}$ hiện tại; mẫu có phân phối đều; tỉa cây chỉ bỏ đỉnh ngoài PHS; các trường hợp biên ở trên; và bốn bất biến ở mục~\ref{sec:tinh_dung} với bảy cấu hình. Kết quả so với RRT* ở mục~\ref{sec:ket_qua}, ảnh hưởng của từng thành phần ở mục~\ref{sec:ablation}.
 \end{itemize}
 
 \section{BIT* và SORRT* (bản của OMPL)}
 Hai planner này không tự cài, chỉ dùng làm tham chiếu.
 \begin{itemize}
   \item \textbf{BIT*}~\cite{gammell2015} lấy mẫu theo lô trong tập informed và coi các mẫu là một đồ thị hình học ngẫu nhiên ẩn. Các cạnh được xét theo thứ tự ước lượng $g_T(v)+\hat c(v,x)+\hat h(x)$, giống A*. Cạnh chỉ được kiểm tra va chạm khi đến lượt, nên nhiều cạnh vô ích không bao giờ phải kiểm tra.
-  \item \textbf{SORRT*} (Sorted RRT*) là Informed RRT* lấy mẫu theo lô và xử lý mẫu theo thứ tự ước lượng chi phí tăng dần. So SORRT* với Informed RRT* cho thấy riêng việc sắp thứ tự mẫu giúp được bao nhiêu.
+  \item \textbf{SORRT*} (Sorted RRT*)~\cite{gammell2020} là Informed RRT* lấy mẫu theo lô và mở rộng cây về phía mẫu có ước lượng chi phí $\|x-x_{start}\|+\|x_{goal}-x\|$ nhỏ nhất trước. Mỗi mẫu chỉ được thử nối một lần, khác với BIT*. So SORRT* với Informed RRT* cho thấy riêng việc sắp thứ tự mẫu giúp được bao nhiêu.
 \end{itemize}
 
 \section{Cấu trúc dữ liệu}

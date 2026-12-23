@@ -1,0 +1,20 @@
+# Ablation của Informed RRT* với cùng SỐ VÒNG LẶP: đo hiệu quả của mỗi mẫu, tách khỏi tốc độ của máy và của Python.
+# Kết quả chỉ phụ thuộc seed, nên chạy lại ở máy khác vẫn ra cùng chi phí (cùng phiên bản NumPy).
+#   python -m ipp.bench.run configs/ablation_iters.yaml --jobs 4
+name: ablation_iters
+runs: 30
+seed_base: 100
+max_iters: 3000
+budget: 600                  # giây; chỉ để chặn trên, mỗi lần chạy dừng ở max_iters
+problems:
+  - {kind: singlebox, d: [2, 3, 4]}
+  - {kind: clutter2d, seed: 100}
+  - {kind: wallgap2d, w: 0.02}   # đối chứng: tập informed còn phủ 75% miền khi đã đạt c*, lợi ích dự đoán nhỏ
+planners:
+  - {name: "RRT*", cls: rrt_star}
+  - {name: "IRRT* direct", cls: informed_rrt_star, sampler: direct}
+  - {name: "IRRT* rejection", cls: informed_rrt_star, sampler: rejection}
+  - {name: "IRRT* uniform", cls: informed_rrt_star, sampler: uniform}
+  - {name: "IRRT* no-prune", cls: informed_rrt_star, prune: false}
+  - {name: "IRRT* prune-cost", cls: informed_rrt_star, prune_rule: cost}
+  - {name: "IRRT* r-informed", cls: informed_rrt_star, rewire: informed}

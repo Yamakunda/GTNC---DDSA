@@ -1,5 +1,6 @@
-# Ablation và độ nhạy tham số.
-# 30 lần chạy/cấu hình theo quy chuẩn 3.3 của đề.
+# Ablation và độ nhạy tham số, ngân sách theo THỜI GIAN (gồm cả chi phí mỗi vòng lặp).
+# 30 lần chạy/cấu hình theo quy chuẩn 3.3 của đề. Bản cùng SỐ VÒNG LẶP: ablation_iters.yaml.
+# Mốc so sánh: "IRRT* direct" (bản mặc định) cho (a)-(c), "RRT* gamma1.1" (RRT* gốc) cho (d).
 name: ablation
 runs: 30
 seed_base: 100
@@ -12,9 +13,12 @@ planners:
   - {name: "IRRT* direct", cls: informed_rrt_star, sampler: direct}
   - {name: "IRRT* rejection", cls: informed_rrt_star, sampler: rejection}
   - {name: "IRRT* uniform", cls: informed_rrt_star, sampler: uniform}
-  # (b) tỉa cây
+  # (b) tỉa cây: tắt; tiêu chuẩn theo chi phí hiện tại thay cho Alg. 7
   - {name: "IRRT* no-prune", cls: informed_rrt_star, prune: false}
-  # (c) bán kính láng giềng
+  - {name: "IRRT* prune-cost", cls: informed_rrt_star, prune_rule: cost}
+  # (c) bán kính theo tập informed (T-RO 2018, công thức 22)
+  - {name: "IRRT* r-informed", cls: informed_rrt_star, rewire: informed}
+  # (d) bán kính láng giềng của RRT*
   - {name: "RRT* gamma0.5", cls: rrt_star, gamma_factor: 0.5}
   - {name: "RRT* gamma1.1", cls: rrt_star, gamma_factor: 1.1}
   - {name: "RRT* gamma2", cls: rrt_star, gamma_factor: 2.0}

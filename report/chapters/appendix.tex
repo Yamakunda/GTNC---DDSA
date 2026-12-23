@@ -3,7 +3,7 @@ Mã nguồn ở \url{https://github.com/Yamakunda/GTNC---DDSA}. Cần Python 3.1
 \begin{lstlisting}[language=bash,numbers=none]
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,ompl]"
-make test           # 33 passed
+make test           # 101 passed
 make all            # test, thực nghiệm, đồ thị, animation
 \end{lstlisting}
 Ngân sách của mỗi lần chạy tính bằng giây, nên chạy lại cho số liệu lệch nhẹ so với báo cáo. Bản kết quả dùng trong báo cáo được chốt bằng SHA-256 trong \texttt{scripts/results.manifest}; lệnh \texttt{make check-results} đối chiếu với bản này. \todo{commit và tag của bản kết quả đã chốt}
@@ -21,8 +21,9 @@ Goal bias & 2\%; 5\%; 10\% & \texttt{tune} \\
 $\gamma/\gamma^*$ & 0,5; 1,1; 2; 4 & \texttt{ablation}: seed từ 100, 4 bài toán, 30 lần \\
 Tập láng giềng & bán kính; $k$ gần nhất & \texttt{ablation} \\
 Số mũ bán kính & $1/d$; $1/(d+1)$ & \texttt{ablation} \\
-Cách lấy mẫu & trực tiếp; loại bỏ; đều cả miền & \texttt{ablation} \\
-Tỉa cây & bật; tắt & \texttt{ablation} \\
+Cách lấy mẫu & trực tiếp; loại bỏ; đều cả miền & \texttt{ablation}; \texttt{ablation\_iters}: 3.000 vòng, 5 bài toán, 30 lần \\
+Tỉa cây & theo Alg. 7 của~\cite{gammell2018}; theo chi phí hiện tại; tắt & như trên, thêm \texttt{tune\_informed}: seed 0--9, 5 bài toán, 10 lần \\
+Bán kính láng giềng & theo $\lambda(X_{free})$; theo tập informed & như trên \\
 \bottomrule
 \end{tabularx}
 \caption{Không gian tham số đã thử}
