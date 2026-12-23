@@ -9,21 +9,25 @@ Cả hai planner tự cài duy trì bốn bất biến sau mỗi vòng lặp:
   \item \textbf{I3:} mọi cạnh của $T$ không va chạm.
   \item \textbf{I4:} $c_{best}$ không tăng theo thời gian.
 \end{itemize}
-I3 đúng vì mọi cạnh được kiểm tra trước khi thêm. I2 đúng vì mỗi lần đổi cha, mức giảm chi phí được cộng cho cả cây con. I1 và I4 cần lập luận cho bước rewire.
+Lúc đầu cây chỉ có gốc với chi phí 0, nên bốn bất biến đúng. Thêm $x_{new}$ giữ I1 và I2, vì nó là lá mới với đúng một cha và chi phí được tính từ cha đó. I3 đúng vì mọi cạnh được kiểm tra va chạm trước khi đưa vào cây, cả ở ChooseParent lẫn Rewire. Khi đổi cha của $x$, chi phí của $x$ và của mọi con cháu thay đổi cùng một lượng, nên I2 vẫn đúng trong cả cây con. I1 và I4 cần lập luận riêng cho bước rewire.
 
 \begin{proposition}
 \label{prop:rewire}
 Bước rewire không tạo chu trình và không làm tăng chi phí của đỉnh nào.
 \end{proposition}
 \begin{proof}
-Đổi cha của $x$ thành $x_{new}$ chỉ tạo chu trình khi $x$ là tổ tiên của $x_{new}$. Chi phí không giảm dọc theo đường từ gốc, nên khi đó $cost(x)\le cost(x_{new})\le cost(x_{new})+\|x_{new}-x\|$. Điều này trái với điều kiện rewire $cost(x_{new})+\|x_{new}-x\|<cost(x)$. Vậy không có chu trình.
+Đổi cha của $x$ thành $x_{new}$ chỉ tạo chu trình khi $x$ là tổ tiên của $x_{new}$. Chi phí không giảm dọc theo đường từ gốc, nên khi đó $cost(x)\le cost(x_{new})\le cost(x_{new})+\|x_{new}-x\|$. Điều này trái với điều kiện rewire $cost(x_{new})+\|x_{new}-x\|<cost(x)$. Vậy tổ tiên của $x_{new}$ không bao giờ bị đổi cha trong vòng lặp này: đường từ gốc tới $x_{new}$ giữ nguyên, và lập luận trên đúng cho mọi lần đổi cha trong vòng, không chỉ lần đầu.
 
 Trong một vòng lặp, danh sách đỉnh cần rewire được tính trước, nên chi phí của $x$ có thể đã giảm do một tổ tiên $y$ của nó vừa được nối vào $x_{new}$. Khi đó chi phí mới của $x$ là $cost(x_{new})+\|x_{new}-y\|$ cộng độ dài đường $y\to x$ trong cây. Theo bất đẳng thức tam giác, giá trị này không nhỏ hơn $cost(x_{new})+\|x_{new}-x\|$. Vì vậy nối trực tiếp $x$ vào $x_{new}$ vẫn không làm tăng chi phí.
 \end{proof}
 
 Từ Mệnh đề~\ref{prop:rewire}, chi phí của $x_{goal}$ không bao giờ tăng; tỉa cây giữ nguyên đường tốt nhất, nên I4 đúng cho cả hai planner. Thuật toán dừng khi hết ngân sách thời gian hoặc số vòng lặp. Nếu $x_{goal}$ đã nằm trong cây, đường trả về là chuỗi cạnh từ gốc tới $x_{goal}$, hợp lệ theo I1 và I3.
 
-Hàm \texttt{check\_invariants} kiểm tra trực tiếp bốn bất biến trên cây cuối cùng. Mười cấu hình (ba của RRT*, bảy của Informed RRT*) chạy 3.000 vòng trên bài toán P1 đều không vi phạm.
+Mệnh đề này cũng cho thấy vai trò của Rewire. $x_{goal}$ chỉ được thêm vào cây một lần, nên sau lời giải đầu, chi phí của nó chỉ giảm khi chính nó hoặc một tổ tiên được đổi cha. Chỉ Rewire làm việc đó; ChooseParent chọn cha cho đỉnh mới nên chỉ giúp gián tiếp. Tắt Rewire thì lời giải đầu cũng là lời giải cuối, và mục~\ref{sec:scaling} cho thấy đúng như vậy.
+
+Các trường hợp biên không phá vỡ bất biến nào. Mẫu trùng với đỉnh đã có, hoặc không nối được vào cây, thì vòng lặp bị bỏ qua. Nếu $x_{start}=x_{goal}$, planner trả về ngay đường có chi phí 0. Nếu hết ngân sách mà chưa tới đích, planner báo không có đường, với chi phí $\infty$.
+
+Hàm \texttt{check\_invariants} kiểm tra trực tiếp bốn bất biến trên cây cuối cùng. Mười ba cấu hình (sáu của RRT*, bảy của Informed RRT*) chạy 3.000 vòng trên bài toán P1 đều không vi phạm.
 
 \section{Đảm bảo: đầy đủ theo xác suất và tối ưu tiệm cận}
 \label{sec:pc_ao}
@@ -129,7 +133,7 @@ Tỉ lệ chấp nhận đo được lệch nhiều nhất 0,0014 so với công
 
 \section{Độ phức tạp}
 \label{sec:do_phuc_tap}
-Ký hiệu $k$ là số láng giềng trong bán kính $r_n$ và $m$ là số hộp vật cản. Bảng~\ref{tab:do_phuc_tap} liệt kê chi phí của một vòng lặp khi cây có $n$ đỉnh.
+Mục này trả lời câu hỏi: khi cây lớn dần, mỗi vòng lặp đắt lên bao nhiêu? Vòng lặp càng rẻ thì trong cùng một ngân sách, planner lấy được càng nhiều mẫu và lời giải càng tốt. Bảng~\ref{tab:do_phuc_tap} liệt kê chi phí từng bước khi cây có $n$ đỉnh, với $k$ là số láng giềng trong bán kính $r_n$ và $m$ là số hộp vật cản. Phần còn lại giải thích các dòng quan trọng nhất.
 
 \begin{table}[H]
 \centering\small
@@ -139,10 +143,11 @@ Ký hiệu $k$ là số láng giềng trong bán kính $r_n$ và $m$ là số h�
 \textbf{Bước} & \textbf{Chi phí} & \textbf{Ghi chú} \\
 \midrule
 Lấy mẫu đều / trong PHS & $O(d)$ / $O(d^2)$ & PHS cần một phép nhân ma trận $d\times d$ \\
-Láng giềng gần nhất & $O(\log n)$ kỳ vọng, $O(dn)$ xấu nhất & Kd-tree, $d$ cố định \\
-Láng giềng trong bán kính & $O(dn^{1-1/d}+dk)$ xấu nhất & Kd-tree cân bằng \\
+Láng giềng gần nhất & $O(\log n)$ kỳ vọng, $O(dn)$ xấu nhất & Kd-tree, $d$ cố định, điểm ngẫu nhiên~\cite{friedman1977} \\
+Láng giềng trong bán kính & $O(dn^{1-1/d}+dk_{box})$ xấu nhất & Kd-tree cân bằng~\cite{lee1977}; $k_{box}$ là số điểm trong hộp bao của hình cầu \\
+Thêm điểm vào kd-tree & $O(\log n)$ kỳ vọng, $O(n)$ xấu nhất & Đi từ gốc xuống một lá \\
 Kiểm tra một trạng thái, một cạnh & $O(md)$ & Slab test với $m$ hộp \\
-ChooseParent và Rewire & $O(k\log k + kmd)$ & Tối đa $2k$ lần kiểm tra cạnh \\
+ChooseParent và Rewire & $O(k\log k + kmd)$ & Tối đa $k+1$ lần kiểm tra cạnh (Bổ đề~\ref{lem:kiem_tra_canh}) \\
 Lan truyền chi phí & $O(n)$ xấu nhất & Kích thước các cây con bị đổi cha \\
 \bottomrule
 \end{tabularx}
@@ -150,12 +155,38 @@ Lan truyền chi phí & $O(n)$ xấu nhất & Kích thước các cây con bị 
 \label{tab:do_phuc_tap}
 \end{table}
 
-\textbf{Số láng giềng.} Nếu các đỉnh phân bố đều trong $X_{free}$, số láng giềng kỳ vọng (bỏ qua biên và vật cản) là
+\subsection{Số láng giềng}
+Bán kính $r_n$ co lại khi cây dày lên, vừa đủ để số láng giềng hầu như không tăng. Nếu các đỉnh phân bố đều trong $X_{free}$ và bỏ qua ảnh hưởng của biên, số láng giềng kỳ vọng là
 \[ \mathbb{E}[k]\approx n\,\frac{\zeta_d r_n^d}{\lambda(X_{free})}=\left(\frac{\gamma}{\gamma^*}\right)^d 2\left(1+\tfrac1d\right)\log n. \]
-Với $\gamma=1{,}1\gamma^*$ và $n=10^4$, giá trị này khoảng 33 ở $d=2$ và 34 ở $d=4$. Vậy $k=O(\log n)$. Với Informed RRT*, đỉnh dồn vào tập informed nên $k$ lớn hơn, tối đa theo hệ số $\lambda(X_{free})/\lambda(X_{PHS})$. Hệ số này bị chặn vì $c_{best}\ge c^*>c_{min}$ khi có vật cản chắn, nên bậc $\log n$ không đổi.
+Vậy $k=O(\log n)$: cây lớn gấp đôi thì mỗi đỉnh mới chỉ có thêm hai, ba láng giềng. Nhờ đó RRT* có thể xét lại các kết nối ở mọi vòng lặp mà không chậm hẳn đi khi cây lớn.
 
-\textbf{Tổng thời gian.} Với $d$ và $m$ cố định, nếu bỏ qua phần lan truyền chi phí và giả thiết truy vấn kd-tree tốn $O(\log n)$ kỳ vọng, $N$ vòng lặp tốn $O(N\log N)$. Dùng brute force, mỗi truy vấn tốn $O(n)$ và tổng là $O(N^2)$. Trên đồ thị log--log, hai trường hợp ứng với độ dốc gần 1 và gần 2 khi $N$ đủ lớn; mục~\ref{sec:scaling} đối chiếu với số đo. Phần lan truyền có cận xấu nhất $O(n)$ mỗi vòng, nên không nằm trong cận $O(N\log N)$ nói trên.
+Với Informed RRT*, các đỉnh dồn vào tập informed nên $k$ lớn hơn, nhiều nhất $\lambda(X_{free})/\lambda(X_{PHS})$ lần. Khi có vật cản chắn giữa hai điểm, $c_{best}\ge c^*>c_{min}$ nên hệ số này bị chặn và bậc $\log n$ không đổi.
 
-\textbf{Tỉa cây.} Mỗi lần tỉa dựng lại kd-tree tốn $O(n\log n)$. Vì chỉ tỉa khi $c_{best}$ giảm từ 1\%, số lần tỉa tối đa là $1+\log(c_1/c^*)/\log(1/0{,}99)$ với $c_1$ là chi phí lời giải đầu, không phụ thuộc $n$. Ví dụ, nếu lời giải đầu dài gấp đôi tối ưu thì có tối đa 69 lần tỉa.
+\subsection{Tìm láng giềng bằng kd-tree}
+Kd-tree bỏ qua cả một nhánh khi biết chắc nhánh đó không chứa đáp án. Tìm đỉnh gần nhất vì vậy tốn $O(\log n)$ kỳ vọng, thay vì $O(n)$ khi so với từng đỉnh.
 
-\textbf{Bộ nhớ.} Cây, kd-tree và danh sách con đều tốn $O(nd)$.
+Truy vấn bán kính đắt hơn, vì kd-tree chỉ biết cắt theo từng chiều: nó duyệt \emph{hộp} bao quanh hình cầu chứ không phải chính hình cầu, nên cận của Lee và Wong~\cite{lee1977} cho truy vấn hộp áp dụng trực tiếp. Hộp này lớn hơn hình cầu $2^d/\zeta_d$ lần, và tỉ số đó tăng nhanh theo $d$. Số chiều càng cao, kd-tree càng phải xem nhiều điểm thừa và càng mất lợi thế.
+
+\subsection{Số lần kiểm tra va chạm}
+Kiểm tra một cạnh phải xét mọi vật cản, nên đây là phép đắt nhất khi bản đồ phức tạp. ChooseParent và Rewire cùng làm việc trên các cạnh từ $x_{new}$ tới láng giềng, nhưng không bao giờ kiểm tra cùng một cạnh.
+
+\begin{lemma}
+\label{lem:kiem_tra_canh}
+Trong một vòng lặp của RRT*, mỗi cạnh giữa $x_{new}$ và một đỉnh của $X_{near}$ được kiểm tra va chạm tối đa một lần. Số lần kiểm tra cạnh vì vậy không vượt quá $|X_{near}|\le k+1$.
+\end{lemma}
+\begin{proof}
+ChooseParent thử các đỉnh theo $cost(x)+\|x-x_{new}\|$ tăng dần và dừng ở đỉnh được chọn làm cha. Mọi đỉnh $x$ đã thử vì vậy có $cost(x)\le cost(x_{new})$. Ngược lại, Rewire chỉ kiểm tra cạnh tới $x$ khi $cost(x_{new})+\|x_{new}-x\|<cost(x)$, tức $cost(x)>cost(x_{new})$. Hai tập đỉnh này rời nhau. Cộng 1 vì $x_{nearest}$ luôn thuộc $X_{near}$ dù có thể nằm ngoài bán kính $r_n$.
+\end{proof}
+
+Bản cài nhờ vậy không cần lưu lại kết quả kiểm tra giữa hai bước. Một test theo dõi mọi cạnh trong lúc chạy cũng không thấy cạnh nào bị kiểm tra lặp lại trong cùng một vòng.
+
+\subsection{Tổng thời gian và bộ nhớ}
+Coi $d$, $m$ cố định và mỗi truy vấn kd-tree tốn $O(\log n)$ kỳ vọng, $N$ vòng lặp tốn $O(N\log N)$. Nếu so với từng đỉnh, tổng thời gian là $O(N^2)$. Đây là lý do cần kd-tree, và là dự đoán mà mục~\ref{sec:scaling} kiểm tra bằng số đo.
+
+Ước lượng trên bỏ qua hai việc không xảy ra đều đặn ở mỗi vòng:
+\begin{itemize}
+  \item \textbf{Lan truyền chi phí:} một lần rewire có thể phải cập nhật cả cây, tức $O(n)$ ở trường hợp xấu nhất. Trên thực tế, trung bình mỗi vòng chỉ cập nhật vài đỉnh (Bảng~\ref{tab:lang_gieng}).
+  \item \textbf{Tỉa cây:} mỗi lần tỉa, Informed RRT* dựng lại kd-tree với chi phí $O(n\log n)$. Vì chỉ tỉa khi $c_{best}$ giảm ít nhất 1\%, số lần tỉa không vượt quá $1+\log(c_1/c^*)/\log(1/0{,}99)$ với $c_1$ là chi phí lời giải đầu, và không phụ thuộc $n$.
+\end{itemize}
+
+Bộ nhớ là $O(nd)$, tuyến tính theo số đỉnh: mỗi đỉnh chỉ cần lưu tọa độ, cha, chi phí và danh sách con.
