@@ -49,3 +49,48 @@ def test_depth_is_logarithmic_for_random_insertion():
     for p in rng.random((20000, 2)):
         kd.add(p)
     assert kd.max_depth <= 3 * np.log2(20000 / 16)
+
+
+def test_nearly_equal_coordinates_do_not_recurse_forever():
+    """Hai giá trị cách nhau 1 ulp: (min + max) / 2 làm tròn về min, từng làm rebuild() đệ quy vô hạn."""
+    a, b = 1.0, np.nextafter(1.0, 2.0)
+    P = np.array([[a]] * 12 + [[b]] * 8)
+    kd = KDTree(1, leaf_size=4)
+    kd.rebuild(P)
+    assert sorted(kd.radius(np.array([a]), 1.0).tolist()) == list(range(20))
+    assert kd.max_depth == 1                                       # tách đúng thành hai nhóm trùng nhau
+    kd, bf = build(P, 1)
+    assert set(kd.radius(np.array([b]), 0.0).tolist()) == set(bf.radius(np.array([b]), 0.0).tolist())
+
+
+def test_all_points_identical():
+    kd, bf = build(np.full((100, 3), 0.5), 3)
+    assert len(kd.radius(np.full(3, 0.5), 0.0)) == len(bf.radius(np.full(3, 0.5), 0.0)) == 100
+    assert kd.max_depth == 0
+
+
+def test_knn_edge_cases():
+    kd, bf = build(np.random.default_rng(4).random((10, 2)), 2)
+    q = np.array([0.5, 0.5])
+    assert len(kd.knn(q, 0)) == len(bf.knn(q, 0)) == 0
+    assert kd.knn(q, 99).tolist() == bf.knn(q, 99).tolist()         # k > n: trả cả n điểm, gần trước
+
+
+def test_sorted_insertion_degenerates_and_rebuild_fixes_it():
+    """Chèn theo thứ tự tăng dần là trường hợp xấu: độ sâu tuyến tính. rebuild() đưa về O(log n)."""
+    n = 8000
+    P = np.column_stack([np.arange(n) / n, np.full(n, 0.5)])
+    kd, _ = build(P, 2, leaf=16)
+    assert kd.max_depth > n / 32
+    kd.rebuild(P)
+    assert kd.max_depth <= np.ceil(np.log2(n / 16)) + 1
+
+
+def test_nearest_scans_far_fewer_points_than_bruteforce():
+    n, rng = 20000, np.random.default_rng(5)
+    kd = KDTree(2)
+    kd.rebuild(rng.random((n, 2)))
+    kd.scanned = 0
+    for q in rng.random((200, 2)):
+        kd.nearest(q)
+    assert kd.scanned / 200 < 0.02 * n

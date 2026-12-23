@@ -2,13 +2,16 @@
 
 Thiết kế (giải thích trong báo cáo, mục 3.5 và 4.4):
 - Mỗi lá giữ tối đa `leaf_size` chỉ số điểm (mảng NumPy). Khoảng cách trong lá tính một lần bằng NumPy,
-  nên hằng số trong Python nhỏ hơn nhiều so với kd-tree mỗi nút một điểm.
+  nên hằng số trong Python nhỏ hơn nhiều so với kd-tree mỗi nút một điểm. Lá 64 điểm được chọn bằng số đo
+  (`leaf_study` trong analysis/scaling.py). Cỡ lá chỉ đổi thời gian, không đổi kết quả truy vấn.
 - add(): đi từ gốc xuống lá theo (dim, split) -> O(độ sâu); khi lá đầy thì tách theo
   chiều trải rộng nhất tại trung vị. Với điểm chèn theo thứ tự ngẫu nhiên (như RRT*), độ sâu
   kỳ vọng O(log n). Nếu chèn theo thứ tự xấu, cây mất cân bằng -> gọi rebuild() (O(n log n)).
 - nearest(), knn(): duyệt nhánh-và-cận, cắt nhánh khi cận dưới (khoảng cách tới siêu phẳng chia)
   >= khoảng cách tốt nhất hiện tại. Kỳ vọng O(log n) khi d nhỏ; xấu đi nhanh khi d lớn.
-- radius(r): trả mọi điểm trong hình cầu bán kính r. Worst-case O(d n^(1-1/d) + k) với cây cân bằng.
+- radius(r): trả mọi điểm trong hình cầu bán kính r. Nhánh được cắt theo HỘP bao cạnh 2r của hình cầu, nên với cây
+  cân bằng chi phí là O(d n^(1-1/d) + d k_box), k_box là số điểm trong hộp bao (k_box ~ k 2^d / zeta_d nếu điểm đều).
+- `scanned` đếm số điểm đã tính khoảng cách: thước đo không phụ thuộc máy và ngôn ngữ.
 """
 from __future__ import annotations
 
@@ -31,13 +34,14 @@ class _Node:
 
 
 class KDTree:
-    def __init__(self, d: int, leaf_size: int = 16, capacity: int = 1024):
+    def __init__(self, d: int, leaf_size: int = 64, capacity: int = 1024):
         self.d = d
         self.leaf_size = leaf_size
         self.pts = np.empty((capacity, d))
         self.n = 0
         self.root = _Node()
         self.max_depth = 0
+        self.scanned = 0
 
     def __len__(self) -> int:
         return self.n
@@ -64,8 +68,9 @@ class KDTree:
             return None
         vals = P[:, dim]
         split = float(np.median(vals))
-        if not (vals < split).any():            # trung vị trùng giá trị nhỏ nhất
-            split = float((vals.min() + vals.max()) / 2)
+        lo = vals.min()
+        if split <= lo:                         # trung vị trùng giá trị nhỏ nhất: lấy giá trị kế tiếp
+            split = float(vals[vals > lo].min())    # (min + max) / 2 có thể làm tròn về min -> nhánh trái rỗng
         mask = vals < split
         idx = np.asarray(idx, dtype=np.int64)
         return dim, split, idx[mask], idx[~mask]
@@ -106,6 +111,7 @@ class KDTree:
         return node
 
     def _leaf_d2(self, idx, x):
+        self.scanned += len(idx)
         diff = self.pts[idx] - x
         return np.einsum("ij,ij->i", diff, diff)
 
@@ -157,6 +163,8 @@ class KDTree:
 
     def knn(self, x, k: int) -> np.ndarray:
         k = min(k, self.n)
+        if k <= 0:
+            return np.zeros(0, dtype=np.int64)
         heap: list[tuple[float, int]] = []        # max-heap theo khoảng cách: lưu (-d2, i)
         stack = [(self.root, 0.0)]
         while stack:

@@ -17,6 +17,9 @@ Bất biến (kiểm tra bằng check_invariants, dùng trong unit test):
   I2  cost(v) = cost(parent(v)) + ||parent(v) - v|| với mọi v
   I3  mọi cạnh trong cây không va chạm
   I4  c_best không tăng theo thời gian
+
+Mỗi vòng kiểm tra tối đa |X_near| cạnh. ChooseParent chỉ thử những x có cost(x) + ||x - x_new|| <= cost(x_new), tức
+cost(x) <= cost(x_new); Rewire chỉ thử những x có cost(x) > cost(x_new). Hai tập rời nhau, không cạnh nào thử hai lần.
 """
 from __future__ import annotations
 
@@ -35,14 +38,18 @@ class RRTStar(Planner):
 
     def __init__(self, eta: float | None = None, eta_frac: float = 0.2, gamma_factor: float = 1.1,
                  neighbors: str = "rdisc", exponent: str = "d", goal_bias: float = 0.05,
-                 nn: str = "kdtree", profile: bool = False, label: str | None = None):
+                 nn: str = "kdtree", profile: bool = False, label: str | None = None,
+                 choose_parent: bool = True, rewiring: bool = True):
         """
         eta           : bước steer tối đa; mặc định eta_frac * đường chéo miền (giống OMPL: 0.2)
         gamma_factor  : gamma = gamma_factor * gamma*  (gamma* theo Karaman & Frazzoli); <1 có thể mất AO
         neighbors     : "rdisc" (bán kính r_n) hoặc "knn" (k_n = k_RRT* log n)
         exponent      : "d" -> (log n / n)^(1/d) như bài gốc; "d+1" -> (log n / n)^(1/(d+1)) theo Solovey et al. 2020
         nn            : "kdtree" hoặc "brute" (dùng cho thí nghiệm log-log)
-        profile       : đo thời gian từng phần (sampling / nearest-neighbour / collision / phần còn lại)
+        profile       : đo thời gian từng phần (sampling / nearest-neighbour / collision / phần còn lại);
+                        nearest-neighbour gồm truy vấn và thêm điểm vào kd-tree
+        choose_parent : False -> luôn nối với đỉnh gần nhất như RRT
+        rewiring      : False -> không đổi cha. Tắt cả hai thì thuật toán là RRT (dùng để đo từng bước giúp bao nhiêu)
         """
         self.eta_param = eta
         self.eta_frac = eta_frac
@@ -52,6 +59,8 @@ class RRTStar(Planner):
         self.goal_bias = goal_bias
         self.nn_kind = nn
         self.profile = profile
+        self.choose_parent = choose_parent
+        self.rewiring = rewiring
         if label:
             self.name = label
 
@@ -78,6 +87,7 @@ class RRTStar(Planner):
         self.nn = make_nn(self.nn_kind, d)
         self.goal_idx = -1
         self.cost_history: list[float] = []
+        self.t_insert = 0.0                  # thời gian thêm điểm vào cấu trúc láng giềng
         self._add_node(self.start, -1, 0.0)
 
     def _add_node(self, x, parent: int, c: float) -> int:
@@ -95,7 +105,9 @@ class RRTStar(Planner):
         if parent >= 0:
             self.children[parent].append(i)
         self.n += 1
+        t = time.perf_counter()
         j = self.nn.add(x)
+        self.t_insert += time.perf_counter() - t
         assert j == i
         return i
 
@@ -133,6 +145,10 @@ class RRTStar(Planner):
 
     def solve(self, problem, time_budget: float, seed: int, max_iters: int | None = None,
               record_every: float = 0.05, snapshot_every: int = 0) -> PlanResult:
+        if np.array_equal(problem.start, problem.goal):      # đường một điểm, chi phí 0
+            path = np.array([problem.start, problem.goal], dtype=float)
+            return PlanResult(self.name, problem.name, seed, [Event(0.0, 0, 1, 0.0, 0, 0)], path, 0.0, 0.0, 0.0,
+                              n_nodes=1, path_valid=problem.path_valid(path))
         rng = np.random.default_rng(seed)
         self._setup(problem)
         W = self.W
@@ -173,7 +189,7 @@ class RRTStar(Planner):
             through = self.cost[near] + dists
             parent, c_new = -1, np.inf
             # ChooseParent
-            for j in np.argsort(through):
+            for j in (np.argsort(through) if self.choose_parent else np.flatnonzero(near == i_near)):
                 if W.segment_valid(self.X[near[j]], x_new):
                     parent, c_new = int(near[j]), float(through[j])
                     break
@@ -183,7 +199,7 @@ class RRTStar(Planner):
             if self.goal_idx < 0 and np.linalg.norm(x_new - self.goal) < 1e-12:
                 self.goal_idx = new
             # Rewire
-            improve = (c_new + dists) < self.cost[near] - 1e-12
+            improve = (c_new + dists) < self.cost[near] - 1e-12 if self.rewiring else np.zeros(len(near), bool)
             for j in np.flatnonzero(improve):
                 i = int(near[j])
                 if i == parent or i == 0:
@@ -214,9 +230,10 @@ class RRTStar(Planner):
         res.cost_final = self.c_best
         res.path = self.extract_path()
         res.path_valid = problem.path_valid(res.path) if res.path is not None else None
-        total_prof = prof["sample"] + prof["nn"] + W.counters.cc_time
+        t_nn = prof["nn"] + self.t_insert
+        total_prof = prof["sample"] + t_nn + W.counters.cc_time
         res.extra.update({
-            "t_sample": prof["sample"], "t_nn": prof["nn"], "t_cc": W.counters.cc_time,
+            "t_sample": prof["sample"], "t_nn": t_nn, "t_cc": W.counters.cc_time,
             "t_other": max(wall - total_prof, 0.0) if self.profile else np.nan,
             "gamma": self.gamma, "eta": self.eta,
         })
