@@ -17,6 +17,7 @@ Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **
 - `make tune`: 250 lần chạy, không giá trị `eta_frac` hay `goal_bias` nào tốt hơn mặc định có ý nghĩa thống kê (p sau Holm nhỏ nhất của chi phí cuối là 0,12).
 - c*: P1 (seed 100) 1,3098; P2 (w = 0,02) 1,4482; bẫy chữ U 0,9384; P3 (mọi d) 0,9602.
 - `results/main` (bản tạm): 900 lần chạy trong 24 phút với 4 tiến trình trên Apple M5 (4 lõi nhanh + 6 lõi tiết kiệm điện), RAM 24 GB. Tất cả đều tìm được đường, 100% đường đi hợp lệ, không có chi phí nào nhỏ hơn c\*.
+- Số của Informed RRT\* tự cài trong bản tạm chạy với cách tỉa cây cũ (theo chi phí hiện tại). Gói C đã đổi mặc định sang Alg. 7 của T-RO 2018, nên các số này không còn ứng với mã hiện tại; bản chốt sẽ chạy bằng mã mới. Tập chỉnh `tune` chỉ gồm RRT\* nên không bị ảnh hưởng.
 - Gap median ở P3, d = 4 sau 15 s (bản tạm): Informed RRT\* tự cài 1,95%, Informed RRT\* (OMPL) 2,18%, BIT\* (OMPL) 8,13%, RRT\* 8,54%.
 - Bộ nhớ tăng thêm khi giải P3, d = 4 (median, bản tạm): RRT\* 31,8 MB, Informed RRT\* 11,8 MB, RRT-Connect (OMPL) 0,75 MB. Số bộ nhớ của P1 trong bản tạm bị thấp hơn thật, vì tiến trình con còn tính lại c\*; mã đã sửa, bản chốt sẽ đúng.
 - Mở rộng: <BIT\*, SORRT\* so với Informed RRT\* tự cài>.

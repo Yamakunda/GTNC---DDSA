@@ -3,7 +3,8 @@
 ```
 results/
 ├── main/        # thực nghiệm chính (make main)
-├── ablation/    # make ablation
+├── ablation/    # make ablation: cùng thời gian
+├── ablation_iters/  # make ablation: cùng số vòng lặp
 ├── extension/   # make extension
 ├── tune/ smoke/ # chỉnh tham số, chạy thử: không dùng cho báo cáo
 ├── scaling/     # CSV và hình log–log, profiling (make scaling)
@@ -42,7 +43,7 @@ Mỗi lần chạy dừng theo ngân sách tính bằng giây, nên số vòng l
 ```bash
 caffeinate -i make main JOBS=<số lõi nhanh>   # Linux bỏ caffeinate -i
 make check-results DIRS=results/main          # phải đạt
-make manifest                                 # ghi scripts/results.manifest từ main, ablation, extension
+make manifest                                 # ghi scripts/results.manifest từ main, ablation, ablation_iters, extension
 git add scripts/results.manifest
 git commit -m "goi-a: chốt kết quả main"
 ```

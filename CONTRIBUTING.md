@@ -11,7 +11,7 @@ Mỗi người tự nhận một gói (ghi tên vào bảng dưới trong buổi
 | A – Nền tảng, tích hợp, tái lập, mở rộng | | `src/ipp/geometry/` · `src/ipp/problems/` · `src/ipp/planners/base.py` · `src/ipp/planners/ompl_bridge.py` · `src/ipp/bench/` · `configs/main.yaml`, `smoke.yaml`, `tune.yaml`, `extension.yaml` · `tests/goi_a/` | [goi/A](goi/A/README.md) |
 | B – RRT\* và kd-tree | | `src/ipp/spatial/` · `src/ipp/planners/rrt_star.py` · `src/ipp/analysis/scaling.py` · `tests/goi_b/` | [goi/B](goi/B/README.md) |
 | C – Informed RRT\* và lý thuyết | Nguyễn Lê Thành Đạt (2670267) | `src/ipp/sampling/` · `src/ipp/planners/informed_rrt_star.py` · `src/ipp/analysis/phs_check.py`, `ablation.py` · `src/ipp/viz/` · `configs/ablation.yaml`, `ablation_iters.yaml`, `tune_informed.yaml` · `tests/goi_c/` | [goi/C](goi/C/README.md) |
-| D – Thực nghiệm, thống kê | | `src/ipp/reference/` · `src/ipp/analysis/stats.py`, `make_figures.py` · `tests/goi_d/` | [goi/D](goi/D/README.md) |
+| D – Thực nghiệm, thống kê | Nguyễn Duy (2670274) | `src/ipp/reference/` · `src/ipp/analysis/stats.py`, `make_figures.py` · `tests/goi_d/` | [goi/D](goi/D/README.md) |
 
 **Phần dùng chung** gồm `pyproject.toml`, `Makefile`, `.github/`, `src/ipp/planners/__init__.py`, `report/main.tex`. Gói A phụ trách phần này. Ai cần sửa thì vẫn được sửa, nhưng mở PR riêng và ghi rõ lý do, vì thay đổi ở đây ảnh hưởng cả nhóm.
 

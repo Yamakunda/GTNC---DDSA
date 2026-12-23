@@ -81,7 +81,7 @@ Dùng cách này thì bảng và đồ thị sẽ giống số liệu trong báo
 |---|---|---|---|
 | `make tune JOBS=4` | Chỉnh tham số trên seed 0–9, tách khỏi tập báo cáo | `results/tune/` | 5 phút |
 | `make main JOBS=4` | Thực nghiệm chính: 9 bài toán × 5 planner × 50 lần | `results/main/` | 70 phút |
-| `make ablation JOBS=4` | Cách lấy mẫu, tỉa cây, γ, số mũ bán kính | `results/ablation/` | 30 phút |
+| `make ablation JOBS=4` | Cách lấy mẫu, tỉa cây, bán kính; cùng thời gian và cùng số vòng lặp | `results/ablation/`, `results/ablation_iters/` | 45 phút |
 | `make extension JOBS=4` | BIT\*, SORRT\*, RRT\* của OMPL so với bản tự cài | `results/extension/` | 15 phút |
 | `make scaling` | Log–log kd-tree và brute force, profiling | `results/scaling/` | 10 phút |
 | `make phs` | Kiểm chứng công thức xác suất của tập informed | `results/phs/` | 1 phút |

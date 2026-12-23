@@ -10,7 +10,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
   - Nguyễn Lê Thành Đạt 2670267
   - Nguyễn Trường Sơn 2670360
   - Nguyễn Hoàng Ân 2670247
-- **Chưa gán người cho gói.** Mỗi người tự chọn một gói A–D. Không tự ý điền tên vào bảng.
+- Gói C: Nguyễn Lê Thành Đạt. Gói D: Nguyễn Duy. Gói A, B chưa ghi tên; không tự ý điền tên vào bảng.
 - Repo: https://github.com/Yamakunda/GTNC---DDSA.git, nhánh `main`.
 - Kế hoạch đầy đủ (Claude Docs, chỉ xem trên claude.ai):
   - Bản đầy đủ: https://claude.ai/artifact/B6NxfCeL9GFh2AGSnCLzvv
@@ -81,7 +81,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
   - đủ 9 × 5 × 50 = 2.250 dòng
   - mọi đường đi đều `path_valid`
 - [ ] Chạy song song hoặc sau đó:
-  - `make ablation`
+  - `make ablation` (gồm `ablation` và `ablation_iters`). Nếu dùng kết quả gói C đã chạy trên máy khác thì chép `results/ablation` và `results/ablation_iters` của gói C vào `04_Ket_qua_chia_se/` rồi về `results/` trước khi `make manifest`.
   - `make extension` (gói A, có thể bỏ nếu trễ)
   - `make scaling`
   - `make phs`

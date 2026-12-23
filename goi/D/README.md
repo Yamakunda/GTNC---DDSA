@@ -1,4 +1,4 @@
-# Gói D · Thực nghiệm, thống kê – <người nhận>
+# Gói D · Thực nghiệm, thống kê – Nguyễn Duy (2670274)
 
 | Phần | Việc | Câu hỏi trả lời |
 |---|---|---|

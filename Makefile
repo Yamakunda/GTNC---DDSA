@@ -27,8 +27,9 @@ tune:             ## tập chỉnh tham số (seed 0-9)
 main:             ## thực nghiệm chính 50 lần/planner - ngày 3
 	$(PY) -m ipp.bench.run configs/main.yaml --jobs $(JOBS)
 
-ablation:         ## cách lấy mẫu, tỉa cây, bán kính (gói C)
+ablation:         ## cách lấy mẫu, tỉa cây, bán kính (gói C): cùng thời gian và cùng số vòng lặp
 	$(PY) -m ipp.bench.run configs/ablation.yaml --jobs $(JOBS)
+	$(PY) -m ipp.bench.run configs/ablation_iters.yaml --jobs $(JOBS)
 
 extension:        ## BIT*, SORRT*, RRT* của OMPL (gói A)
 	$(PY) -m ipp.bench.run configs/extension.yaml --jobs $(JOBS)
@@ -43,12 +44,13 @@ check-results:    ## kiểm tra results/: đủ lần chạy, đường đi hợ
 	$(PY) -m ipp.bench.check $(DIRS)
 
 manifest:         ## (gói A, sau khi chốt kết quả ngày 3) ghi scripts/results.manifest rồi commit file đó
-	$(PY) -m ipp.bench.check --write results/main $(wildcard results/ablation) $(wildcard results/extension)
+	$(PY) -m ipp.bench.check --write results/main $(wildcard results/ablation) $(wildcard results/ablation_iters) \
+	  $(wildcard results/extension)
 
 figures:          ## bảng + đồ thị cho chương 5 (kiểm tra results/main trước)
 	$(PY) -m ipp.bench.check results/main
 	$(PY) -m ipp.analysis.make_figures results/main
-	-$(PY) -m ipp.analysis.make_figures results/ablation
+	-$(PY) -m ipp.analysis.ablation $(wildcard results/ablation) $(wildcard results/ablation_iters)
 	-$(PY) -m ipp.analysis.make_figures results/extension
 
 anim:             ## animation cho video
