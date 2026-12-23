@@ -14,7 +14,7 @@ make figures                            # figures/main, figures/extension
 | Bước | Hiện gì | Nói gì |
 |---|---|---|
 | 1 | Thiết lập | 9 bài toán × 5 planner × 50 lần, ngân sách 5 s / 15 s, seed tách chỉnh / báo cáo |
-| 2 | `cost_time_*.pdf` | Median + CI 95%, success rate theo thời gian |
+| 2 | `cost_time_*.pdf`, `cost_checks_*.pdf` | Median + CI 95%, success rate theo thời gian; cùng số lần kiểm tra cạnh thì Python và C++ so được với nhau |
 | 3 | `summary.tex`, `tests_cost.csv` | Chỉ nói "A tốt hơn B" khi có ý nghĩa sau Holm, kèm A12 |
 | 4 | `within5_vs_d.pdf` | Lợi ích của informed sampling tăng theo d |
 | 5 | Mở rộng | BIT\*, SORRT\* của OMPL so với bản tự cài (số từ [goi/A](../A/README.md)) |
