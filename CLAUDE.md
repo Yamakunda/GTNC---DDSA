@@ -28,7 +28,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - `results/README.md`: các file kết quả, vì sao dùng chung một bản, cách chốt manifest.
 - `scripts/results.manifest` (có sau ngày 3): SHA-256 của bản kết quả đã chốt. `make check-results` kiểm tra kết quả đủ, hợp lệ và đúng bản đó.
 - `report/`: XeLaTeX theo mẫu HCMUT. **Văn phong viết theo mục "Văn phong" trong `report/README.md`**. `report/README.md` ghi gói nào viết mục nào. Chỗ còn thiếu đánh dấu `\todo{}`. Hình chèn bằng `\hinh{file.pdf}`: lệnh này tự tìm trong `../figures/*` và hiện khung TODO nếu chưa có hình.
-- Mã ở `src/ipp/`. Test ở `tests/goi_<x>/` (33 test), chạy riêng một gói bằng `make test GOI=<x>`.
+- Mã ở `src/ipp/`. Test ở `tests/goi_<x>/` (136 test), chạy riêng một gói bằng `make test GOI=<x>`.
 
 ## 3. Lưu ý kỹ thuật (đã gặp, đừng lặp lại)
 
@@ -59,7 +59,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - [ ] Người dùng tự `git push origin main`.
 - [ ] Dựng môi trường:
   - `python3.12 -m venv .venv && source .venv/bin/activate && pip install -e ".[dev,ompl]"`
-  - `make test` → 33 passed
+  - `make test` → 136 passed
   - `make smoke JOBS=4` → mở `figures/smoke/cost_time_P3_box_d4.png` kiểm tra.
 - [ ] Bật branch protection cho `main` (GitHub → Settings → Branches). Việc này người dùng tự làm.
 - [x] Nhóm chọn gói. Đã điền tên vào:

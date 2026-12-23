@@ -31,7 +31,7 @@ Phân tích: results/<tên>/ + c* (reference/) ─► check.py ─► stats.py �
 | OMPL | 2.0.3 (bản pip) | Planner tham chiếu viết bằng C++ |
 | pandas + pyarrow | theo `pyproject.toml` | Lưu kết quả dạng parquet |
 | matplotlib | theo `pyproject.toml` | Đồ thị, animation |
-| pytest + hypothesis | theo `pyproject.toml` | 33 test |
+| pytest + hypothesis | theo `pyproject.toml` | 136 test |
 
 ## 1. Chuẩn bị
 
@@ -55,7 +55,7 @@ Các lệnh bên dưới đều chạy ở thư mục gốc repo, với `.venv` 
 ## 2. Kiểm tra cài đặt
 
 ```bash
-make test            # 33 passed
+make test            # 136 passed
 make smoke JOBS=4    # chạy thử cả pipeline với 3 lần/planner, khoảng 1 phút
 ```
 

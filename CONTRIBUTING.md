@@ -26,7 +26,7 @@ git clone https://github.com/Yamakunda/GTNC---DDSA.git
 cd GTNC---DDSA
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,ompl]"
-make test          # phải ra 33 passed
+make test          # phải ra 136 passed
 make smoke JOBS=4  # ~1 phút, sinh figures/smoke/*.png
 ```
 
