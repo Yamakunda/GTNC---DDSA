@@ -20,6 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 ompl = ["ompl>=2.0"]
+vamp = ["vamp-planner==0.6.4", "pyyaml>=6"]     # mục 6.3; macOS cần Eigen và CMake, xem goi/A/README.md
 dev = ["pytest>=7", "hypothesis>=6"]
 
 [tool.setuptools.packages.find]

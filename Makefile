@@ -5,7 +5,7 @@ GOI ?=
 
 TESTS = $(if $(GOI),tests/goi_$(GOI),tests)
 
-.PHONY: help report install test smoke tune main ablation extension scaling phs check-results manifest figures anim all clean
+.PHONY: help report install test smoke tune main ablation extension vamp scaling phs check-results manifest figures anim all clean
 
 help:             ## danh sách lệnh
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## *' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -34,6 +34,9 @@ ablation:         ## cách lấy mẫu, tỉa cây, bán kính (gói C): cùng t
 extension:        ## BIT*, SORRT*, RRT* của OMPL (gói A)
 	$(PY) -m ipp.bench.run configs/extension.yaml --jobs $(JOBS)
 
+vamp:             ## Panda 7 bậc tự do với VAMP, mục 6.3 (gói A, cần pip install -e ".[vamp]")
+	$(PY) -m ipp.bench.vamp_mbm run --results results/vamp
+
 scaling:          ## log-log + profiling
 	$(PY) -m ipp.analysis.scaling --out results/scaling
 
@@ -52,6 +55,7 @@ figures:          ## bảng + đồ thị cho chương 5 (kiểm tra results/mai
 	$(PY) -m ipp.analysis.make_figures results/main
 	-$(PY) -m ipp.analysis.ablation $(wildcard results/ablation) $(wildcard results/ablation_iters)
 	-$(PY) -m ipp.analysis.make_figures results/extension
+	-$(PY) -m ipp.bench.vamp_mbm figures --results results/vamp --out figures/vamp
 
 anim:             ## animation cho video
 	$(PY) -m ipp.viz.animate --planner informed --problem clutter --out video/irrt_clutter.mp4

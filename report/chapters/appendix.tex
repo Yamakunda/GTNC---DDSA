@@ -3,10 +3,10 @@ Mã nguồn ở \url{https://github.com/Yamakunda/GTNC---DDSA}. Cần Python 3.1
 \begin{lstlisting}[language=bash,numbers=none]
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,ompl]"
-make test           # 101 passed
+make test           # 123 passed
 make all            # test, thực nghiệm, đồ thị, animation
 \end{lstlisting}
-Ngân sách của mỗi lần chạy tính bằng giây, nên chạy lại cho số liệu lệch nhẹ so với báo cáo. Bản kết quả dùng trong báo cáo được chốt bằng SHA-256 trong \texttt{scripts/results.manifest}; lệnh \texttt{make check-results} đối chiếu với bản này. \todo{commit và tag của bản kết quả đã chốt}
+Ngân sách của mỗi lần chạy tính bằng giây, nên chạy lại cho số liệu lệch nhẹ so với báo cáo. Bản kết quả dùng trong báo cáo được chốt bằng SHA-256 trong \texttt{scripts/results.manifest}; lệnh \texttt{make check-results} đối chiếu với bản này. Bản kết quả của báo cáo chạy ngày 23/12/2026 ở commit \texttt{529b22d} (tag \texttt{g3-config}); manifest gồm 16 file của \texttt{results/main}, \texttt{extension}, \texttt{ablation} và \texttt{ablation\_iters}. Mục~\ref{sec:vamp} cần cài thêm VAMP (\texttt{pip install -e ".[vamp]"}) và chạy \texttt{make vamp}; kết quả nằm ở \texttt{results/vamp/}.
 
 \chapter{Không gian tham số đã thử}
 \begin{table}[H]
@@ -34,5 +34,8 @@ Tham số của planner OMPL giữ mặc định, trừ độ dài bước tối
 \textbf{Cách chọn.} Nhóm định trước quy tắc: giữ giá trị mặc định ($\eta$ bằng 0,2 lần đường chéo miền, goal bias 5\%), chỉ đổi khi một giá trị khác tốt hơn có ý nghĩa thống kê (Mann--Whitney, hiệu chỉnh Holm) ở ít nhất một bài toán và không kém hơn có ý nghĩa ở bài toán nào. Trên 250 lần chạy của tập chỉnh, không giá trị nào đạt điều kiện này: về chi phí cuối, $p$ sau Holm nhỏ nhất là 0,12. Khác biệt có ý nghĩa duy nhất nghiêng về giá trị mặc định: $\eta=0{,}1$ tìm lời giải đầu chậm hơn $\eta=0{,}2$ ở P3, $d=2$ (median 4,8 ms so với 2,6 ms, $p=0{,}036$). Vì vậy nhóm giữ mặc định.
 
 \chapter{Bảng kết quả đầy đủ}
-\todo{thay dòng này bằng lệnh trong chú thích ngay dưới}
-% {\scriptsize\setlength{\tabcolsep}{3pt}\input{../figures/main/summary.tex}}
+Median và [Q1; Q3] của mọi cặp bài toán--planner trong thực nghiệm chính, sinh bằng \texttt{make figures} (file \texttt{figures/main/summary.tex}; mọi cột khác nằm trong \texttt{summary.csv}). Lần chạy chưa giải tính là $\infty$.
+
+\begin{center}
+\IfFileExists{../figures/main/summary.tex}{\resizebox{\linewidth}{!}{\scriptsize\setlength{\tabcolsep}{3pt}\input{../figures/main/summary.tex}}}{\todo{chưa có \texttt{figures/main/summary.tex} -- chạy make figures}}
+\end{center}

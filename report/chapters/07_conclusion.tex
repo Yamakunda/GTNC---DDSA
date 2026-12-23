@@ -1,12 +1,12 @@
 \chapter{Kết luận và hướng phát triển}
 
 \section{Tổng kết kết quả đạt được}
-\todo{Một đoạn mở đầu: đã cài gì, thử trên bao nhiêu bài toán, bao nhiêu lần chạy. Sau đó 3--4 gạch đầu dòng, mỗi dòng có số liệu.}
+Nhóm cài đặt RRT* và Informed RRT* bằng Python (kd-tree, lấy mẫu trực tiếp trong PHS, tỉa cây theo Alg.~7 của~\cite{gammell2018}), rồi so với RRT-Connect, Informed RRT* và BIT* của OMPL trên 9 bài toán thuộc 3 lớp (P1 nhiều vật cản, P2 hành lang hẹp và bẫy chữ U, P3 một vật cản với $d=2,3,4$). Thực nghiệm chính gồm 2.250 lần chạy (50 lần mỗi cặp planner và bài toán); cả 2.250 đường đều hợp lệ và không có chi phí nào dưới $c^*$. Thêm vào đó là 1.440 lần chạy ablation, 360 lần chạy mở rộng và 1.050 lần chạy trên tay máy Panda 7 bậc tự do.
 \begin{itemize}
-  \item \textbf{Hội tụ:} \todo{gap median Informed RRT* vs RRT* ở $d=4$ sau 15 s, kèm kết quả kiểm định.}
-  \item \textbf{Theo số chiều:} \todo{thời gian để chi phí $\le 1{,}05\,c^*$ theo $d$.}
-  \item \textbf{Cài đặt:} \todo{độ dốc log--log; tỉ trọng NN / collision trong profiling.}
-  \item \textbf{So với OMPL:} \todo{BIT*, SORRT* so với bản tự cài; ghi rõ khác biệt ngôn ngữ.}
+  \item \textbf{Hội tụ:} ở P3 với $d=4$, sau 15~s gap median của Informed RRT* là 2,20\% (IQR 2,03--2,39\%), của RRT* là 8,73\% (7,76--9,79\%). Informed RRT* tốt hơn RRT* có ý nghĩa ở cả 9/9 bài toán sau hiệu chỉnh Holm; ở P1 và P3 $p_{Holm}\le2{,}4\cdot10^{-16}$, $A_{12}\le0{,}012$.
+  \item \textbf{Theo số chiều:} thời gian median để chi phí đạt $\le1{,}05\,c^*$ của Informed RRT* là 0,013~s, 0,068~s và 0,56~s ở $d=2,3,4$. RRT* cần 0,027~s và 1,34~s ở $d=2,3$, và không lần nào đạt được trong 15~s ở $d=4$. Tỉ số tăng theo $d$ đúng như dự đoán từ thể tích PHS.
+  \item \textbf{Cài đặt:} \todo{độ dốc log--log; tỉ trọng NN / collision trong profiling (mục~\ref{sec:scaling}, gói B).}
+  \item \textbf{So với OMPL:} bản Informed RRT* tự cài không khác bản OMPL có ý nghĩa ở 5/9 bài toán, kể cả $d=4$ (2,20\% so với 2,21\%, $p_{Holm}=0{,}62$), dù bản OMPL viết bằng C++ và kiểm tra nhiều cạnh hơn 4,4 lần. BIT* (OMPL) tìm lời giải đầu nhanh ở P1 nhưng chỉ đạt 8,46\% ở $d=4$, ngang RRT*. SORRT* (OMPL) đạt cùng gap với Informed RRT* tự cài ở $d=4$ (2,16\%) nhưng cần số kiểm tra cạnh gấp 4 lần (mục~\ref{sec:extension}).
 \end{itemize}
 
 \section{Hạn chế}
@@ -14,12 +14,12 @@
   \item Cài đặt bằng Python nên hằng số lớn; thời gian tuyệt đối không so trực tiếp được với C++.
   \item Robot là điểm, vật cản là hộp trục song song, chi phí là độ dài $L_2$, không có ràng buộc động lực học.
   \item Mỗi lần chạy có seed riêng, nhưng ngân sách tính bằng giây nên chạy lại cùng seed vẫn cho số vòng lặp khác, kể cả với planner của OMPL.
-  \item Các bài toán chỉ có tối đa 4 chiều, nên chưa kiểm chứng được xu hướng ở số chiều của tay máy thật.
+  \item Các bài toán do nhóm cài chỉ có tối đa 4 chiều. Thí nghiệm Panda 7 bậc tự do (mục~\ref{sec:vamp}) dùng planner của VAMP, không phải bản cài của nhóm, và chỉ 10 bài toán mỗi bộ.
 \end{itemize}
 
 \section{Hướng phát triển}
 \begin{itemize}
   \item Kiểm tra cạnh theo lô và trì hoãn (FCIT*, AIT*/EIT*) khi bindings hỗ trợ.
-  \item Thử trên tay máy thật (MotionBenchMaker, Panda 7 bậc tự do) với VAMP.
+  \item Mở rộng thí nghiệm Panda ở mục~\ref{sec:vamp}: cài Informed RRT* trên VAMP để so trực tiếp với RRT* cùng bộ kiểm tra va chạm, và dùng đủ 100 bài toán mỗi bộ thay vì 10.
   \item Hàm chi phí khác độ dài, ví dụ khoảng cách an toàn tới vật cản.
 \end{itemize}

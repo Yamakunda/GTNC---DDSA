@@ -28,7 +28,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - `results/README.md`: các file kết quả, vì sao dùng chung một bản, cách chốt manifest.
 - `scripts/results.manifest` (có sau ngày 3): SHA-256 của bản kết quả đã chốt. `make check-results` kiểm tra kết quả đủ, hợp lệ và đúng bản đó.
 - `report/`: XeLaTeX theo mẫu HCMUT. **Văn phong viết theo mục "Văn phong" trong `report/README.md`**. `report/README.md` ghi gói nào viết mục nào. Chỗ còn thiếu đánh dấu `\todo{}`. Hình chèn bằng `\hinh{file.pdf}`: lệnh này tự tìm trong `../figures/*` và hiện khung TODO nếu chưa có hình.
-- Mã ở `src/ipp/`. Test ở `tests/goi_<x>/` (33 test), chạy riêng một gói bằng `make test GOI=<x>`.
+- Mã ở `src/ipp/`. Test ở `tests/goi_<x>/` (123 test), chạy riêng một gói bằng `make test GOI=<x>`.
 
 ## 3. Lưu ý kỹ thuật (đã gặp, đừng lặp lại)
 
@@ -59,7 +59,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - [ ] Người dùng tự `git push origin main`.
 - [ ] Dựng môi trường:
   - `python3.12 -m venv .venv && source .venv/bin/activate && pip install -e ".[dev,ompl]"`
-  - `make test` → 33 passed
+  - `make test` → 123 passed
   - `make smoke JOBS=4` → mở `figures/smoke/cost_time_P3_box_d4.png` kiểm tra.
 - [ ] Bật branch protection cho `main` (GitHub → Settings → Branches). Việc này người dùng tự làm.
 - [x] Nhóm chọn gói. Đã điền tên vào:
@@ -73,20 +73,20 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
 - [x] Bổ sung đo **bộ nhớ đỉnh** vào `bench/run.py` (cột `mem_peak_mb`, `mem_solve_mb`).
 - [x] `make tune`: giữ mặc định `eta_frac` 0,2 và `goal_bias` 5% (số ở `goi/A/README.md`).
 - [x] Chạy `main` bản tạm 20 lần/planner để cả nhóm viết trước. **Không dùng để kết luận.**
-- [ ] Gói B, C rà xong mã thuật toán trong ngày 23/12 (sửa mã sau `make main` thì phải chạy lại).
-- [ ] Chốt `configs/main.yaml`, rồi `git tag g3-config && git push --tags`.
+- [ ] Gói B, C rà xong mã thuật toán trong ngày 23/12. C xong; B chưa. **B sửa mã sau `make main` thì phải chạy lại `main`, `extension`, `ablation`.**
+- [x] Chốt `configs/main.yaml`, tag `g3-config` ở commit `529b22d`.
 
 ### Ngày 3 (24/12): chạy chính (đường găng)
-- [ ] `caffeinate -i make main JOBS=4`, khoảng 70 phút với 4 lõi nhanh. Cắm sạc, tắt Low Power Mode, không mở việc nặng khác. Kiểm tra trong `runs.parquet`:
+- [x] (23/12, 60 phút, cắm sạc) `caffeinate -i make main JOBS=4`, khoảng 70 phút với 4 lõi nhanh. Cắm sạc, tắt Low Power Mode, không mở việc nặng khác. Kiểm tra trong `runs.parquet`:
   - đủ 9 × 5 × 50 = 2.250 dòng
   - mọi đường đi đều `path_valid`
-- [ ] Chạy song song hoặc sau đó:
+- [x] Chạy song song hoặc sau đó (23/12; `ablation` chạy lại trên máy chính, `make scaling` CHƯA chạy, `make vamp` xong):
   - `make ablation` (gồm `ablation` và `ablation_iters`). Nếu dùng kết quả gói C đã chạy trên máy khác thì chép `results/ablation` và `results/ablation_iters` của gói C vào `04_Ket_qua_chia_se/` rồi về `results/` trước khi `make manifest`.
   - `make extension` (gói A, có thể bỏ nếu trễ)
   - `make scaling`
   - `make phs`
-- [ ] `make check-results` phải đạt. Sau đó `make manifest`, commit `scripts/results.manifest` (`goi-a: chốt kết quả main`).
-- [ ] `make figures`. Chép `results/` và `figures/` sang `../BTL_Informed_Planning/04_Ket_qua_chia_se/`.
+- [x] `make check-results` phải đạt. Sau đó `make manifest` (16 file), commit `scripts/results.manifest` (`goi-a: chốt kết quả main`).
+- [x] `make figures`. Chép `results/` và `figures/` sang `../BTL_Informed_Planning/04_Ket_qua_chia_se/`.
 - [ ] Các thành viên khác chép `results/` về máy, chạy `make check-results`: phải ra OK, không LỆCH.
 
 ### Ngày 4 (25/12): số liệu và báo cáo

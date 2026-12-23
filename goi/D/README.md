@@ -10,10 +10,12 @@ Việc trên đường găng: **D4** bảng, đồ thị, kiểm định từ `r
 
 ## Tóm tắt kết quả
 
-> Số chạy thử (`make smoke`). Thay bằng số từ `results/main`.
+Bản chốt `results/main` (commit `529b22d`, 2.250 lần chạy, 50 lần mỗi cặp):
 
-- Smoke P3 d = 4, gap median sau 1 s: Informed RRT\* (OMPL) 3,5%, Informed RRT\* tự cài 3,9%, RRT\* 8,8%, BIT\* (OMPL) 10,5%, RRT-Connect 54,5% (không tối ưu).
-- Kiểm định trên `results/main`: <số cặp có ý nghĩa sau Holm>, <A12 tiêu biểu>.
+- Mọi đường hợp lệ, không chi phí nào dưới c\*. Chỉ 1 lần chưa giải: Informed RRT\* (OMPL), P2 w = 0,01.
+- Gap median P3 d = 4 sau 15 s: Informed RRT\* 2,20%, Informed RRT\* (OMPL) 2,21%, BIT\* (OMPL) 8,46%, RRT\* 8,73%, RRT-Connect 70,3%.
+- Kiểm định sau Holm: 79/90 phép so chi phí cuối và 47/81 phép so thời gian tới lời giải đầu có ý nghĩa. Informed RRT\* tốt hơn RRT\* ở 9/9 bài toán (P1, P3: A12 ≤ 0,012; P2 hành lang: A12 0,26–0,32).
+- Thời gian tới chi phí ≤ 1,05·c\* ở d = 2 / 3 / 4: Informed RRT\* 0,013 / 0,068 / 0,56 s; RRT\* 0,027 / 1,34 s / chưa đạt trong 15 s.
 
 ## Quyết định đã chốt
 

@@ -6,12 +6,78 @@ VAMP~\cite{thomason2024} tăng tốc kiểm tra va chạm bằng lệnh SIMD, c�
 \todo{Tỉ trọng tìm láng giềng và kiểm tra va chạm từ mục~\ref{sec:scaling}; kết luận phần nào nên tối ưu trước.}
 
 \section{So sánh với BIT*, SORRT*, RRT* của OMPL}
+\label{sec:extension}
 \begin{itemize}
   \item \textbf{Mục tiêu:} xem tìm kiếm theo lô (BIT*) và sắp thứ tự mẫu (SORRT*) giúp thêm bao nhiêu so với Informed RRT* tự cài.
   \item \textbf{Đầu vào:} P1 (seed 100) và P3 ($d=2$, $d=4$), 30 lần chạy mỗi cặp, ngân sách 5 s ở 2D và 15 s ở 4D.
-  \item \textbf{Giới hạn so sánh:} bản tự cài viết bằng Python, OMPL viết bằng C++. Vì vậy so theo số lần kiểm tra va chạm, không kết luận từ thời gian tuyệt đối.
-  \item \textbf{Kết quả:} \todo{từ \texttt{figures/extension}, kèm kiểm định như mục~\ref{sec:kiem_dinh}.}
+  \item \textbf{Giới hạn so sánh:} bản tự cài viết bằng Python, OMPL viết bằng C++. Tuy vậy mọi planner gọi cùng một bộ kiểm tra va chạm viết bằng Python, nên phần C++ chỉ làm nhanh logic của planner, không làm nhanh kiểm tra va chạm. Nhóm so cả theo thời gian lẫn theo số lần kiểm tra cạnh. OMPL được gọi theo từng bước 5 ms tới lời giải đầu, nên thời gian tới lời giải đầu của nó không phân biệt được dưới 5 ms.
+  \item \textbf{Kiểm định:} Mann--Whitney trên chi phí cuối, hiệu chỉnh Holm theo từng bài toán (6 cặp), như mục~\ref{sec:kiem_dinh}. Cả 360 lần chạy đều có lời giải hợp lệ; máy và điều kiện chạy như thực nghiệm chính.
 \end{itemize}
 
-\section{MotionBenchMaker Panda 7 bậc tự do với VAMP}
-\todo{Chỉ viết nếu cài được \texttt{vamp-planner} trong 1 giờ ở ngày 3. Nếu không, xóa mục này và nêu ở hướng phát triển.}
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{Gap median (\%)}} & \multicolumn{3}{c}{\textbf{Kiểm tra cạnh (nghìn)}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+\textbf{Planner} & \textbf{P1} & \textbf{P3, $d=2$} & \textbf{P3, $d=4$} & \textbf{P1} & \textbf{P3, $d=2$} & \textbf{P3, $d=4$} \\
+\midrule
+Informed RRT* (tự cài) & \textbf{0{,}20} & 0{,}17 & \textbf{2{,}16} & 56{,}6 & 57{,}4 & 168{,}4 \\
+SORRT* (OMPL) & 0{,}29 & \textbf{0{,}11} & \textbf{2{,}16} & 189{,}7 & 147{,}0 & 685{,}0 \\
+RRT* (OMPL) & 0{,}71 & 0{,}21 & 4{,}05 & 199{,}3 & 129{,}2 & 162{,}8 \\
+BIT* (OMPL) & 0{,}46 & 0{,}35 & 8{,}39 & 14{,}8 & 9{,}7 & 9{,}5 \\
+\bottomrule
+\end{tabular}
+\caption{So sánh với planner của OMPL khi hết ngân sách (5 s ở 2D, 15 s ở 4D), 30 lần chạy. In đậm: tốt nhất, hoặc không khác có ý nghĩa với tốt nhất sau Holm}
+\label{tab:extension}
+\end{table}
+
+\begin{figure}[H]\centering
+\hinh{../figures/extension/cost_checks_P3_box_d4.pdf}
+\caption{P3, $d=4$: chi phí theo số lần kiểm tra cạnh (median, CI 95\%). Nét đứt là planner của OMPL. Đường của mỗi planner dừng ở số lần kiểm tra mà mọi lần chạy của nó đều đạt tới}
+\label{fig:extension_checks}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Informed RRT* tự cài so với OMPL:} có chi phí cuối tốt nhất ở P1 và ở P3, $d=4$. Ở P1 nó tốt hơn cả ba planner OMPL ($p\le0{,}001$). Ở $d=4$ nó ngang SORRT* (2,16\% và 2,16\%, $p=0{,}81$) và tốt hơn RRT* và BIT* của OMPL ($p<0{,}001$). Ở P3, $d=2$ chỉ SORRT* tốt hơn nó (0,11\% so với 0,17\%, $p=0{,}002$, $A_{12}=0{,}75$). Để đạt chi phí dưới $1{,}05\,c^*$ ở $d=4$, Informed RRT* cần 0,45 s, SORRT* 0,59 s, RRT* của OMPL 6,0 s; BIT* quá nửa số lần chạy chưa đạt sau 15 s.
+  \item \textbf{SORRT* cần nhiều kiểm tra cạnh hơn:} SORRT* dùng cùng tập informed nhưng sắp thứ tự mẫu theo heuristic. Ở $d=4$, để có cùng chi phí cuối như Informed RRT*, nó dùng 685 nghìn lần kiểm tra cạnh, gấp 4,1 lần. Trong cùng 15 s nó thực hiện được số lần kiểm tra cạnh gấp 4,1 lần, nên vẫn theo kịp về thời gian.
+  \item \textbf{BIT* hiệu quả nhất theo mỗi lần kiểm tra cạnh, nhưng kiểm tra rất ít:} sau 3.000 lần kiểm tra cạnh, BIT* có gap 2,1\% ở P1, so với 5,1\% của Informed RRT* và 18--26\% của RRT* và SORRT* (Hình~\ref{fig:extension_checks} cho $d=4$). Đây là đúng ý tưởng của tìm kiếm theo lô: chỉ kiểm tra cạnh có thể nằm trên đường tốt hơn. Nhưng trong cả ngân sách BIT* chỉ thực hiện 9--15 nghìn lần kiểm tra cạnh, ít hơn 3,8--18 lần so với Informed RRT* và tới 72 lần so với SORRT*, nên chi phí cuối kém hơn, nhất là ở $d=4$ (8,39\%). Nhóm chưa đo được BIT* dùng phần thời gian còn lại vào việc gì.
+  \item \textbf{Thời gian tới lời giải đầu:} BIT* nhanh nhất ở P1 (10 ms so với 46 ms của Informed RRT*, $p<0{,}001$). Ở P3, Informed RRT* tìm được lời giải đầu trong khoảng 2--3 ms, dưới bước 5 ms của OMPL, nên khác biệt có ý nghĩa ở P3 một phần đến từ cách gọi OMPL theo bước.
+  \item \textbf{Bộ nhớ tăng thêm:} RRT* và SORRT* của OMPL 2,2--5,5 MB, Informed RRT* tự cài 6,3--12,2 MB, BIT* 8,6--11,2 MB.
+\end{itemize}
+
+Kết luận: với cùng bộ kiểm tra va chạm, lợi ích của tập informed lớn hơn lợi ích của việc viết planner bằng C++. Tìm kiếm theo lô (BIT*) dùng mỗi lần kiểm tra cạnh tốt nhất, nên sẽ có lợi khi kiểm tra va chạm đắt, nhưng trên các bài toán của nhóm thì bị giới hạn bởi phần việc khác ngoài kiểm tra va chạm.
+
+\section{Tay máy Panda 7 bậc tự do với VAMP}
+\label{sec:vamp}
+\begin{itemize}
+  \item \textbf{Mục tiêu:} kiểm tra xem lợi ích của tập informed còn không khi (a) số chiều là 7, (b) bài toán là cảnh thật của một tay máy, và (c) kiểm tra va chạm rất rẻ. VAMP~\cite{thomason2024} kiểm tra va chạm bằng lệnh SIMD: gọi từ Python, một cấu hình mất khoảng 2,5~$\mu$s và một đoạn ngắn khoảng 6,5~$\mu$s trên máy của nhóm.
+  \item \textbf{Đầu vào:} 7 bộ bài toán của MotionBenchMaker~\cite{chamzas2022} cho Panda (\texttt{table\_pick}, \texttt{table\_under\_pick}, \texttt{box}, \texttt{bookshelf\_small}, \texttt{bookshelf\_tall}, \texttt{bookshelf\_thin}, \texttt{cage}), mỗi bộ lấy 10 bài toán hợp lệ đầu tiên, mỗi bài toán chạy với 3 dãy Halton khác nhau: 210 cặp (bài toán, dãy) cho mỗi planner, 1.050 lần chạy. Bài toán lấy từ repo của VAMP, cố định theo commit; VAMP 0.6.4, một tiến trình, cắm sạc.
+  \item \textbf{Biến thể:} AORRTC~\cite{wilson2025aorrtc} của VAMP có cờ \texttt{use\_phs} bật hoặc tắt việc lấy mẫu trong prolate hyperspheroid, nên so được \emph{cùng một planner} khi có và không có tập informed. VAMP không có ngân sách thời gian, nên ngân sách là số vòng lặp: có PHS với $10^4$ vòng; không PHS với $10^4$ và $10^5$ vòng. Thêm FCIT*~\cite{wilson2025} ($10^4$ mẫu, chế độ tối ưu) và RRT-Connect làm mốc. Thời gian lập kế hoạch do VAMP đo.
+  \item \textbf{Chi phí và kiểm định:} chi phí là độ dài đường trong không gian khớp. $c^*$ của các bài toán này không biết được, nên chi phí được chia cho chi phí tốt nhất mà mọi lần chạy tìm được trên bài toán đó. Mỗi biến thể so với AORRTC có PHS bằng Wilcoxon ghép cặp theo (bài toán, dãy)~\cite{wilcoxon1945}, hiệu chỉnh Holm trên 21 phép so của mỗi đại lượng.
+  \item \textbf{Đường không hợp lệ:} AORRTC trả về 18 đường không qua kiểm tra của chính VAMP (8 khi có PHS, 4 và 6 khi không có): 7 đường có một đoạn va chạm, 11 đường qua kiểm tra từng đoạn nhưng không qua \texttt{Path.validate}. Nhóm tính các lần này như chưa giải (chi phí $\infty$). Tỉ lệ đường hợp lệ: RRT-Connect 100\%, FCIT* 98,6\%, AORRTC 95,7--97,6\%.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\IfFileExists{../figures/vamp/vamp_summary.tex}{\input{../figures/vamp/vamp_summary.tex}}{\todo{chưa có \texttt{figures/vamp/vamp\_summary.tex} -- chạy make vamp}}
+\caption{Panda, 7 bộ MotionBenchMaker. Thời gian và chi phí là median của các median theo bộ; tỉ lệ đường hợp lệ tính trên 210 lần chạy}
+\label{tab:vamp}
+\end{table}
+
+\begin{figure}[H]\centering
+\hinh{vamp_cost_time.pdf}
+\caption{Panda: chi phí vượt chi phí tốt nhất đã biết (median, IQR; trục tung symlog) theo thời gian lập kế hoạch. Chấm đặc xanh là AORRTC có PHS, chấm rỗng đỏ là AORRTC không PHS}
+\label{fig:vamp}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Cùng số vòng lặp:} có PHS, chi phí median chỉ vượt chi phí tốt nhất đã biết 0,1--0,7\% tùy bộ; không PHS là 1,2--16,2\%. Khác biệt có ý nghĩa ở cả 7 bộ ($p\le0{,}014$ sau Holm). Thời gian không khác có ý nghĩa ở 5 bộ; ở \texttt{cage} và \texttt{table\_under\_pick} bản có PHS chậm hơn (48 so với 12 ms, 128 so với 38 ms).
+  \item \textbf{Cho bản không PHS chạy gấp 10 lần vòng lặp:} chi phí vẫn kém hơn có ý nghĩa ở cả 7 bộ (vượt 0,9--8,2\%, $p\le0{,}014$), trong khi thời gian dài hơn 9--400 lần (0,4--11,3 s so với 7--128 ms, $p<0{,}001$). Ở cả 7 bộ, bản có PHS vừa nhanh hơn vừa cho đường ngắn hơn.
+  \item \textbf{FCIT*:} với $10^4$ mẫu, chi phí vượt 15--115\%, kém AORRTC có PHS có ý nghĩa ở cả 7 bộ. Thời gian 11--36 ms ở 6 bộ (nhanh hơn AORRTC có PHS ở 2 bộ, chậm hơn ở 3 bộ), riêng \texttt{cage} mất 2,1 s. Nhóm giữ cấu hình mặc định của VAMP cho FCIT*; với số mẫu lớn hơn nó có thể tốt hơn, nhưng thời gian sẽ tăng theo.
+  \item \textbf{RRT-Connect:} tìm đường trong 0,04--0,3 ms nhưng dài hơn 45--175\%. Đây là khoảng cách mà các planner tối ưu tiệm cận phải bù bằng thời gian.
+\end{itemize}
+
+Kết luận: ở $d=7$ trên bài toán thật, khi kiểm tra va chạm chỉ mất vài micro giây, lấy mẫu trong tập informed vẫn là yếu tố quyết định chi phí. Kết quả này cùng chiều với Chương~5 và mục~\ref{sec:ablation}, nơi lợi ích của tập informed tăng theo số chiều từ 2 tới 4. Giới hạn: chỉ có 10 bài toán mỗi bộ, các ``seed'' là các đoạn khác nhau của cùng một dãy Halton (bộ sinh xorshift của VAMP không chạy trên ARM), và chi phí so với tốt nhất đã biết chứ không phải $c^*$.

@@ -10,17 +10,17 @@ Việc trên đường găng: **C1** sampler PHS (tối ngày 1), **C2** Informe
 
 ## Tóm tắt kết quả
 
-> Số từ `make phs`, `configs/ablation_iters.yaml` và `configs/ablation.yaml`, chạy 22/12/2026 trên i7-10875H, Windows 11. Gap là median của 30 lần chạy, seed 100–129. Chi tiết và kiểm định: mục 5.8 của báo cáo. Số của thực nghiệm chính (`make main`) thuộc gói A và D. `meta.json` ghi commit `bcc5bff` (`ablation`) và `0d06ef8` (`ablation_iters`); nội dung trùng với `91fef36` và `73b8600` trên nhánh này, chỉ khác thông điệp commit.
+> Số từ `make phs` (chạy 22/12/2026 trên i7-10875H, Windows 11) và từ `results/ablation`, `results/ablation_iters` của bản chốt (23/12/2026, Apple M5, cắm sạc, commit `529b22d`, cùng máy với `make main`). Gap là median của 30 lần chạy, seed 100–129. Chi tiết và kiểm định: mục 5.8 của báo cáo. `ablation_iters` chạy trên cả hai máy cho gap trùng nhau ở cả 35 ô.
 
 - Tỉ lệ chấp nhận khi lấy mẫu loại bỏ trong hộp bao PHS = ζ_d/2^d: 0,785 (d = 2), 0,308 (d = 4), 0,0159 (d = 8); Monte Carlo 200.000 mẫu lệch nhiều nhất 0,0014 với d từ 2 đến 10.
 - Với c_best = 1,05 c_min trong [0,1]^d, xác suất mẫu đều rơi vào PHS: 0,169 (d = 2), 0,0044 (d = 4).
 - Lấy mẫu trực tiếp tốn 25–30 µs mỗi mẫu ở mọi d từ 2 đến 10. Lấy mẫu loại bỏ tốn 96 µs (PHS song song trục) tới 263 µs (PHS chéo) ở d = 4.
-- Informed RRT\* so với RRT\*, cùng thời gian, P3 d = 2 / 3 / 4: gap 0,29 / 1,09 / 2,90% so với 0,71 / 4,00 / 10,03% (p < 0,001). Cùng 3.000 vòng: 0,49 / 2,27 / 4,11% so với 1,31 / 6,77 / 13,97%.
-- Lợi ích đến từ lấy mẫu informed: thay bằng lấy mẫu đều (vẫn tỉa cây) làm gap tăng 2,1–2,7 lần (cùng thời gian). Trực tiếp và loại bỏ không khác có ý nghĩa.
-- Tắt tỉa cây, hoặc tỉa theo chi phí hiện tại: chi phí cuối không khác có ý nghĩa theo kiểm định chính. Khi ghép cặp theo seed, tắt tỉa cây chỉ kém hơn ở P3 d = 4 với cùng số vòng (4,43% so với 4,11%, p = 0,004).
-- Bán kính theo tập informed: kém hơn 1,6–2,8 lần ở P3. Ở P1, kiểm định chính chưa kết luận được (p = 0,081), kiểm định ghép cặp cho thấy kém hơn (p = 0,019).
-- Kiểm định ghép cặp (Wilcoxon) và kiểm định chính (Mann–Whitney) cùng kết luận ở 71/74 phép so.
-- γ = 0,5·γ\*: gap lớn hơn 7–10 lần. γ = 2·γ\*: gap của RRT\* giảm 1,6–2,2 lần ở cả bốn bài toán.
+- Informed RRT\* so với RRT\*, cùng thời gian, P3 d = 2 / 3 / 4: gap 0,21 / 0,93 / 2,51% so với 0,53 / 3,41 / 9,27% (p < 0,001). Cùng 3.000 vòng: 0,49 / 2,27 / 4,11% so với 1,31 / 6,77 / 13,97%.
+- Lợi ích đến từ lấy mẫu informed: thay bằng lấy mẫu đều (vẫn tỉa cây) làm gap tăng 2,2–3,0 lần (cùng thời gian). Trực tiếp và loại bỏ không khác có ý nghĩa.
+- Tắt tỉa cây, hoặc tỉa theo chi phí hiện tại: chi phí cuối không khác có ý nghĩa theo kiểm định chính. Khi ghép cặp theo seed, tắt tỉa cây chỉ kém hơn ở P3 d = 4 với cùng số vòng (4,43% so với 4,11%, p = 0,006).
+- Bán kính theo tập informed: kém hơn 1,7–3,1 lần ở P3 và 1,3 lần ở P1 (P1: p = 0,027), cùng thời gian.
+- Kiểm định ghép cặp (Wilcoxon) và kiểm định chính (Mann–Whitney) cùng kết luận ở 72/74 phép so.
+- γ = 0,5·γ\*: gap lớn hơn 7–11 lần. γ = 2·γ\*: gap của RRT\* giảm 1,5–2,2 lần ở cả bốn bài toán.
 
 ## Quyết định đã chốt
 
@@ -72,5 +72,5 @@ python -m ipp.viz.animate --planner informed --problem clutter --out video/irrt_
 | C2. Informed RRT\* | Xong, 25 test |
 | `make phs` | Đã chạy ngày 22/12/2026, thêm PHS chéo và thời gian mỗi mẫu |
 | Rà mã Informed RRT\* | Xong ngày 22/12. Tiêu chuẩn tỉa mặc định đã đổi, nên gói A chạy bản chốt **sau** khi gộp nhánh này |
-| Ablation | Đã chạy ngày 22/12/2026: 1.440 lần cùng thời gian, 1.050 lần cùng số vòng, đều có lời giải hợp lệ |
+| Ablation | Chạy lần đầu 22/12 (i7, Windows); bản chốt chạy lại 23/12 cùng máy với `make main`: 1.440 lần cùng thời gian, 1.050 lần cùng số vòng, đều có lời giải hợp lệ |
 | Viết báo cáo: 3.3, 3.4, 4.2, 4.3, 5.8 | Đã viết, chờ gói B rà |

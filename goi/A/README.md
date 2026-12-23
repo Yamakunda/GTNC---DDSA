@@ -12,15 +12,15 @@ Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **
 
 ## Tóm tắt kết quả
 
-> Số của `results/main` là **bản tạm** ngày 21/12/2026: 20 lần/planner, chạy bằng pin và bật Low Power Mode. Dùng để dựng bảng, hình và viết trước. **Không dùng để kết luận.** Thay bằng bản chốt 50 lần sau A3.
+> Số của bản chốt ngày 23/12/2026: Apple M5, RAM 24 GB, cắm sạc, 4 tiến trình, commit `529b22d` (tag `g3-config`). `scripts/results.manifest` ghi 16 file của `main`, `extension`, `ablation`, `ablation_iters`; `make check-results` đạt.
 
 - `make tune`: 250 lần chạy, không giá trị `eta_frac` hay `goal_bias` nào tốt hơn mặc định có ý nghĩa thống kê (p sau Holm nhỏ nhất của chi phí cuối là 0,12).
 - c*: P1 (seed 100) 1,3098; P2 (w = 0,02) 1,4482; bẫy chữ U 0,9384; P3 (mọi d) 0,9602.
-- `results/main` (bản tạm): 900 lần chạy trong 24 phút với 4 tiến trình trên Apple M5 (4 lõi nhanh + 6 lõi tiết kiệm điện), RAM 24 GB. Tất cả đều tìm được đường, 100% đường đi hợp lệ, không có chi phí nào nhỏ hơn c\*.
-- Số của Informed RRT\* tự cài trong bản tạm chạy với cách tỉa cây cũ (theo chi phí hiện tại). Gói C đã đổi mặc định sang Alg. 7 của T-RO 2018, nên các số này không còn ứng với mã hiện tại; bản chốt sẽ chạy bằng mã mới. Tập chỉnh `tune` chỉ gồm RRT\* nên không bị ảnh hưởng.
-- Gap median ở P3, d = 4 sau 15 s (bản tạm): Informed RRT\* tự cài 1,95%, Informed RRT\* (OMPL) 2,18%, BIT\* (OMPL) 8,13%, RRT\* 8,54%.
-- Bộ nhớ tăng thêm khi giải P3, d = 4 (median, bản tạm): RRT\* 31,8 MB, Informed RRT\* 11,8 MB, RRT-Connect (OMPL) 0,75 MB. Số bộ nhớ của P1 trong bản tạm bị thấp hơn thật, vì tiến trình con còn tính lại c\*; mã đã sửa, bản chốt sẽ đúng.
-- Mở rộng: <BIT\*, SORRT\* so với Informed RRT\* tự cài>.
+- `results/main`: 2.250 lần chạy trong 60 phút. 2.250/2.250 đường trả về hợp lệ, không chi phí nào dưới c\*; giải được 2.249/2.250 (một lần Informed RRT\* (OMPL) ở P2, w = 0,01).
+- Gap median ở P3, d = 4 sau 15 s: Informed RRT\* tự cài 2,20%, Informed RRT\* (OMPL) 2,21%, BIT\* (OMPL) 8,46%, RRT\* 8,73%, RRT-Connect 70,3%. Informed RRT\* tốt hơn RRT\* có ý nghĩa ở cả 9 bài toán.
+- Bộ nhớ tăng thêm ở P3, d = 4 (median): RRT\* 24,5 MB, Informed RRT\* 11,3 MB, BIT\* 11,1 MB, Informed RRT\* (OMPL) 3,0 MB, RRT-Connect 0,7 MB. Đỉnh nền 88–93 MB.
+- Mở rộng (mục 6.2, 360 lần chạy): Informed RRT\* tự cài có chi phí cuối tốt nhất ở P1 và P3 d = 4 (ngang SORRT\*, 2,16%). BIT\* dùng mỗi lần kiểm tra cạnh tốt nhất nhưng chỉ kiểm tra 9–15 nghìn lần trong cả ngân sách, gap 8,39% ở d = 4.
+- Panda với VAMP (mục 6.3, 1.050 lần chạy): AORRTC có PHS với 10⁴ vòng cho chi phí tốt hơn bản không PHS ở cả 7/7 bộ, kể cả khi bản không PHS chạy 10⁵ vòng (chậm hơn 9–400 lần).
 
 ## Quyết định đã chốt
 
@@ -38,6 +38,7 @@ Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **
 | Thứ tự chạy | Xáo trộn, seed cố định | Máy nóng lên hoặc bận giữa chừng không dồn vào một planner |
 | Seed | Tập báo cáo seed = 100 + lần chạy; tập chỉnh seed 0–9 | Quy chuẩn 3.3 của đề |
 | Ngân sách | 5 s (R²), 15 s (R³, R⁴); 50 lần/planner | Chạy xong `make main` trong ngày 3 |
+| Panda 7 bậc tự do (mục 6.3) | AORRTC của VAMP bật / tắt `use_phs`, cùng 10⁴ vòng và không PHS 10⁵ vòng; thêm FCIT\* và RRT-Connect. 7 bộ MotionBenchMaker × 10 bài toán × 3 dãy Halton; Wilcoxon ghép cặp, Holm | So được informed sampling trên cùng một planner ở d = 7. VAMP không có ngân sách thời gian, c\* không biết: so với chi phí tốt nhất đã biết |
 | Planner OMPL bị loại | AORRTC (treo khi dùng MotionValidator Python); AIT\*/EIT\* chưa có trong bản pip | Đã thử với ompl 2.0.3 |
 | Tái lập OMPL | Mỗi lần chạy một tiến trình nên có seed riêng | OMPL chỉ cho đặt seed một lần mỗi tiến trình. RRT-Connect ra đúng cùng chi phí; planner tối ưu vẫn lệch vì dừng theo giây |
 
@@ -52,6 +53,7 @@ Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **
 | `src/ipp/bench/run.py` | Runner song song, ghi `runs.parquet`, `events.parquet`, `problems.json`, `meta.json`; đo bộ nhớ đỉnh |
 | `configs/smoke.yaml`, `tune.yaml`, `main.yaml` | Chạy thử, chỉnh tham số, thực nghiệm chính |
 | `configs/extension.yaml` | Thí nghiệm mở rộng |
+| `src/ipp/bench/vamp_mbm.py` | Mục 6.3: tải bài toán MotionBenchMaker (cố định commit VAMP), chạy, bảng, kiểm định, hình |
 | `src/ipp/bench/check.py` | `make check-results`, `make manifest`: kiểm tra và chốt bản kết quả |
 | `tests/goi_a/` | Test collision checker, OMPL bridge, runner, bộ nhớ đỉnh và kiểm tra kết quả |
 | `report/chapters/01_introduction.tex`, `02_problem.tex`, `05_experiments.tex` (5.1–5.3), `06_extensions.tex` | Phần viết của gói A |
@@ -68,7 +70,17 @@ caffeinate -i make main JOBS=4             # A3, ~70 phút; cắm sạc, tắt L
 make check-results DIRS=results/main       # phải đạt trước khi chia sẻ
 make extension JOBS=4 && python -m ipp.analysis.make_figures results/extension   # A4, ~15 phút, sau make main
 make manifest && git add scripts/results.manifest   # chốt bản kết quả cho cả nhóm
+make vamp && python -m ipp.bench.vamp_mbm figures   # mục 6.3, ~15–20 phút, một tiến trình
 ```
+
+Cài VAMP (mục 6.3). Bản pip phải biên dịch từ nguồn; trên macOS cần thêm Eigen và CMake:
+
+```bash
+brew install eigen cmake          # hoặc tự cài Eigen 3.4 rồi đặt CMAKE_PREFIX_PATH tới thư mục cài
+pip install -e ".[vamp]"
+```
+
+Trên ARM (Apple Silicon), bộ sinh số `xorshift` của VAMP không chạy, nên mỗi "seed" là một đoạn khác nhau của dãy Halton.
 
 ## Trước khi chạy bản chốt
 
@@ -84,7 +96,8 @@ make manifest && git add scripts/results.manifest   # chốt bản kết quả c
 | A1. Khung chung, bài toán, kiểm tra va chạm | Có mã và test |
 | A2. Runner, bộ nhớ đỉnh và cầu nối OMPL | Có mã và test |
 | Chỉnh tham số (`make tune`) | Xong, giữ mặc định |
-| A3. Chạy `make main`, chốt manifest | Có bản tạm 20 lần; bản chốt 50 lần chờ B, C rà mã |
-| A4. Thí nghiệm mở rộng (nhận từ gói D) | Chưa chạy |
-| Viết báo cáo: Chương 1–2, mục 5.1–5.3, Chương 6 | Chương 1–2 và 5.1–5.3 có bản nháp; Chương 6 chờ A4 |
+| A3. Chạy `make main`, chốt manifest | Xong 23/12: 2.250 lần, manifest 16 file |
+| A4. Thí nghiệm mở rộng (nhận từ gói D) | Xong 23/12 |
+| Mục 6.3 Panda với VAMP | Xong 23/12, cắm sạc |
+| Viết báo cáo: Chương 1–2, mục 5.1–5.3, Chương 6 | 5.1, 5.2, 6.2, 6.3 xong; 6.1 chờ 5.7 của gói B; tóm tắt viết cuối |
 | A5. Tái lập trên máy sạch, nộp bài | Chưa làm |
