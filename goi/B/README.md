@@ -1,4 +1,4 @@
-# Gói B · RRT\* và kd-tree – <người nhận>
+# Gói B · RRT\* và kd-tree – Nguyễn Hoàng Ân (2670247)
 
 | Phần | Việc | Câu hỏi trả lời |
 |---|---|---|

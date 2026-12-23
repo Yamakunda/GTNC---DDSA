@@ -10,7 +10,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
   - Nguyễn Lê Thành Đạt 2670267
   - Nguyễn Trường Sơn 2670360
   - Nguyễn Hoàng Ân 2670247
-- Gói C: Nguyễn Lê Thành Đạt. Gói D: Nguyễn Duy. Gói A, B chưa ghi tên; không tự ý điền tên vào bảng.
+- Phân công: A Nguyễn Trường Sơn, B Nguyễn Hoàng Ân, C Nguyễn Lê Thành Đạt, D Nguyễn Duy.
 - Repo: https://github.com/Yamakunda/GTNC---DDSA.git, nhánh `main`.
 - Kế hoạch đầy đủ (Claude Docs, chỉ xem trên claude.ai):
   - Bản đầy đủ: https://claude.ai/artifact/B6NxfCeL9GFh2AGSnCLzvv
@@ -62,7 +62,7 @@ Claude Code đọc file này đầu mỗi phiên. Luôn trả lời người dù
   - `make test` → 33 passed
   - `make smoke JOBS=4` → mở `figures/smoke/cost_time_P3_box_d4.png` kiểm tra.
 - [ ] Bật branch protection cho `main` (GitHub → Settings → Branches). Việc này người dùng tự làm.
-- [ ] Nhóm chọn gói. Sau đó điền tên vào:
+- [x] Nhóm chọn gói. Đã điền tên vào:
   - bảng mục 1 của `CONTRIBUTING.md`
   - `report/chapters/00_phan_cong.tex`
   - tiêu đề `goi/<X>/README.md` (chỗ `<người nhận>`)

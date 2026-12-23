@@ -1,4 +1,4 @@
-# Gói A · Nền tảng, tích hợp, tái lập, mở rộng – <người nhận>
+# Gói A · Nền tảng, tích hợp, tái lập, mở rộng – Nguyễn Trường Sơn (2670360)
 
 | Phần | Việc | Câu hỏi trả lời |
 |---|---|---|
