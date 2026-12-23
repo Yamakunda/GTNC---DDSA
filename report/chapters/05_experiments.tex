@@ -117,8 +117,8 @@ P3, $d=4$ & 4 & 1 & 0{,}9602 & 1{,}20 & Số chiều tăng, $c^*$ giữ nguyên 
 \label{sec:ket_qua}
 \begin{itemize}
   \item \textbf{Mục tiêu:} trả lời planner nào tìm được lời giải, tìm nhanh tới đâu, và chi phí giảm thế nào theo thời gian.
-  \item \textbf{Cách đọc:} đường cost--time vẽ median của 50 lần chạy, dải mờ là khoảng tin cậy 95\% của median. Lần chạy chưa có lời giải được tính là chi phí vô hạn, không bị loại bỏ.
-  \item \textbf{Kết quả:} \todo{chèn \texttt{cost\_time\_<bài toán>.pdf}, \texttt{time\_first\_box.pdf}, \texttt{success\_vs\_w.pdf} và bảng \texttt{summary.tex}. Với mỗi lớp bài toán viết 1--2 nhận xét, mỗi nhận xét có số.}
+  \item \textbf{Cách đọc:} đường cost--time vẽ median của 50 lần chạy, dải mờ là khoảng tin cậy 95\% của median. Lần chạy chưa có lời giải được tính là chi phí vô hạn, không bị loại bỏ. Planner tự cài viết bằng Python, planner của OMPL viết bằng C++, nên nhóm vẽ thêm chi phí theo số lần kiểm tra cạnh, đại lượng không phụ thuộc ngôn ngữ. Đường của mỗi planner dừng ở số lần kiểm tra mà mọi lần chạy của nó đều đạt tới.
+  \item \textbf{Kết quả:} \todo{chèn \texttt{cost\_time\_<bài toán>.pdf}, \texttt{cost\_checks\_<bài toán>.pdf}, \texttt{time\_first\_box.pdf}, \texttt{time\_first\_vs\_w.pdf} (dùng \texttt{success\_vs\_w.pdf} nếu có planner dưới 100\%) và bảng \texttt{summary.tex}. Với mỗi lớp bài toán viết 1--2 nhận xét, mỗi nhận xét có số.}
 \end{itemize}
 
 \section{Kiểm định thống kê}
@@ -126,6 +126,7 @@ P3, $d=4$ & 4 & 1 & 0{,}9602 & 1{,}20 & Số chiều tăng, $c^*$ giữ nguyên 
 \begin{itemize}
   \item \textbf{Mục tiêu:} phân biệt khác biệt thật với dao động ngẫu nhiên giữa các lần chạy.
   \item \textbf{Xử lý:} với mỗi bài toán, so 10 cặp planner bằng kiểm định Mann--Whitney U hai phía~\cite{mannwhitney1947} trên chi phí cuối và thời gian tới lời giải đầu. Giá trị $p$ của 10 cặp được hiệu chỉnh Holm~\cite{holm1979} ở mức 0,05. Độ lớn khác biệt đo bằng $A_{12}$~\cite{vargha2000}.
+  \item \textbf{Cặp RRT* và Informed RRT* tự cài:} cùng seed thì hai planner chạy giống hệt nhau tới lời giải đầu. Vì vậy nhóm không kiểm định thời gian tới lời giải đầu của cặp này (Holm còn 9 cặp), và với chi phí cuối thì làm thêm Wilcoxon signed-rank ghép cặp theo seed. Kết luận chính vẫn theo Mann--Whitney; phép ghép cặp chỉ để đối chiếu.
   \item \textbf{Cơ sở lý thuyết:} Mann--Whitney chỉ dùng thứ hạng, nên không cần giả thiết phân phối chuẩn và xử lý được lần chạy chưa giải (xếp cuối). $A_{12}$ là xác suất một lần chạy của planner thứ nhất có giá trị lớn hơn planner thứ hai, cộng một nửa xác suất bằng nhau; 0,5 nghĩa là không khác biệt.
   \item \textbf{Kết quả:} \todo{từ \texttt{tests\_cost.csv}, \texttt{tests\_time.csv}. Chỉ viết ``A tốt hơn B'' khi \texttt{significant = True}, kèm $p$ sau hiệu chỉnh và $A_{12}$.}
 \end{itemize}
