@@ -29,9 +29,9 @@ Chạy ngày 24/12/2026 (`make scaling`, cùng máy với thực nghiệm chính
 
 | Chủ đề | Quyết định | Lý do |
 |---|---|---|
-| Lá kd-tree | 64 điểm, tách tại trung vị theo chiều trải rộng nhất | Thời gian láng giềng giảm 19–32% so với lá 16, cây RRT\* không đổi |
+| Lá kd-tree | 64 điểm, tách tại trung vị theo chiều trải rộng nhất | Thời gian láng giềng giảm 16–30% so với lá 16, cây RRT\* không đổi |
 | Ngưỡng chia khi trung vị trùng giá trị nhỏ nhất | Giá trị lớn hơn kế tiếp | Dùng trung điểm có thể làm `rebuild()` đệ quy vô hạn do làm tròn |
-| Truy vấn bán kính | Gom chỉ số các lá giao hình cầu, tính khoảng cách một lần | Tính riêng từng lá chậm hơn 1,6–2,1 lần |
+| Truy vấn bán kính | Gom chỉ số các lá giao hình cầu, tính khoảng cách một lần | Tính riêng từng lá chậm hơn 1,4–1,9 lần |
 | Bán kính | r_n = min(γ(log n / n)^(1/d), η), γ = 1,1 γ\* (Karaman & Frazzoli) | Trên ngưỡng AO; biến thể số mũ 1/(d+1) theo Solovey et al. có trong ablation |
 | Bước steer η | 0,2 × đường chéo miền | Giống mặc định của OMPL, so sánh công bằng |
 | Goal bias | 5%, chỉ trước khi có lời giải | Sau khi goal đã vào cây, lấy mẫu goal là lãng phí |
