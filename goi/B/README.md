@@ -11,11 +11,11 @@ Việc trên đường găng: **B1** kd-tree (tối ngày 1), **B2** RRT\* (trư
 
 ## Tóm tắt kết quả
 
-Chạy ngày 23/12/2026 bằng mã nhánh `hoangan`, máy Ryzen 5 5600H, Windows 11. Số đầy đủ ở mục 5.7 của báo cáo.
+Chạy ngày 24/12/2026 (`make scaling`, cùng máy với thực nghiệm chính). Số đầy đủ ở mục 5.7 của báo cáo.
 
-- **Độ phức tạp:** độ dốc log–log của tổng thời gian với kd-tree là 1,02 (d = 2) và 1,09 (d = 4), khớp O(N log N). Brute force là 1,75 và 2,31.
-- **Kd-tree so với brute force:** nhanh hơn từ khoảng 2.400 vòng (d = 2) và 5.100 vòng (d = 4); ở 64.000 vòng nhanh hơn 4,9 và 5,5 lần.
-- **Profiling RRT\*:** P1 tốn nhất ở va chạm (38%), P3 d = 4 tốn nhất ở láng giềng (44%).
+- **Độ phức tạp:** độ dốc log–log của tổng thời gian với kd-tree là 1,06 (d = 2) và 1,10 (d = 4), khớp O(N log N). Brute force là 1,92 và 1,94.
+- **Kd-tree so với brute force:** nhanh hơn từ khoảng 1.100 vòng (d = 2) và 2.000 vòng (d = 4); ở 64.000 vòng nhanh hơn 11,4 và 8,5 lần.
+- **Profiling RRT\*:** P1 tốn nhất ở va chạm (38%), P3 d = 4 tốn nhất ở láng giềng (55%).
 - **Tắt từng bước** (gap median sau 8.000 vòng, 30 seed):
 
 | | P1 | P3, d = 2 | P3, d = 4 |

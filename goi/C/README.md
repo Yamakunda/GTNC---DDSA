@@ -10,11 +10,11 @@ Việc trên đường găng: **C1** sampler PHS (tối ngày 1), **C2** Informe
 
 ## Tóm tắt kết quả
 
-> Số từ `make phs` (chạy 22/12/2026 trên i7-10875H, Windows 11) và từ `results/ablation`, `results/ablation_iters` của bản chốt (24/12/2026, Apple M5, cắm sạc, commit `7b535ce` với kd-tree lá 64, cùng máy với `make main`). Gap là median của 30 lần chạy, seed 100–129. Chi tiết và kiểm định: mục 5.8 của báo cáo. `ablation_iters` chạy trên cả hai máy cho gap trùng nhau ở cả 35 ô.
+> Số từ `make phs` và từ `results/ablation`, `results/ablation_iters` của bản chốt (24/12/2026, Apple M5, cắm sạc, commit `7b535ce` với kd-tree lá 64, cùng máy với `make main`). Gap là median của 30 lần chạy, seed 100–129. Chi tiết và kiểm định: mục 5.8 của báo cáo. `ablation_iters` chạy trên cả hai máy cho gap trùng nhau ở cả 35 ô.
 
 - Tỉ lệ chấp nhận khi lấy mẫu loại bỏ trong hộp bao PHS = ζ_d/2^d: 0,785 (d = 2), 0,308 (d = 4), 0,0159 (d = 8); Monte Carlo 200.000 mẫu lệch nhiều nhất 0,0014 với d từ 2 đến 10.
 - Với c_best = 1,05 c_min trong [0,1]^d, xác suất mẫu đều rơi vào PHS: 0,169 (d = 2), 0,0044 (d = 4).
-- Lấy mẫu trực tiếp tốn 25–30 µs mỗi mẫu ở mọi d từ 2 đến 10. Lấy mẫu loại bỏ tốn 96 µs (PHS song song trục) tới 263 µs (PHS chéo) ở d = 4.
+- Lấy mẫu trực tiếp tốn 5,4–5,7 µs mỗi mẫu ở mọi d từ 2 đến 10. Lấy mẫu loại bỏ tốn 17,7 µs (PHS song song trục) tới 50,4 µs (PHS chéo) ở d = 4.
 - Informed RRT\* so với RRT\*, cùng thời gian, P3 d = 2 / 3 / 4: gap 0,17 / 0,80 / 2,22% so với 0,46 / 3,17 / 8,87% (p < 0,001). Cùng 3.000 vòng: 0,49 / 2,27 / 4,11% so với 1,31 / 6,77 / 13,97%.
 - Lợi ích đến từ lấy mẫu informed: thay bằng lấy mẫu đều (vẫn tỉa cây) làm gap tăng 2,2–3,1 lần (cùng thời gian). Trực tiếp và loại bỏ không khác có ý nghĩa.
 - Tắt tỉa cây, hoặc tỉa theo chi phí hiện tại: chi phí cuối không khác có ý nghĩa theo kiểm định chính. Khi ghép cặp theo seed, tắt tỉa cây kém hơn ở P3 d = 4 với cùng số vòng (4,43% so với 4,11%, p = 0,006) và ở P1 với cùng thời gian (0,28% so với 0,23%, p = 0,022).
@@ -72,5 +72,5 @@ python -m ipp.viz.animate --planner informed --problem clutter --out video/irrt_
 | C2. Informed RRT\* | Xong, 25 test |
 | `make phs` | Đã chạy ngày 22/12/2026, thêm PHS chéo và thời gian mỗi mẫu |
 | Rà mã Informed RRT\* | Xong ngày 22/12. Tiêu chuẩn tỉa mặc định đã đổi, nên gói A chạy bản chốt **sau** khi gộp nhánh này |
-| Ablation | Chạy lần đầu 22/12 (i7, Windows); bản chốt chạy lại 23/12 cùng máy với `make main`: 1.440 lần cùng thời gian, 1.050 lần cùng số vòng, đều có lời giải hợp lệ |
+| Ablation | Bản chốt chạy cùng máy với `make main`: 1.440 lần cùng thời gian, 1.050 lần cùng số vòng, đều có lời giải hợp lệ |
 | Viết báo cáo: 3.3, 3.4, 4.2, 4.3, 5.8 | Đã viết, chờ gói B rà |

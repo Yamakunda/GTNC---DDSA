@@ -5,11 +5,11 @@ VAMP~\cite{thomason2024} tăng tốc kiểm tra va chạm bằng lệnh SIMD, c�
 
 Kết quả ở mục~\ref{sec:scaling} cho thấy bản cài của nhóm không có một nút cổ chai duy nhất:
 \begin{itemize}
-  \item \textbf{Phụ thuộc bài toán:} với RRT*, kiểm tra va chạm tốn nhiều thời gian nhất ở P1 (38\%, 50 vật cản), còn tìm láng giềng tốn nhiều nhất ở P3 với $d=4$ (44\%, một vật cản).
-  \item \textbf{Phụ thuộc planner:} Informed RRT* dồn đỉnh vào tập informed nên mỗi vòng kiểm tra khoảng 7,6 cạnh, so với 1,6 cạnh của RRT*. Với nó, kiểm tra va chạm là phần lớn nhất ngay cả ở P3.
-  \item \textbf{Giới hạn của việc tối ưu kd-tree:} kể cả khi tìm láng giềng không tốn thời gian, RRT* cũng nhanh lên chưa tới hai lần. Việc đổi cỡ lá từ 16 sang 64 đã làm số vòng trong cùng ngân sách tăng 1,1--1,7 lần (Bảng~\ref{tab:thiet_lap}), nhưng không đổi kết luận chính ở Chương~\ref{chap:thuc_nghiem} (Informed RRT* tốt hơn RRT* ở cả 9/9 bài toán).
+  \item \textbf{Phụ thuộc bài toán:} với RRT*, kiểm tra va chạm tốn nhiều thời gian nhất ở P1 (38\%, 50 vật cản), còn tìm láng giềng tốn nhiều nhất ở P3 với $d=4$ (55\%, một vật cản).
+  \item \textbf{Phụ thuộc planner:} Informed RRT* dồn đỉnh vào tập informed nên mỗi vòng kiểm tra khoảng 4,6 cạnh, so với 1,6 cạnh của RRT*. Ở P1, va chạm và tìm láng giềng của nó gần ngang nhau (33\% và 31\%); ở P3 với $d=4$, tìm láng giềng vẫn lớn nhất (52\%).
+  \item \textbf{Giới hạn của việc tối ưu kd-tree:} kể cả khi tìm láng giềng không tốn thời gian, RRT* cũng chỉ nhanh lên 1,5 lần ở P1 và 2,2 lần ở P3 với $d=4$. Việc đổi cỡ lá từ 16 sang 64 đã làm số vòng trong cùng ngân sách tăng 1,1--1,7 lần (Bảng~\ref{tab:thiet_lap}), nhưng không đổi kết luận chính ở Chương~\ref{chap:thuc_nghiem} (Informed RRT* tốt hơn RRT* ở cả 9/9 bài toán).
 \end{itemize}
-Vì vậy, với Informed RRT*, nên giảm chi phí kiểm tra va chạm trước, theo một trong hai cách: kiểm tra ít cạnh hơn hoặc kiểm tra mỗi cạnh rẻ hơn. Mục~\ref{sec:extension} thử cách thứ nhất: BIT* chỉ kiểm tra cạnh có thể nằm trên đường tốt hơn. Mục~\ref{sec:vamp} thử cách thứ hai: VAMP kiểm tra một cấu hình trong khoảng 2,5~$\mu$s trên tay máy 7 bậc tự do.
+Vì vậy phần nên tối ưu trước phụ thuộc bài toán: kiểm tra va chạm khi có nhiều vật cản, tìm láng giềng khi ít vật cản và số chiều cao. Hướng thứ nhất có hai cách: kiểm tra ít cạnh hơn, hoặc kiểm tra mỗi cạnh rẻ hơn. Mục~\ref{sec:extension} thử cách đầu: BIT* chỉ kiểm tra cạnh có thể nằm trên đường tốt hơn. Mục~\ref{sec:vamp} thử cách sau: VAMP kiểm tra một cấu hình trong khoảng 2,5~$\mu$s trên tay máy 7 bậc tự do. Hướng thứ hai là hướng của FCIT*, bỏ hẳn cấu trúc tìm láng giềng.
 
 \section{So sánh với BIT*, SORRT*, RRT* của OMPL}
 \label{sec:extension}

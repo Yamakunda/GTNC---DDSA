@@ -56,6 +56,7 @@ figures:          ## bảng + đồ thị cho chương 5 (kiểm tra results/mai
 	-$(PY) -m ipp.analysis.ablation $(wildcard results/ablation) $(wildcard results/ablation_iters)
 	-$(PY) -m ipp.analysis.make_figures results/extension
 	-$(PY) -m ipp.bench.vamp_mbm figures --results results/vamp --out figures/vamp
+	-mkdir -p figures/scaling figures/phs && cp results/scaling/*.pdf figures/scaling/ && cp results/phs/*.pdf figures/phs/
 
 anim:             ## animation cho video
 	$(PY) -m ipp.viz.animate --planner informed --problem clutter --out video/irrt_clutter.mp4
