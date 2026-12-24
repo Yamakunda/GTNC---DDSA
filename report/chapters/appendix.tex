@@ -3,7 +3,7 @@ Mã nguồn ở \url{https://github.com/Yamakunda/GTNC---DDSA}. Cần Python 3.1
 \begin{lstlisting}[language=bash,numbers=none]
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,ompl]"
-make test           # 123 passed
+make test           # 140 passed
 make all            # test, thực nghiệm, đồ thị, animation
 \end{lstlisting}
 Ngân sách của mỗi lần chạy tính bằng giây, nên chạy lại cho số liệu lệch nhẹ so với báo cáo. Bản kết quả dùng trong báo cáo được chốt bằng SHA-256 trong \texttt{scripts/results.manifest}; lệnh \texttt{make check-results} đối chiếu với bản này. Bản kết quả của báo cáo chạy ngày 23/12/2026 ở commit \texttt{529b22d} (tag \texttt{g3-config}); manifest gồm 16 file của \texttt{results/main}, \texttt{extension}, \texttt{ablation} và \texttt{ablation\_iters}. Mục~\ref{sec:vamp} cần cài thêm VAMP (\texttt{pip install -e ".[vamp]"}) và chạy \texttt{make vamp}; kết quả nằm ở \texttt{results/vamp/}.

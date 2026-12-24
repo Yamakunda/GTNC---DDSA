@@ -31,7 +31,7 @@ Phân tích: results/<tên>/ + c* (reference/) ─► check.py ─► stats.py �
 | OMPL | 2.0.3 (bản pip) | Planner tham chiếu viết bằng C++ |
 | pandas + pyarrow | theo `pyproject.toml` | Lưu kết quả dạng parquet |
 | matplotlib | theo `pyproject.toml` | Đồ thị, animation |
-| pytest + hypothesis | theo `pyproject.toml` | 123 test |
+| pytest + hypothesis | theo `pyproject.toml` | 140 test |
 
 ## 1. Chuẩn bị
 
@@ -55,7 +55,7 @@ Các lệnh bên dưới đều chạy ở thư mục gốc repo, với `.venv` 
 ## 2. Kiểm tra cài đặt
 
 ```bash
-make test            # 123 passed
+make test            # 140 passed
 make smoke JOBS=4    # chạy thử cả pipeline với 3 lần/planner, khoảng 1 phút
 ```
 
@@ -83,7 +83,7 @@ Dùng cách này thì bảng và đồ thị sẽ giống số liệu trong báo
 | `make main JOBS=4` | Thực nghiệm chính: 9 bài toán × 5 planner × 50 lần | `results/main/` | 70 phút |
 | `make ablation JOBS=4` | Cách lấy mẫu, tỉa cây, bán kính; cùng thời gian và cùng số vòng lặp | `results/ablation/`, `results/ablation_iters/` | 45 phút |
 | `make extension JOBS=4` | BIT\*, SORRT\*, RRT\* của OMPL so với bản tự cài | `results/extension/` | 15 phút |
-| `make scaling` | Log–log kd-tree và brute force, profiling | `results/scaling/` | 10 phút |
+| `make scaling` | Log–log kd-tree và brute force, profiling | `results/scaling/` | 25 phút |
 | `make phs` | Kiểm chứng công thức xác suất của tập informed | `results/phs/` | 1 phút |
 
 `make all` chạy lần lượt test, các thực nghiệm trên (trừ `tune`), đồ thị và animation. Trên macOS, thêm `caffeinate -i` trước lệnh chạy lâu để máy không ngủ. `JOBS` nên bằng số lõi nhanh (trên Mac: `sysctl -n hw.perflevel0.physicalcpu`); chạy tràn sang lõi tiết kiệm điện thì mỗi lần chạy làm được ít vòng lặp hơn.

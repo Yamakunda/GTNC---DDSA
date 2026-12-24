@@ -57,7 +57,7 @@ Có hai giới hạn khi đọc kết quả của OMPL. Thứ nhất, bản Pyth
 
 \section{Kiểm tra tính đúng của kết quả}
 \label{sec:kiem_tra}
-Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đến từ lời giải hợp lệ và $c^*$ dùng để tính gap là đúng (Bảng~\ref{tab:kiem_tra}). Bộ kiểm thử gồm 123 test và đều đạt trên máy chạy chính (macOS, OMPL 2.0.3): gói A 16 test, gói B 7, gói C 76, gói D 24.
+Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đến từ lời giải hợp lệ và $c^*$ dùng để tính gap là đúng (Bảng~\ref{tab:kiem_tra}). Bộ kiểm thử gồm 140 test và đều đạt trên máy chạy chính (macOS, OMPL 2.0.3): gói A 16 test, gói B 24, gói C 76, gói D 24.
 \begin{table}[H]
 \centering\small
 \renewcommand{\arraystretch}{1.2}
@@ -68,9 +68,10 @@ Trước khi so sánh hiệu năng, nhóm kiểm tra rằng mọi số liệu đ
 Kết quả đủ và hợp lệ & \texttt{make check-results}: đủ số lần chạy mỗi cặp, mọi đường trả về không va chạm, chi phí $\ge c^*$ & 2.250/2.250 đường trả về hợp lệ, không chi phí nào dưới $c^*$. Giải được 2.249/2.250: một lần Informed RRT* (OMPL) ở P2, $w=0{,}01$ hết 5 s chưa có lời giải, được tính là $\infty$ \\
 Cùng bản kết quả & SHA-256 trong \texttt{scripts/results.manifest} & 16/16 file khớp: \texttt{runs}, \texttt{events}, \texttt{meta}, \texttt{problems} của \texttt{main}, \texttt{extension}, \texttt{ablation}, \texttt{ablation\_iters} \\
 $c^*$ của P3 & Công thức giải tích so với visibility graph ở $d=2$ & Lệch dưới $10^{-12}$ \\
-Bất biến I1--I4 & \texttt{check\_invariants} trên cây cuối cùng, 10 cấu hình $\times$ 3.000 vòng lặp & 0 vi phạm \\
+Bất biến I1--I4 & \texttt{check\_invariants} trên cây cuối cùng, 13 cấu hình $\times$ 3.000 vòng lặp & 0 vi phạm \\
 Lấy mẫu PHS & Tỉ lệ chấp nhận so với $\zeta_d/2^d$, $d=2..10$, 200.000 mẫu mỗi $d$ & Lệch nhiều nhất 0,0014 \\
 Kd-tree & So với brute force trên 40 bộ điểm ngẫu nhiên, mỗi bộ 20 điểm truy vấn, ba loại truy vấn & 0 sai khác \\
+Cây RRT* & Cùng seed, kd-tree (ba cỡ lá) so với brute force, 2.000 vòng trên P1 và P3 $d=4$ & Trùng nhau ở mọi đỉnh \\
 Planner OMPL & RRT-Connect, Informed RRT*, BIT* chạy 1 s trên P3 ($d=2$) qua bộ kiểm tra chung & Đường hợp lệ, chi phí $\ge c^*$; hai planner tối ưu đạt dưới $1{,}05\,c^*$ \\
 \bottomrule
 \end{tabularx}
@@ -212,11 +213,135 @@ P3, $d=4$ & 8,73 [7,76; 9,79] & 2,20 [2,03; 2,39] & 2,21 [1,98; 2,47] & 8,46 [7,
 \section{Scaling và profiling}
 \label{sec:scaling}
 \begin{itemize}
-  \item \textbf{Mục tiêu:} kiểm tra độ phức tạp ở mục~\ref{sec:do_phuc_tap} và tìm phần tốn thời gian nhất.
-  \item \textbf{Đầu vào:} truy vấn láng giềng với $n$ từ 500 tới 64.000 điểm; RRT* trên miền trống với $N$ từ 1.000 tới 16.000 vòng, 3 seed; đều ở $d=2$ và $d=4$. Profiling chạy trên P1 (seed 100), 5 s, 3 seed.
-  \item \textbf{Dự đoán:} tổng thời gian có độ dốc log--log gần 1 với kd-tree và gần 2 với brute force khi $N$ đủ lớn.
-  \item \textbf{Kết quả:} \todo{chèn ba hình trong \texttt{results/scaling/} (truy vấn láng giềng, tổng thời gian, profiling); nêu độ dốc đo được, số điểm mà kd-tree bắt đầu nhanh hơn, tỉ trọng từng phần.}
+  \item \textbf{Mục tiêu:} trả lời ba câu hỏi. Thời gian chạy có tăng đúng như mục~\ref{sec:do_phuc_tap} dự đoán không? Thời gian đi vào đâu? Mỗi bước của RRT* đóng góp gì cho lời giải?
+  \item \textbf{Đầu vào:} câu đầu dùng miền trống ở $d=2$ và $d=4$, tới 64.000 điểm, để chi phí va chạm không che mất phần láng giềng. Hai câu sau dùng P1 (50 hộp) và P3 (một hộp).
+  \item \textbf{Cách đo:} thời gian truy vấn và tổng thời gian được đo lặp lại rồi lấy giá trị nhỏ nhất, vì việc khác trên máy chỉ có thể làm phép đo chậm đi. Mã còn đếm số điểm phải tính khoảng cách, một đại lượng không phụ thuộc máy.
+  \item \textbf{Máy chạy:} AMD Ryzen 5 5600H, RAM 16 GB, Windows 11, Python 3.12.8, NumPy 2.5.5. Máy này khác máy của thực nghiệm chính, nên mục này chỉ kết luận từ tỉ số và độ dốc, không từ số giây.
 \end{itemize}
+
+\subsection{Thời gian chạy có tăng đúng như dự đoán?}
+Có. Với kd-tree, tổng thời gian tăng gần như tuyến tính theo số vòng lặp, khớp với $O(N\log N)$. Với brute force, đường cong ngày càng dốc và hướng tới $O(N^2)$ (Hình~\ref{fig:rrt_total}, Bảng~\ref{tab:scaling}).
+
+\begin{figure}[H]\centering
+\hinh[width=0.85\linewidth]{loglog_rrt_total.pdf}
+\caption{Tổng thời gian RRT* trên miền trống theo số vòng lặp $N$ (hai trục thang log), nhỏ nhất qua 3 seed}
+\label{fig:rrt_total}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & \textbf{Dự đoán} & $d=2$ & $d=4$ \\
+\midrule
+Độ dốc log--log, kd-tree & 1{,}10 & 1{,}02 & 1{,}09 \\
+Độ dốc log--log, brute force & 2 & 1{,}75 & 2{,}31 \\
+\midrule
+Số vòng từ đó kd-tree nhanh hơn & & 2.400 & 5.100 \\
+Kd-tree nhanh hơn, ở 32.000 vòng & & 2{,}9 lần & 2{,}3 lần \\
+Kd-tree nhanh hơn, ở 64.000 vòng & & 4{,}9 lần & 5{,}5 lần \\
+\bottomrule
+\end{tabular}
+\caption{Tổng thời gian RRT*: dự đoán và số đo. Độ dốc của kd-tree tính trên $N$ từ 8.000 tới 64.000, dự đoán 1,10 là độ dốc của $N\log N$ trên đoạn này; độ dốc của brute force tính trên đoạn cuối, từ 32.000 tới 64.000}
+\label{tab:scaling}
+\end{table}
+
+Khác biệt bắt nguồn từ từng truy vấn (Hình~\ref{fig:nn_query}). Khi số điểm tăng 128 lần, brute force phải duyệt gấp 128 lần để tìm đỉnh gần nhất, còn kd-tree chỉ duyệt thêm vài điểm ở $d=2$ và chưa tới gấp đôi ở $d=4$. Đường $d=4$ nằm cao hơn vì số chiều càng lớn thì càng khó cắt nhánh, đúng với giới hạn của kd-tree nêu ở mục~\ref{sec:do_phuc_tap}.
+
+\begin{figure}[H]\centering
+\hinh{loglog_nn_query.pdf}
+\caption{Thời gian mỗi truy vấn và số điểm phải duyệt theo số điểm $n$ (hai trục thang log)}
+\label{fig:nn_query}
+\end{figure}
+
+Kd-tree không phải lúc nào cũng có lợi. Khi cây còn nhỏ, brute force nhanh hơn, vì nó chỉ cần một phép tính NumPy còn kd-tree phải đi qua các nút bằng vòng lặp Python. Lợi ích xuất hiện sau vài nghìn vòng và lớn dần theo $N$. Trong 5 giây, RRT* đã chạy quá ngưỡng này ở cả P1 lẫn P3, nên kd-tree là lựa chọn mặc định.
+
+Độ dốc 2,31 của brute force ở $d=4$ vượt quá 2 vì lý do cài đặt, không phải do thuật toán. Ở cỡ này, mỗi truy vấn phải cấp phát lại một mảng tạm lớn; khi dùng lại một bộ đệm có sẵn thì phần chậm thêm biến mất (\texttt{brute\_alloc.csv}). Con số 5,5 lần vì vậy hơi có lợi cho kd-tree, còn tỉ số ở 32.000 vòng chưa chịu ảnh hưởng này.
+
+Hai giả định của mục~\ref{sec:do_phuc_tap} cũng đúng trên cây thật (Bảng~\ref{tab:lang_gieng}). Số láng giềng bám sát công thức, và mỗi lần thêm đỉnh chỉ phải cập nhật chi phí của vài đỉnh khác. Trường hợp xấu có xảy ra, với hơn một nghìn đỉnh trong một lần, nhưng hiếm nên trung bình vẫn thấp.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rrcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Số láng giềng}} & \multicolumn{2}{c}{\textbf{Đỉnh cập nhật khi rewire}} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+$d$ & $N$ & Công thức & Đo được & Trung bình mỗi vòng & Lớn nhất một lần \\
+\midrule
+2 & 1.000 & 25{,}1 & 24{,}8 & 2{,}8 & 76 \\
+2 & 4.000 & 30{,}1 & 30{,}2 & 3{,}1 & 233 \\
+2 & 16.000 & 35{,}1 & 35{,}4 & 3{,}5 & 717 \\
+2 & 64.000 & 40{,}2 & 40{,}2 & 4{,}6 & 1.636 \\
+\midrule
+4 & 1.000 & 25{,}3 & 25{,}3 & 1{,}7 & 26 \\
+4 & 4.000 & 30{,}4 & 30{,}3 & 1{,}3 & 35 \\
+4 & 16.000 & 35{,}4 & 35{,}9 & 1{,}5 & 346 \\
+4 & 64.000 & 40{,}5 & 40{,}9 & 1{,}8 & 697 \\
+\bottomrule
+\end{tabular}
+\caption{Số láng giềng và số đỉnh phải cập nhật chi phí của RRT* trên miền trống, seed 0. Số láng giềng đo ở các điểm cách biên ít nhất $r_n$; gần biên thì ít hơn, vì một phần hình cầu nằm ngoài miền}
+\label{tab:lang_gieng}
+\end{table}
+
+\subsection{Chọn cỡ lá cho kd-tree}
+Lá nhỏ thì phải đi qua nhiều nút, lá lớn thì phải tính khoảng cách tới nhiều điểm. Thời gian giảm nhanh khi lá tăng tới 64 điểm rồi gần như đi ngang (Hình~\ref{fig:leaf_size}), nên nhóm chọn 64. So với giá trị ban đầu là 16, thời gian láng giềng giảm 19--32\% tùy số chiều. Lựa chọn này chỉ đổi tốc độ, không đổi cây mà RRT* sinh ra.
+
+\begin{figure}[H]\centering
+\hinh[width=0.55\linewidth]{leaf_size.pdf}
+\caption{Thời gian láng giềng mỗi vòng lặp theo cỡ lá, 16.000 điểm, nhỏ nhất qua 5 lần đo}
+\label{fig:leaf_size}
+\end{figure}
+
+\subsection{Thời gian đi vào đâu?}
+Không có một nút thắt duy nhất (Hình~\ref{fig:profile}). Với RRT*, kiểm tra va chạm tốn nhất khi bản đồ có nhiều vật cản (P1), còn tìm láng giềng tốn nhất khi ít vật cản nhưng nhiều chiều (P3, $d=4$).
+
+\begin{figure}[H]\centering
+\hinh[width=0.8\linewidth]{profile_breakdown.pdf}
+\caption{Tỉ trọng thời gian từng phần, ngân sách 5 s, trung bình 3 seed}
+\label{fig:profile}
+\end{figure}
+
+Informed RRT* ở P3 thì khác: va chạm lại là phần lớn nhất. Các đỉnh dồn vào tập informed nên có nhiều láng giềng hơn, và mỗi vòng phải kiểm tra khoảng 7,6 cạnh, so với 1,6 cạnh của RRT*. Trong cùng thời gian nó chạy được ít vòng hơn, nhưng mỗi vòng có ích hơn. Đó là lý do mục~\ref{sec:ablation} so cả theo số vòng lặp lẫn theo thời gian.
+
+Vì thời gian chia khá đều, tối ưu thêm kd-tree không còn giúp được nhiều: dù tìm láng giềng không tốn chút thời gian nào, RRT* cũng chỉ nhanh lên chưa tới hai lần.
+
+\subsection{Mỗi bước của RRT* giúp gì?}
+RRT* chỉ thêm hai bước vào RRT. Để biết từng bước đóng góp gì, nhóm tắt ChooseParent, tắt Rewire, rồi tắt cả hai, và so với bản đầy đủ sau cùng số vòng lặp (Bảng~\ref{tab:bo_buoc}, Hình~\ref{fig:bo_buoc}). Mọi lần chạy đều tìm được đường hợp lệ, nên khác biệt chỉ nằm ở chất lượng đường.
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Biến thể} & \textbf{P1} & \textbf{P3, $d=2$} & \textbf{P3, $d=4$} \\
+\midrule
+RRT* & 1{,}92 {\scriptsize[1{,}70; 2{,}46]} & 0{,}84 {\scriptsize[0{,}74; 0{,}98]} & 11{,}92 {\scriptsize[11{,}14; 12{,}97]} \\
+Tắt ChooseParent & 9{,}67 {\scriptsize[8{,}61; 10{,}72]} & 4{,}37 {\scriptsize[4{,}04; 4{,}68]} & 32{,}64 {\scriptsize[30{,}24; 36{,}39]} \\
+Tắt Rewire & 31{,}47 {\scriptsize[25{,}75; 39{,}72]} & 22{,}85 {\scriptsize[14{,}92; 27{,}90]} & 60{,}17 {\scriptsize[49{,}61; 66{,}60]} \\
+Tắt cả hai (RRT) & 53{,}46 {\scriptsize[42{,}94; 70{,}73]} & 39{,}25 {\scriptsize[24{,}44; 43{,}82]} & 81{,}10 {\scriptsize[62{,}42; 118{,}50]} \\
+\bottomrule
+\end{tabular}
+\caption{Median optimality gap (\%) và CI 95\% sau 8.000 vòng lặp, 30 seed. Mọi khác biệt so với RRT* đều có ý nghĩa (Mann--Whitney hai phía, $p<0{,}001$ sau Holm, $A_{12}=1{,}00$)}
+\label{tab:bo_buoc}
+\end{table}
+
+\begin{figure}[H]\centering
+\hinh{rrt_variants.pdf}
+\caption{Gap theo số vòng lặp khi tắt từng bước của RRT* (hai trục thang log): median và CI 95\%, 30 seed. Đường chỉ vẽ khi hơn nửa số lần chạy đã có lời giải}
+\label{fig:bo_buoc}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Rewire quyết định khả năng cải thiện.} Tắt nó thì đường gap nằm ngang từ lời giải đầu, và thêm mẫu cũng vô ích, đúng như lập luận ở mục~\ref{sec:tinh_dung}.
+  \item \textbf{ChooseParent giúp hội tụ nhanh hơn.} Tắt nó thì gap vẫn giảm nhờ Rewire, nhưng còn lớn gấp 2,7--5,2 lần bản đầy đủ. Đỉnh mới được nối kém hơn, nên Rewire phải sửa nhiều hơn về sau.
+  \item \textbf{Hai bước bổ sung cho nhau.} Tắt cả hai thì còn lại RRT, luôn cho đường dài nhất.
+\end{itemize}
+
+Ngay cả bản đầy đủ cũng hội tụ chậm khi số chiều tăng. Tăng số vòng từ 1.000 lên 8.000 làm gap giảm 4,8 lần ở P1 nhưng chỉ 1,4 lần ở P3 với $d=4$. Đây chính là chỗ mà Informed RRT* nhắm tới (mục~\ref{sec:ablation}).
+
+Kết quả của mục này có hai giới hạn. Phần scaling đo trên miền trống nên chưa gồm chi phí va chạm, dù theo mục~\ref{sec:do_phuc_tap} phần này cũng chỉ cộng thêm $O(N\log N)$ khi số vật cản cố định. Phần tắt từng bước chỉ dùng một bản đồ P1 và bài toán một hộp P3, nên mức chênh lệch có thể khác trên bản đồ khác.
 
 \section{Ablation và độ nhạy tham số}
 \label{sec:ablation}
@@ -364,7 +489,7 @@ Nhóm không so số tuyệt đối với bài báo vì ba lý do. (1) Bản cà
 \begin{itemize}
   \item \textbf{AORRTC của OMPL:} có trong bản pip 2.0.3 nhưng bị treo khi dùng bộ kiểm tra cạnh viết bằng Python, nên bị loại khỏi so sánh.
   \item \textbf{AIT*, EIT*:} không có trong bản Python của OMPL 2.0.3, nên báo cáo không đưa ra so sánh định lượng.
-  \item \textbf{Duyệt kd-tree từng lá khi truy vấn bán kính:} chậm hơn cách gom lá rồi tính khoảng cách một lần. \todo{số đo}
+  \item \textbf{Tính khoảng cách riêng từng lá khi truy vấn bán kính:} chậm hơn 1,6--2,1 lần so với gom các lá rồi tính một lần, vì phải gọi NumPy nhiều lần hơn (\texttt{leaf\_study.csv}).
   \item \textbf{Tỉa cây theo chi phí hiện tại} ($cost(v)+\|x_{goal}-v\|>c_{best}$): bỏ nhiều đỉnh hơn (16--37\% so với 2--20\% sau 3.000 vòng) nhưng chi phí cuối không khác có ý nghĩa. Nhóm bỏ phương án này vì nó có thể bỏ nhầm đỉnh có ích (mục~\ref{sec:irrtstar}).
   \item \textbf{Bán kính theo tập informed} (công thức 22 trong~\cite{gammell2018}): trên tập chỉnh (seed 0--9), chi phí cuối kém hơn có ý nghĩa ở 4/5 bài toán, nên không áp dụng. Mục~\ref{sec:ablation} xác nhận lại trên tập báo cáo.
   \item \textbf{Chạy song song trên mọi lõi:} máy có 4 lõi nhanh và 6 lõi tiết kiệm điện. Chạy 9 tiến trình thì mỗi lần chạy RRT* làm được ít hơn 35--40\% số vòng lặp so với khi chạy 4 tiến trình, vì một phần tiến trình rơi vào lõi chậm. Với ngân sách tính bằng giây, điều này làm kết quả phụ thuộc vào lõi được cấp. Nhóm chạy số tiến trình bằng số lõi nhanh.

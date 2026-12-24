@@ -9,7 +9,7 @@ Mỗi người tự nhận một gói (ghi tên vào bảng dưới trong buổi
 | Gói | Người nhận | Thư mục / file của mình | Tài liệu gói |
 |---|---|---|---|
 | A – Nền tảng, tích hợp, tái lập, mở rộng | Nguyễn Trường Sơn (2670360) | `src/ipp/geometry/` · `src/ipp/problems/` · `src/ipp/planners/base.py` · `src/ipp/planners/ompl_bridge.py` · `src/ipp/bench/` · `configs/main.yaml`, `smoke.yaml`, `tune.yaml`, `extension.yaml` · `tests/goi_a/` | [goi/A](goi/A/README.md) |
-| B – RRT\* và kd-tree | Nguyễn Hoàng Ân (2670247) | `src/ipp/spatial/` · `src/ipp/planners/rrt_star.py` · `src/ipp/analysis/scaling.py` · `tests/goi_b/` | [goi/B](goi/B/README.md) |
+| B – RRT\* và kd-tree | Nguyễn Hoàng Ân (2670247) | `src/ipp/spatial/` · `src/ipp/planners/rrt_star.py` · `src/ipp/analysis/scaling.py`, `rrt_variants.py` · `tests/goi_b/` | [goi/B](goi/B/README.md) |
 | C – Informed RRT\* và lý thuyết | Nguyễn Lê Thành Đạt (2670267) | `src/ipp/sampling/` · `src/ipp/planners/informed_rrt_star.py` · `src/ipp/analysis/phs_check.py`, `ablation.py` · `src/ipp/viz/` · `configs/ablation.yaml`, `ablation_iters.yaml`, `tune_informed.yaml` · `tests/goi_c/` | [goi/C](goi/C/README.md) |
 | D – Thực nghiệm, thống kê | Nguyễn Duy (2670274) | `src/ipp/reference/` · `src/ipp/analysis/stats.py`, `make_figures.py` · `tests/goi_d/` | [goi/D](goi/D/README.md) |
 
@@ -26,7 +26,7 @@ git clone https://github.com/Yamakunda/GTNC---DDSA.git
 cd GTNC---DDSA
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,ompl]"
-make test          # phải ra 123 passed
+make test          # phải ra 140 passed
 make smoke JOBS=4  # ~1 phút, sinh figures/smoke/*.png
 ```
 

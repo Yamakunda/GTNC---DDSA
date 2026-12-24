@@ -2,7 +2,12 @@
 Mỗi thuật toán tự cài được trình bày theo cùng một khung: mục tiêu, đầu vào, xử lý, cơ sở lý thuyết, tham số đã chốt, kiểm chứng.
 
 \section{RRT và RRT-Connect (baseline)}
-RRT~\cite{lavalle1998} dựng một cây từ $x_{start}$. Mỗi vòng, thuật toán lấy một mẫu ngẫu nhiên, tìm đỉnh gần nhất trong cây và đi về phía mẫu một bước dài tối đa $\eta$. Cạnh đã thêm không bao giờ bị sửa. RRT-Connect~\cite{kuffner2000} dựng hai cây từ hai đầu và cố nối chúng lại sau mỗi lần mở rộng. Nó dừng ở lời giải đầu tiên, nên là mốc so sánh tốt cho thời gian tới lời giải đầu, nhưng không cải thiện chi phí. Báo cáo dùng bản cài của OMPL.
+\label{sec:rrt}
+RRT~\cite{lavalle1998} dựng một cây từ $x_{start}$. Mỗi vòng, thuật toán lấy một mẫu ngẫu nhiên, tìm đỉnh gần nhất trong cây và đi về phía mẫu một bước dài tối đa $\eta$. Cạnh đã thêm không bao giờ bị sửa.
+
+RRT đầy đủ theo xác suất nhưng không tối ưu tiệm cận~\cite{karaman2011}: nó tìm được đường, nhưng không làm đường đó tốt hơn. $x_{goal}$ được thêm vào cây đúng một lần và cha của nó không bao giờ đổi, nên lời giải đầu cũng là lời giải cuối, dù chạy thêm bao lâu. RRT* thêm hai bước để sửa đúng điểm này.
+
+RRT-Connect~\cite{kuffner2000} dựng hai cây từ hai đầu và cố nối chúng lại sau mỗi lần mở rộng. Nó dừng ở lời giải đầu tiên, nên là mốc so sánh tốt cho thời gian tới lời giải đầu, nhưng không cải thiện chi phí. Báo cáo dùng bản cài RRT-Connect của OMPL.
 
 \section{RRT*}
 \label{sec:rrtstar}
@@ -11,7 +16,7 @@ RRT~\cite{lavalle1998} dựng một cây từ $x_{start}$. Mỗi vòng, thuật 
   \item \textbf{Đầu vào:} bài toán $(X, x_{start}, x_{goal})$, bộ kiểm tra va chạm, ngân sách thời gian, seed.
   \item \textbf{Xử lý:} Thuật toán~\ref{alg:rrtstar} mô tả một vòng lặp, khớp với hàm \texttt{RRTStar.solve}. So với RRT có hai bước mới:
   \begin{enumerate}
-    \item \textbf{ChooseParent:} nối $x_{new}$ với láng giềng cho chi phí từ gốc nhỏ nhất, thay vì láng giềng gần nhất. Ứng viên được sắp theo chi phí và phép duyệt dừng ở cạnh hợp lệ đầu tiên, nên không phải kiểm tra mọi cạnh.
+    \item \textbf{ChooseParent:} nối $x_{new}$ với láng giềng cho chi phí từ gốc nhỏ nhất, thay vì láng giềng gần nhất. Ứng viên được sắp theo chi phí và phép duyệt dừng ở cạnh hợp lệ đầu tiên, nên không phải kiểm tra mọi cạnh. Mỗi cạnh được kiểm tra tối đa một lần mỗi vòng (Bổ đề~\ref{lem:kiem_tra_canh}).
     \item \textbf{Rewire:} nếu đi qua $x_{new}$ rẻ hơn đường hiện tại tới một láng giềng, đổi cha của láng giềng đó và lan truyền mức giảm chi phí xuống cây con.
   \end{enumerate}
 \end{itemize}
@@ -62,7 +67,8 @@ Goal bias & 5\%, tắt khi có lời giải & Quy ước của nhóm; $\{2\%, 5\
 \end{table}
 
 \begin{itemize}
-  \item \textbf{Kiểm chứng và kết quả:} test \texttt{tests/goi\_b/} chạy 3.000 vòng với ba cấu hình (bán kính, $k$ láng giềng gần nhất, brute force) và xác nhận bốn bất biến ở mục~\ref{sec:tinh_dung}. Kết quả hội tụ ở mục~\ref{sec:ket_qua} và \ref{sec:gap}.
+  \item \textbf{Nếu bỏ từng bước:} bỏ Rewire thì chi phí đứng yên ở lời giải đầu. Bỏ ChooseParent thì chi phí vẫn giảm nhưng chậm hơn. Bỏ cả hai thì còn lại RRT. Bảng~\ref{tab:bo_buoc} ở mục~\ref{sec:scaling} cho số đo.
+  \item \textbf{Kiểm chứng và kết quả:} test \texttt{tests/goi\_b/} chạy sáu cấu hình của RRT* và xác nhận bốn bất biến ở mục~\ref{sec:tinh_dung}, công thức $r_n$, việc không kiểm tra lặp cạnh, và việc cùng seed cho cùng kết quả. Kết quả so với các planner khác ở mục~\ref{sec:ket_qua} và \ref{sec:gap}.
 \end{itemize}
 
 \section{Informed RRT*}
@@ -157,8 +163,31 @@ Hai planner này không tự cài, chỉ dùng làm tham chiếu.
 \end{itemize}
 
 \section{Cấu trúc dữ liệu}
+\label{sec:cau_truc}
+\subsection{Kd-tree tăng dần}
+Mỗi vòng lặp, RRT* hỏi láng giềng hai lần (\textsc{Nearest} và \textsc{Near}) rồi thêm một điểm. Vì vậy cấu trúc tìm láng giềng phải vừa trả lời nhanh, vừa thêm điểm được mà không dựng lại. Nhóm dùng kd-tree~\cite{bentley1975} chứa nhiều điểm ở mỗi lá (\texttt{spatial/kdtree.py}).
 \begin{itemize}
-  \item \textbf{Kd-tree tăng dần} (\texttt{spatial/kdtree.py})~\cite{bentley1975}. Mỗi lá chứa tối đa 16 điểm; khi đầy, lá được tách tại trung vị của chiều trải rộng nhất. Truy vấn láng giềng gần nhất dùng nhánh-và-cận. Truy vấn bán kính gom chỉ số của mọi lá giao với hình cầu rồi tính khoảng cách một lần bằng NumPy, để giảm số lần gọi NumPy từ vòng lặp Python.
-  \item \textbf{Bộ kiểm tra va chạm} (\texttt{geometry/world.py}). Đoạn $p(t)=a+t(b-a)$, $t\in[0,1]$, cắt phần trong mở của một hộp khi và chỉ khi các khoảng $t$ nằm giữa từng cặp mặt phẳng của hộp có giao với độ dài dương (slab test). Phép kiểm tra chính xác đến sai số dấu phẩy động, không có tham số độ phân giải và không bỏ sót góc hộp.
-  \item \textbf{Cây} (\texttt{planners/rrt\_star.py}). Tọa độ, cha và chi phí lưu trong mảng NumPy, tăng gấp đôi khi đầy. Danh sách con phục vụ việc lan truyền chi phí khi rewire.
+  \item \textbf{Mục tiêu:} trả lời ba truy vấn (gần nhất, trong bán kính, $k$ gần nhất) mà chỉ tính khoảng cách tới một phần nhỏ số đỉnh.
+  \item \textbf{Đầu vào:} các điểm trong $\mathbb{R}^d$, thêm lần lượt theo thứ tự RRT* sinh ra.
+  \item \textbf{Xử lý:} nút trong lưu một chiều và một ngưỡng chia; điểm chỉ nằm ở lá, mỗi lá chứa tối đa $b$ điểm.
+  \begin{enumerate}
+    \item \texttt{add}: đi từ gốc xuống lá, thêm chỉ số vào lá. Khi lá vượt quá $b$ điểm, tách nó tại trung vị của chiều trải rộng nhất.
+    \item \texttt{nearest}, \texttt{knn}: nhánh-và-cận. Nhánh gần được duyệt trước; nhánh xa bị cắt khi khoảng cách từ điểm hỏi tới siêu phẳng chia không nhỏ hơn khoảng cách tốt nhất hiện có.
+    \item \texttt{radius}: gom chỉ số của mọi lá có thể giao với hình cầu, rồi tính khoảng cách một lần bằng NumPy.
+    \item \texttt{rebuild}: dựng lại cây cân bằng từ đầu, dùng sau khi Informed RRT* tỉa cây.
+  \end{enumerate}
+  \item \textbf{Cơ sở lý thuyết:} mọi điểm ở phía bên kia siêu phẳng cách điểm hỏi ít nhất bằng khoảng cách tới siêu phẳng, nên cắt nhánh không bao giờ bỏ sót đáp án. Kd-tree vì vậy cho đúng kết quả của brute force, và RRT* sinh ra cùng một cây dù dùng cấu trúc nào.
+  \item \textbf{Tham số đã chốt:} $b=64$, chọn bằng số đo ở mục~\ref{sec:scaling}. Lá lớn phải tính khoảng cách tới nhiều điểm hơn, nhưng NumPy tính cả lá trong một lần gọi, rẻ hơn nhiều so với đi qua thêm nút bằng vòng lặp Python.
+  \item \textbf{Trường hợp biên:}
+  \begin{itemize}
+    \item \emph{Điểm trùng hoặc gần trùng tọa độ:} ngưỡng chia luôn được chọn để hai nhánh khác rỗng; nếu mọi điểm trong lá trùng nhau thì lá không tách. Khi rà mã, nhóm phát hiện bản đầu có thể đệ quy không dừng ở trường hợp này do sai số làm tròn, đã sửa và thêm test.
+    \item \emph{Điểm được thêm theo thứ tự tăng dần:} cây lệch về một phía và mất lợi thế. RRT* thêm điểm theo thứ tự gần như ngẫu nhiên nên không gặp, và \texttt{rebuild} luôn đưa cây về cân bằng.
+  \end{itemize}
+  \item \textbf{Kiểm chứng:} test so cả ba loại truy vấn với brute force trên các bộ điểm ngẫu nhiên, và xác nhận RRT* cho cùng một cây với brute force và với kd-tree ở ba cỡ lá.
+\end{itemize}
+
+\subsection{Các cấu trúc khác}
+\begin{itemize}
+  \item \textbf{Bộ kiểm tra va chạm} (\texttt{geometry/world.py}): đoạn $p(t)=a+t(b-a)$, $t\in[0,1]$, cắt phần trong mở của một hộp khi và chỉ khi các khoảng $t$ nằm giữa từng cặp mặt phẳng của hộp có giao với độ dài dương (slab test). Phép kiểm tra chính xác đến sai số dấu phẩy động, không có tham số độ phân giải và không bỏ sót góc hộp.
+  \item \textbf{Cây} (\texttt{planners/rrt\_star.py}): tọa độ, cha và chi phí lưu trong mảng NumPy, tăng gấp đôi khi đầy, nên thêm một đỉnh tốn $O(d)$ khấu hao. Danh sách con phục vụ việc lan truyền chi phí khi rewire.
 \end{itemize}
