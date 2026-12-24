@@ -3,7 +3,13 @@
 \section{Động cơ từ profiling}
 VAMP~\cite{thomason2024} tăng tốc kiểm tra va chạm bằng lệnh SIMD, còn FCIT*~\cite{wilson2025} bỏ hẳn cấu trúc tìm láng giềng. Hai hướng này xuất phát từ cùng một câu hỏi: khi một phần của planner rẻ đi thì phần nào trở thành nút cổ chai. Mục~\ref{sec:scaling} đo tỉ trọng đó cho bản cài của nhóm.
 
-\todo{Tỉ trọng tìm láng giềng và kiểm tra va chạm từ mục~\ref{sec:scaling}; kết luận phần nào nên tối ưu trước.}
+Kết quả ở mục~\ref{sec:scaling} cho thấy bản cài của nhóm không có một nút cổ chai duy nhất:
+\begin{itemize}
+  \item \textbf{Phụ thuộc bài toán:} với RRT*, kiểm tra va chạm tốn nhiều thời gian nhất ở P1 (38\%, 50 vật cản), còn tìm láng giềng tốn nhiều nhất ở P3 với $d=4$ (44\%, một vật cản).
+  \item \textbf{Phụ thuộc planner:} Informed RRT* dồn đỉnh vào tập informed nên mỗi vòng kiểm tra khoảng 7,6 cạnh, so với 1,6 cạnh của RRT*. Với nó, kiểm tra va chạm là phần lớn nhất ngay cả ở P3.
+  \item \textbf{Giới hạn của việc tối ưu kd-tree:} kể cả khi tìm láng giềng không tốn thời gian, RRT* cũng nhanh lên chưa tới hai lần. Việc đổi cỡ lá từ 16 sang 64 đã làm số vòng trong cùng ngân sách tăng 1,1--1,7 lần (Bảng~\ref{tab:thiet_lap}), nhưng không đổi kết luận chính ở Chương~\ref{chap:thuc_nghiem} (Informed RRT* tốt hơn RRT* ở cả 9/9 bài toán).
+\end{itemize}
+Vì vậy, với Informed RRT*, nên giảm chi phí kiểm tra va chạm trước, theo một trong hai cách: kiểm tra ít cạnh hơn hoặc kiểm tra mỗi cạnh rẻ hơn. Mục~\ref{sec:extension} thử cách thứ nhất: BIT* chỉ kiểm tra cạnh có thể nằm trên đường tốt hơn. Mục~\ref{sec:vamp} thử cách thứ hai: VAMP kiểm tra một cấu hình trong khoảng 2,5~$\mu$s trên tay máy 7 bậc tự do.
 
 \section{So sánh với BIT*, SORRT*, RRT* của OMPL}
 \label{sec:extension}
@@ -23,7 +29,7 @@ VAMP~\cite{thomason2024} tăng tốc kiểm tra va chạm bằng lệnh SIMD, c�
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
 \textbf{Planner} & \textbf{P1} & \textbf{P3, $d=2$} & \textbf{P3, $d=4$} & \textbf{P1} & \textbf{P3, $d=2$} & \textbf{P3, $d=4$} \\
 \midrule
-Informed RRT* (tự cài) & \textbf{0{,}20} & 0{,}17 & \textbf{2{,}16} & 56{,}6 & 57{,}4 & 168{,}4 \\
+Informed RRT* (tự cài) & \textbf{0{,}17} & \textbf{0{,}14} & \textbf{2{,}07} & 68{,}5 & 70{,}3 & 199{,}3 \\
 SORRT* (OMPL) & 0{,}29 & \textbf{0{,}11} & \textbf{2{,}16} & 189{,}7 & 147{,}0 & 685{,}0 \\
 RRT* (OMPL) & 0{,}71 & 0{,}21 & 4{,}05 & 199{,}3 & 129{,}2 & 162{,}8 \\
 BIT* (OMPL) & 0{,}46 & 0{,}35 & 8{,}39 & 14{,}8 & 9{,}7 & 9{,}5 \\
@@ -40,11 +46,11 @@ BIT* (OMPL) & 0{,}46 & 0{,}35 & 8{,}39 & 14{,}8 & 9{,}7 & 9{,}5 \\
 \end{figure}
 
 \begin{itemize}
-  \item \textbf{Informed RRT* tự cài so với OMPL:} có chi phí cuối tốt nhất ở P1 và ở P3, $d=4$. Ở P1 nó tốt hơn cả ba planner OMPL ($p\le0{,}001$). Ở $d=4$ nó ngang SORRT* (2,16\% và 2,16\%, $p=0{,}81$) và tốt hơn RRT* và BIT* của OMPL ($p<0{,}001$). Ở P3, $d=2$ chỉ SORRT* tốt hơn nó (0,11\% so với 0,17\%, $p=0{,}002$, $A_{12}=0{,}75$). Để đạt chi phí dưới $1{,}05\,c^*$ ở $d=4$, Informed RRT* cần 0,45 s, SORRT* 0,59 s, RRT* của OMPL 6,0 s; BIT* quá nửa số lần chạy chưa đạt sau 15 s.
-  \item \textbf{SORRT* cần nhiều kiểm tra cạnh hơn:} SORRT* dùng cùng tập informed nhưng sắp thứ tự mẫu theo heuristic. Ở $d=4$, để có cùng chi phí cuối như Informed RRT*, nó dùng 685 nghìn lần kiểm tra cạnh, gấp 4,1 lần. Trong cùng 15 s nó thực hiện được số lần kiểm tra cạnh gấp 4,1 lần, nên vẫn theo kịp về thời gian.
-  \item \textbf{BIT* hiệu quả nhất theo mỗi lần kiểm tra cạnh, nhưng kiểm tra rất ít:} sau 3.000 lần kiểm tra cạnh, BIT* có gap 2,1\% ở P1, so với 5,1\% của Informed RRT* và 18--26\% của RRT* và SORRT* (Hình~\ref{fig:extension_checks} cho $d=4$). Đây là đúng ý tưởng của tìm kiếm theo lô: chỉ kiểm tra cạnh có thể nằm trên đường tốt hơn. Nhưng trong cả ngân sách BIT* chỉ thực hiện 9--15 nghìn lần kiểm tra cạnh, ít hơn 3,8--18 lần so với Informed RRT* và tới 72 lần so với SORRT*, nên chi phí cuối kém hơn, nhất là ở $d=4$ (8,39\%). Nhóm chưa đo được BIT* dùng phần thời gian còn lại vào việc gì.
-  \item \textbf{Thời gian tới lời giải đầu:} BIT* nhanh nhất ở P1 (10 ms so với 46 ms của Informed RRT*, $p<0{,}001$). Ở P3, Informed RRT* tìm được lời giải đầu trong khoảng 2--3 ms, dưới bước 5 ms của OMPL, nên khác biệt có ý nghĩa ở P3 một phần đến từ cách gọi OMPL theo bước.
-  \item \textbf{Bộ nhớ tăng thêm:} RRT* và SORRT* của OMPL 2,2--5,5 MB, Informed RRT* tự cài 6,3--12,2 MB, BIT* 8,6--11,2 MB.
+  \item \textbf{Informed RRT* tự cài so với OMPL:} có chi phí cuối tốt nhất ở P1 và ở P3, $d=4$. Ở P1 nó tốt hơn cả ba planner OMPL ($p<0{,}001$). Ở $d=4$ nó không khác SORRT* có ý nghĩa (2,07\% và 2,16\%, $p=0{,}050$) và tốt hơn RRT* và BIT* của OMPL ($p<0{,}001$). Ở P3, $d=2$, SORRT* có gap thấp nhất nhưng không khác nó có ý nghĩa (0,11\% so với 0,14\%, $p=0{,}052$). Để đạt chi phí dưới $1{,}05\,c^*$ ở $d=4$, Informed RRT* cần 0,35 s, SORRT* 0,59 s, RRT* của OMPL 6,0 s (28/30 lần đạt); BIT* không lần nào đạt sau 15 s.
+  \item \textbf{SORRT* cần nhiều kiểm tra cạnh hơn:} SORRT* dùng cùng tập informed nhưng sắp thứ tự mẫu theo heuristic. Ở $d=4$, trong cùng 15 s nó thực hiện 685 nghìn lần kiểm tra cạnh, gấp 3,4 lần Informed RRT*, nhưng chi phí cuối không tốt hơn. Phần C++ cho nó nhiều vòng hơn, còn tập informed và tỉa cây của bản tự cài cho mỗi vòng giá trị hơn.
+  \item \textbf{BIT* hiệu quả nhất theo mỗi lần kiểm tra cạnh, nhưng kiểm tra rất ít:} sau 3.000 lần kiểm tra cạnh, BIT* có gap 2,1\% ở P1, so với 5,1\% của Informed RRT* và 18--26\% của RRT* và SORRT* (Hình~\ref{fig:extension_checks} cho $d=4$). Đây là đúng ý tưởng của tìm kiếm theo lô: chỉ kiểm tra cạnh có thể nằm trên đường tốt hơn. Nhưng trong cả ngân sách BIT* chỉ thực hiện 9--15 nghìn lần kiểm tra cạnh, ít hơn 4,6--21 lần so với Informed RRT* và tới 72 lần so với SORRT*, nên chi phí cuối kém hơn, nhất là ở $d=4$ (8,39\%). Nhóm chưa đo được BIT* dùng phần thời gian còn lại vào việc gì.
+  \item \textbf{Thời gian tới lời giải đầu:} BIT* nhanh nhất ở P1 (10 ms so với 28 ms của Informed RRT*, $p<0{,}001$). Ở P3, Informed RRT* tìm được lời giải đầu trong khoảng 2 ms, dưới bước 5 ms của OMPL, nên khác biệt có ý nghĩa ở P3 một phần đến từ cách gọi OMPL theo bước.
+  \item \textbf{Bộ nhớ tăng thêm:} RRT* và SORRT* của OMPL 2,2--5,5 MB, Informed RRT* tự cài 7,7--16,4 MB, BIT* 8,6--11,2 MB.
 \end{itemize}
 
 Kết luận: với cùng bộ kiểm tra va chạm, lợi ích của tập informed lớn hơn lợi ích của việc viết planner bằng C++. Tìm kiếm theo lô (BIT*) dùng mỗi lần kiểm tra cạnh tốt nhất, nên sẽ có lợi khi kiểm tra va chạm đắt, nhưng trên các bài toán của nhóm thì bị giới hạn bởi phần việc khác ngoài kiểm tra va chạm.

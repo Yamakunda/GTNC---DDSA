@@ -10,12 +10,12 @@ Việc trên đường găng: **D4** bảng, đồ thị, kiểm định từ `r
 
 ## Tóm tắt kết quả
 
-Bản chốt `results/main` (commit `529b22d`, 2.250 lần chạy, 50 lần mỗi cặp):
+Bản chốt `results/main` (2.250 lần chạy, 50 lần mỗi cặp; planner OMPL ở commit `529b22d`, RRT\* và Informed RRT\* chạy lại ở `7b535ce` sau khi đổi kd-tree):
 
 - Mọi đường hợp lệ, không chi phí nào dưới c\*. Chỉ 1 lần chưa giải: Informed RRT\* (OMPL), P2 w = 0,01.
-- Gap median P3 d = 4 sau 15 s: Informed RRT\* 2,20%, Informed RRT\* (OMPL) 2,21%, BIT\* (OMPL) 8,46%, RRT\* 8,73%, RRT-Connect 70,3%.
-- Kiểm định sau Holm: 79/90 phép so chi phí cuối và 47/81 phép so thời gian tới lời giải đầu có ý nghĩa. Informed RRT\* tốt hơn RRT\* ở 9/9 bài toán (P1, P3: A12 ≤ 0,012; P2 hành lang: A12 0,26–0,32).
-- Thời gian tới chi phí ≤ 1,05·c\* ở d = 2 / 3 / 4: Informed RRT\* 0,013 / 0,068 / 0,56 s; RRT\* 0,027 / 1,34 s / chưa đạt trong 15 s.
+- Gap median P3 d = 4 sau 15 s: Informed RRT\* 1,98%, Informed RRT\* (OMPL) 2,21%, RRT\* 8,14%, BIT\* (OMPL) 8,46%, RRT-Connect 70,3%.
+- Kiểm định sau Holm: 79/90 phép so chi phí cuối và 54/81 phép so thời gian tới lời giải đầu có ý nghĩa. Informed RRT\* tốt hơn RRT\* ở 9/9 bài toán (P1, P3: A12 ≤ 0,005; P2 hành lang: A12 0,25–0,28).
+- Thời gian tới chi phí ≤ 1,05·c\* ở d = 2 / 3 / 4: Informed RRT\* 0,008 / 0,048 / 0,36 s; RRT\* 0,016 / 0,92 s / chưa đạt trong 15 s.
 
 ## Quyết định đã chốt
 

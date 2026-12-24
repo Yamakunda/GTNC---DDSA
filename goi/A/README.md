@@ -12,14 +12,14 @@ Việc trên đường găng: **A1** (tối ngày 1), **A2** (tối ngày 2), **
 
 ## Tóm tắt kết quả
 
-> Số của bản chốt ngày 23/12/2026: Apple M5, RAM 24 GB, cắm sạc, 4 tiến trình, commit `529b22d` (tag `g3-config`). `scripts/results.manifest` ghi 16 file của `main`, `extension`, `ablation`, `ablation_iters`; `make check-results` đạt.
+> Số của bản chốt: Apple M5, RAM 24 GB, cắm sạc, 4 tiến trình. Planner OMPL chạy 23/12/2026 ở commit `529b22d` (tag `g3-config`); RRT\*, Informed RRT\* và mọi biến thể ablation chạy lại 24/12/2026 ở commit `7b535ce` sau khi kd-tree đổi cỡ lá 16 → 64 (PR #3). `meta.json` ghi cả hai commit. `scripts/results.manifest` ghi 16 file của `main`, `extension`, `ablation`, `ablation_iters`; `make check-results` đạt.
 
 - `make tune`: 250 lần chạy, không giá trị `eta_frac` hay `goal_bias` nào tốt hơn mặc định có ý nghĩa thống kê (p sau Holm nhỏ nhất của chi phí cuối là 0,12).
 - c*: P1 (seed 100) 1,3098; P2 (w = 0,02) 1,4482; bẫy chữ U 0,9384; P3 (mọi d) 0,9602.
-- `results/main`: 2.250 lần chạy trong 60 phút. 2.250/2.250 đường trả về hợp lệ, không chi phí nào dưới c\*; giải được 2.249/2.250 (một lần Informed RRT\* (OMPL) ở P2, w = 0,01).
-- Gap median ở P3, d = 4 sau 15 s: Informed RRT\* tự cài 2,20%, Informed RRT\* (OMPL) 2,21%, BIT\* (OMPL) 8,46%, RRT\* 8,73%, RRT-Connect 70,3%. Informed RRT\* tốt hơn RRT\* có ý nghĩa ở cả 9 bài toán.
-- Bộ nhớ tăng thêm ở P3, d = 4 (median): RRT\* 24,5 MB, Informed RRT\* 11,3 MB, BIT\* 11,1 MB, Informed RRT\* (OMPL) 3,0 MB, RRT-Connect 0,7 MB. Đỉnh nền 88–93 MB.
-- Mở rộng (mục 6.2, 360 lần chạy): Informed RRT\* tự cài có chi phí cuối tốt nhất ở P1 và P3 d = 4 (ngang SORRT\*, 2,16%). BIT\* dùng mỗi lần kiểm tra cạnh tốt nhất nhưng chỉ kiểm tra 9–15 nghìn lần trong cả ngân sách, gap 8,39% ở d = 4.
+- `results/main`: 2.250 lần chạy (60 phút cho bản đầu, 29 phút cho phần chạy lại hai planner tự cài). 2.250/2.250 đường trả về hợp lệ, không chi phí nào dưới c\*; giải được 2.249/2.250 (một lần Informed RRT\* (OMPL) ở P2, w = 0,01).
+- Gap median ở P3, d = 4 sau 15 s: Informed RRT\* tự cài 1,98%, Informed RRT\* (OMPL) 2,21%, RRT\* 8,14%, BIT\* (OMPL) 8,46%, RRT-Connect 70,3%. Informed RRT\* tốt hơn RRT\* có ý nghĩa ở cả 9 bài toán, tốt hơn bản OMPL ở 6/9.
+- Bộ nhớ tăng thêm ở P3, d = 4 (median): RRT\* 32,3 MB, Informed RRT\* 16,9 MB, BIT\* 11,1 MB, Informed RRT\* (OMPL) 3,0 MB, RRT-Connect 0,7 MB. Đỉnh nền 88–93 MB.
+- Mở rộng (mục 6.2, 360 lần chạy): Informed RRT\* tự cài có chi phí cuối tốt nhất ở P1 và P3 d = 4 (2,07%, không khác SORRT\* 2,16% có ý nghĩa, p = 0,050). BIT\* dùng mỗi lần kiểm tra cạnh tốt nhất nhưng chỉ kiểm tra 9–15 nghìn lần trong cả ngân sách, gap 8,39% ở d = 4.
 - Panda với VAMP (mục 6.3, 1.050 lần chạy): AORRTC có PHS với 10⁴ vòng cho chi phí tốt hơn bản không PHS ở cả 7/7 bộ, kể cả khi bản không PHS chạy 10⁵ vòng (chậm hơn 9–400 lần).
 
 ## Quyết định đã chốt

@@ -127,7 +127,9 @@ Học viên: & Nguyễn Duy -- 2670274\\
 \end{titlepage}
 
 \begin{abstract}
-\todo{150--250 từ: bài toán, 2 planner tự cài, 3 lớp bài toán, 2--3 kết quả chính có số liệu (vd gap median của Informed RRT* so với RRT* ở d = 4). Viết cuối cùng -- gói A.}
+Báo cáo khảo sát lập kế hoạch chuyển động tối ưu dựa trên lấy mẫu, tập trung vào lấy mẫu có định hướng (informed sampling). Nhóm cài đặt bằng Python hai planner: RRT* với kd-tree tăng dần, và Informed RRT* với lấy mẫu trực tiếp trong prolate hyperspheroid (PHS) và tỉa cây. Hai planner được so với RRT-Connect, Informed RRT* và BIT* của OMPL, cùng một bộ kiểm tra va chạm, trên 9 bài toán thuộc 3 lớp: bản đồ nhiều vật cản, hành lang hẹp và bẫy chữ U, và một vật cản trong $\mathbb{R}^2$ tới $\mathbb{R}^4$. Chi phí tối ưu $c^*$ được tính chính xác bằng visibility graph, nên đo được optimality gap. Thực nghiệm chính gồm 2.250 lần chạy, kiểm định bằng Mann--Whitney với hiệu chỉnh Holm.
+
+Informed RRT* tốt hơn RRT* có ý nghĩa ở cả 9 bài toán. Ở $\mathbb{R}^4$, sau 15~s gap median là 1,98\% so với 8,14\%. Thời gian để đạt $1{,}05\,c^*$ là 0,36~s, trong khi RRT* không lần nào đạt được. Ablation cho thấy lợi ích đến từ lấy mẫu informed: lấy mẫu đều làm gap tăng 2,2--3,1 lần, còn tỉa cây không làm khác biệt có ý nghĩa. Bản tự cài viết bằng Python tốt hơn bản C++ của OMPL ở 6/9 bài toán, dù kiểm tra ít cạnh hơn 3,4 lần. Trên tay máy Panda 7 bậc tự do với VAMP, AORRTC có PHS cũng tốt hơn bản không PHS ở cả 7 bộ bài toán.
 \end{abstract}
 
 \tableofcontents

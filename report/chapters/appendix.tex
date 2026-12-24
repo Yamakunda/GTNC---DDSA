@@ -6,7 +6,7 @@ pip install -e ".[dev,ompl]"
 make test           # 140 passed
 make all            # test, thực nghiệm, đồ thị, animation
 \end{lstlisting}
-Ngân sách của mỗi lần chạy tính bằng giây, nên chạy lại cho số liệu lệch nhẹ so với báo cáo. Bản kết quả dùng trong báo cáo được chốt bằng SHA-256 trong \texttt{scripts/results.manifest}; lệnh \texttt{make check-results} đối chiếu với bản này. Bản kết quả của báo cáo chạy ngày 23/12/2026 ở commit \texttt{529b22d} (tag \texttt{g3-config}); manifest gồm 16 file của \texttt{results/main}, \texttt{extension}, \texttt{ablation} và \texttt{ablation\_iters}. Mục~\ref{sec:vamp} cần cài thêm VAMP (\texttt{pip install -e ".[vamp]"}) và chạy \texttt{make vamp}; kết quả nằm ở \texttt{results/vamp/}.
+Ngân sách của mỗi lần chạy tính bằng giây, nên chạy lại cho số liệu lệch nhẹ so với báo cáo. Bản kết quả dùng trong báo cáo được chốt bằng SHA-256 trong \texttt{scripts/results.manifest}; lệnh \texttt{make check-results} đối chiếu với bản này. Trong bản kết quả của báo cáo, planner OMPL chạy ngày 23/12/2026 ở commit \texttt{529b22d} (tag \texttt{g3-config}); RRT*, Informed RRT* và mọi biến thể ablation chạy lại ngày 24/12/2026 ở commit \texttt{7b535ce} sau khi kd-tree đổi cỡ lá (\texttt{meta.json} ghi cả hai commit trong mục \texttt{rerun}). Chạy \texttt{make main} ở commit hiện tại cho mọi planner cùng một commit. Manifest gồm 16 file của \texttt{results/main}, \texttt{extension}, \texttt{ablation} và \texttt{ablation\_iters}. Mục~\ref{sec:vamp} cần cài thêm VAMP (\texttt{pip install -e ".[vamp]"}) và chạy \texttt{make vamp}; kết quả nằm ở \texttt{results/vamp/}.
 
 \chapter{Không gian tham số đã thử}
 \begin{table}[H]

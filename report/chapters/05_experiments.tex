@@ -44,9 +44,9 @@ Mọi planner, tự cài hay của OMPL, chạy qua cùng một luồng (Hình~\
 Quy mô & 9 bài toán $\times$ 5 planner $\times$ 50 lần = 2.250 lần chạy \\
 Ngân sách & 5 s ở $\mathbb{R}^2$; 15 s ở $\mathbb{R}^3$ và $\mathbb{R}^4$. RRT-Connect dừng ở lời giải đầu \\
 Seed & Tập báo cáo: $100+$ số thứ tự lần chạy. Tập chỉnh tham số: 0--9, không dùng để báo cáo \\
-Máy chạy & Apple M5 (4 lõi nhanh, 6 lõi tiết kiệm điện), RAM 24 GB, macOS 27.0, cắm sạc. 4 tiến trình song song, bằng số lõi nhanh. Bản chốt chạy ngày 23/12/2026, mất 60 phút, commit \texttt{529b22d} (tag \texttt{g3-config}) \\
+Máy chạy & Apple M5 (4 lõi nhanh, 6 lõi tiết kiệm điện), RAM 24 GB, macOS 27.0, cắm sạc. 4 tiến trình song song, bằng số lõi nhanh. Ba planner OMPL chạy ngày 23/12/2026 ở commit \texttt{529b22d} (tag \texttt{g3-config}). RRT* và Informed RRT* tự cài chạy lại ngày 24/12/2026 ở commit \texttt{7b535ce}, sau khi kd-tree đổi cỡ lá từ 16 sang 64 (mục~\ref{sec:scaling}); cùng máy, cùng điều kiện, cùng seed, mất 29 phút. Hai commit không khác nhau ở bộ kiểm tra va chạm, bộ chạy và phần gọi OMPL, nên ghép hai lần chạy vẫn so được. Kd-tree mới không đổi kết quả của từng vòng lặp (cùng seed và cùng số vòng thì cây giống hệt), chỉ làm mỗi vòng nhanh hơn: trong cùng ngân sách, số vòng của hai planner tự cài tăng 1,1--1,7 lần (median 1,5) \\
 Thư viện & Python 3.12.13, NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.2, OMPL 2.0.3 (ghi trong \texttt{results/main/meta.json}) \\
-Bộ nhớ đỉnh & Đỉnh RAM do hệ điều hành ghi cho từng tiến trình, mỗi lần chạy một tiến trình mới. Báo cáo phần tăng thêm khi planner chạy. Đỉnh nền, sau khi nạp thư viện và chạy khởi động, là 88--93 MB. Phần tăng thêm (median từng bài toán): RRT-Connect 0,6--0,7 MB; Informed RRT* (OMPL) 2,1--6,0 MB; BIT* 8,0--12,8 MB; Informed RRT* tự cài 5,4--19,2 MB; RRT* 6,5--29,0 MB. Ở P3, $d=4$, RRT* cần 24,5 MB, Informed RRT* 11,3 MB; cây cuối của hai planner có median 65.252 và 24.321 đỉnh \\
+Bộ nhớ đỉnh & Đỉnh RAM do hệ điều hành ghi cho từng tiến trình, mỗi lần chạy một tiến trình mới. Báo cáo phần tăng thêm khi planner chạy. Đỉnh nền, sau khi nạp thư viện và chạy khởi động, là 88--93 MB. Phần tăng thêm (median từng bài toán): RRT-Connect 0,6--0,7 MB; Informed RRT* (OMPL) 2,1--5,9 MB; BIT* 8,0--12,8 MB; Informed RRT* tự cài 7,8--24,4 MB; RRT* 9,9--32,3 MB. Ở P3, $d=4$, RRT* cần 32,3 MB, Informed RRT* 16,9 MB; cây cuối của hai planner có median 96.193 và 39.177 đỉnh \\
 \bottomrule
 \end{tabularx}
 \caption{Thiết lập thực nghiệm chính}
@@ -122,10 +122,10 @@ P3, $d=4$ & 4 & 1 & 0{,}9602 & 1{,}20 & Số chiều tăng, $c^*$ giữ nguyên 
   \item \textbf{Kết quả:} bảng đầy đủ (median và IQR của thời gian tới lời giải đầu, chi phí, gap, số lần kiểm tra cạnh) ở Phụ lục~C. Hình~\ref{fig:ct_d4} và~\ref{fig:cc_d4} là đường cost--time và cost--checks ở P3 với $d=4$, nơi khác biệt lớn nhất. Hình~\ref{fig:t_first} là thời gian tới lời giải đầu, hình~\ref{fig:t_first_w} là thời gian đó theo độ rộng hành lang của P2.
   \begin{itemize}
     \item \textbf{Tỉ lệ giải được:} mọi planner giải được 50/50 lần ở mọi bài toán, trừ Informed RRT* (OMPL) ở P2 với $w=0{,}01$ (49/50). Mọi đường trả về đều hợp lệ, nên nhóm không vẽ \texttt{success\_vs\_w.pdf}.
-    \item \textbf{P1 (bản đồ nhiều vật cản):} Informed RRT* tự cài có gap median thấp nhất, 0,22\% và 0,16\% ở hai bản đồ, so với 0,72\% và 0,41\% của RRT*. Ở bản đồ seed 100, bản tự cài cũng tốt hơn bản OMPL (0,22\% so với 0,35\%); ở seed 101 hai bản ngang nhau (0,16\% và 0,17\%). BIT* (OMPL) tìm lời giải đầu nhanh hơn hai bản Informed RRT* (11--15~ms so với 20--57~ms) nhưng gap cuối cao hơn (0,28--0,46\%).
-    \item \textbf{P2 (hành lang hẹp, bẫy chữ U):} khi hành lang hẹp từ $w=0{,}04$ xuống $0{,}01$, thời gian median tới lời giải đầu của Informed RRT* tăng từ 12 lên 88~ms, của RRT-Connect từ 3,9 lên 69~ms, của BIT* từ 10 lên 63~ms và của Informed RRT* (OMPL) từ 10 lên 232~ms (hình~\ref{fig:t_first_w}). Gap cuối của mọi planner tối ưu đều dưới 1\%. Lợi ích của Informed RRT* so với RRT* ở P2 nhỏ hơn ở P1 và P3 (0,41--0,43\% so với 0,47--0,53\% ở ba hành lang), đúng với dự đoán ở mục~\ref{sec:phs}: PHS của P2 lớn hơn miền, nên mật độ mẫu tăng nhiều nhất 1,33 lần.
-    \item \textbf{P3 (một vật cản, $d=2,3,4$):} khoảng cách giữa Informed RRT* và RRT* tăng theo số chiều: gap 0,18\%, 0,77\% và 2,20\% so với 0,42\%, 3,09\% và 8,73\%. Hai bản Informed RRT* gần như trùng nhau ở $d=4$ (2,20\% và 2,21\%). BIT* (OMPL) tụt lại khi $d$ tăng: 0,35\%, 2,77\%, rồi 8,46\% ở $d=4$, ngang RRT*.
-    \item \textbf{Theo số lần kiểm tra cạnh:} ở $d=4$, trong 15~s Informed RRT* (OMPL) kiểm tra 678 nghìn cạnh, bản tự cài 154 nghìn và RRT* 108 nghìn, nhưng hai bản Informed RRT* có cùng gap cuối. Bản OMPL kiểm tra nhiều cạnh hơn 4,4 lần mà không cho gap thấp hơn, nên tính theo số lần kiểm tra cạnh thì bản tự cài hiệu quả hơn (hình~\ref{fig:cc_d4}).
+    \item \textbf{P1 (bản đồ nhiều vật cản):} Informed RRT* tự cài có gap median thấp nhất, 0,18\% và 0,14\% ở hai bản đồ, so với 0,57\% và 0,36\% của RRT*. Ở bản đồ seed 100, bản tự cài cũng tốt hơn bản OMPL (0,18\% so với 0,35\%); ở seed 101 hai bản không khác có ý nghĩa (0,14\% và 0,17\%). BIT* (OMPL) tìm lời giải đầu nhanh hơn hai bản Informed RRT* (11--15~ms so với 17--57~ms) nhưng gap cuối cao hơn (0,28--0,46\%).
+    \item \textbf{P2 (hành lang hẹp, bẫy chữ U):} khi hành lang hẹp từ $w=0{,}04$ xuống $0{,}01$, thời gian median tới lời giải đầu của Informed RRT* tăng từ 8 lên 57~ms, của RRT-Connect từ 3,9 lên 69~ms, của BIT* từ 10 lên 63~ms và của Informed RRT* (OMPL) từ 10 lên 232~ms (hình~\ref{fig:t_first_w}). Gap cuối của mọi planner tối ưu đều dưới 1\%. Lợi ích của Informed RRT* so với RRT* ở ba hành lang nhỏ hơn ở P1 và P3 (0,33--0,36\% so với 0,41--0,44\%), đúng với dự đoán ở mục~\ref{sec:phs}: PHS của P2 lớn hơn miền, nên mật độ mẫu tăng nhiều nhất 1,33 lần.
+    \item \textbf{P3 (một vật cản, $d=2,3,4$):} khoảng cách giữa Informed RRT* và RRT* tăng theo số chiều: gap 0,14\%, 0,71\% và 1,98\% so với 0,37\%, 2,79\% và 8,14\%. Ở $d=4$ bản tự cài có gap thấp hơn bản OMPL (1,98\% so với 2,21\%). BIT* (OMPL) tụt lại khi $d$ tăng: 0,35\%, 2,77\%, rồi 8,46\% ở $d=4$, không khác RRT* có ý nghĩa.
+    \item \textbf{Theo số lần kiểm tra cạnh:} ở $d=4$, trong 15~s Informed RRT* (OMPL) kiểm tra 678 nghìn cạnh, bản tự cài 198 nghìn và RRT* 160 nghìn. Bản OMPL kiểm tra nhiều cạnh hơn 3,4 lần mà không cho gap thấp hơn, nên tính theo số lần kiểm tra cạnh thì bản tự cài hiệu quả hơn (hình~\ref{fig:cc_d4}).
     \item \textbf{RRT-Connect:} tìm lời giải đầu nhanh nhất (0,4--9~ms trừ P2 hẹp) nhưng không tối ưu hóa: gap 41--70\%. Planner này chỉ dùng làm mốc cho thời gian tới lời giải đầu.
   \end{itemize}
 \end{itemize}
@@ -163,12 +163,12 @@ P3, $d=4$ & 4 & 1 & 0{,}9602 & 1{,}20 & Số chiều tăng, $c^*$ giữ nguyên 
   \item \textbf{Xử lý:} với mỗi bài toán, so 10 cặp planner bằng kiểm định Mann--Whitney U hai phía~\cite{mannwhitney1947} trên chi phí cuối và thời gian tới lời giải đầu. Giá trị $p$ của 10 cặp được hiệu chỉnh Holm~\cite{holm1979} ở mức 0,05. Độ lớn khác biệt đo bằng $A_{12}$~\cite{vargha2000}.
   \item \textbf{Cặp RRT* và Informed RRT* tự cài:} cùng seed thì hai planner chạy giống hệt nhau tới lời giải đầu. Vì vậy nhóm không kiểm định thời gian tới lời giải đầu của cặp này (Holm còn 9 cặp), và với chi phí cuối thì làm thêm Wilcoxon signed-rank ghép cặp theo seed. Kết luận chính vẫn theo Mann--Whitney; phép ghép cặp chỉ để đối chiếu.
   \item \textbf{Cơ sở lý thuyết:} Mann--Whitney chỉ dùng thứ hạng, nên không cần giả thiết phân phối chuẩn và xử lý được lần chạy chưa giải (xếp cuối). $A_{12}$ là xác suất một lần chạy của planner thứ nhất có giá trị lớn hơn planner thứ hai, cộng một nửa xác suất bằng nhau; 0,5 nghĩa là không khác biệt.
-  \item \textbf{Kết quả:} 9 bài toán $\times$ 10 cặp cho 90 phép so chi phí cuối và 90 phép so thời gian tới lời giải đầu (81 phép, vì bỏ cặp RRT* và Informed RRT* tự cài). Sau hiệu chỉnh Holm, 79/90 phép so chi phí và 47/81 phép so thời gian có ý nghĩa.
+  \item \textbf{Kết quả:} 9 bài toán $\times$ 10 cặp cho 90 phép so chi phí cuối và 90 phép so thời gian tới lời giải đầu (81 phép, vì bỏ cặp RRT* và Informed RRT* tự cài). Sau hiệu chỉnh Holm, 79/90 phép so chi phí và 54/81 phép so thời gian có ý nghĩa.
   \begin{itemize}
-    \item \textbf{Informed RRT* so với RRT* (tự cài):} Informed RRT* có chi phí cuối thấp hơn có ý nghĩa ở cả 9/9 bài toán. Ở P1 và P3, $p_{Holm}\le 2{,}4\cdot10^{-16}$ và $A_{12}\le0{,}012$, tức gần như mọi lần chạy của Informed RRT* tốt hơn mọi lần chạy của RRT*. Ở P2 khác biệt nhỏ hơn: $A_{12}$ từ 0,10 (bẫy chữ U) tới 0,32 (hành lang $w=0{,}02$, $p_{Holm}=0{,}006$). Wilcoxon ghép cặp theo seed cho cùng kết luận ở cả 9 bài toán ($p_{Holm}\le1{,}3\cdot10^{-5}$).
-    \item \textbf{Bản tự cài so với OMPL:} không khác có ý nghĩa ở 5/9 bài toán, trong đó có P3 với $d=4$ ($p_{Holm}=0{,}62$). Bản tự cài tốt hơn ở P1 seed 100 ($p_{Holm}=1{,}2\cdot10^{-7}$, $A_{12}=0{,}19$) và bẫy chữ U ($p_{Holm}=0{,}047$, $A_{12}=0{,}37$). Bản OMPL tốt hơn ở P3 với $d=2$ và $d=3$ ($A_{12}=0{,}74$ và $0{,}80$).
-    \item \textbf{BIT*:} cả hai bản Informed RRT* tốt hơn BIT* ở mọi bài toán, trừ bản OMPL ở bẫy chữ U ($p_{Holm}=0{,}65$). BIT* tốt hơn RRT* ở P1, bẫy chữ U, $d=2$ và $d=3$, kém RRT* ở hai hành lang rộng, và không khác RRT* ở hành lang $w=0{,}01$ và ở $d=4$ ($p_{Holm}=0{,}075$ và $0{,}62$).
-    \item \textbf{Thời gian tới lời giải đầu:} RRT-Connect nhanh nhất có ý nghĩa ở 7/9 bài toán (trừ hai hành lang hẹp nhất). Ở P3, planner tự cài có thời gian ngắn hơn planner OMPL có ý nghĩa ($A_{12}$ 0,19--0,32 khi so với Informed RRT* (OMPL)). Kết quả này không dùng để kết luận, vì planner OMPL chỉ được hỏi lời giải sau mỗi bước 5~ms (median 5,04--5,08~ms đúng bằng bước đầu tiên), còn planner tự cài được đo từng vòng.
+    \item \textbf{Informed RRT* so với RRT* (tự cài):} Informed RRT* có chi phí cuối thấp hơn có ý nghĩa ở cả 9/9 bài toán. Ở P1 và P3, $p_{Holm}\le 8{,}7\cdot10^{-17}$ và $A_{12}\le0{,}005$, tức gần như mọi lần chạy của Informed RRT* tốt hơn mọi lần chạy của RRT*. Ở P2 khác biệt nhỏ hơn: $A_{12}$ từ 0,10 (bẫy chữ U) tới 0,28 (hành lang $w=0{,}01$, $p_{Holm}=5{,}4\cdot10^{-4}$). Wilcoxon ghép cặp theo seed cho cùng kết luận ở cả 9 bài toán ($p_{Holm}\le1{,}3\cdot10^{-8}$).
+    \item \textbf{Bản tự cài so với OMPL:} bản tự cài tốt hơn có ý nghĩa ở 6/9 bài toán: P1 seed 100 ($A_{12}=0{,}06$), bẫy chữ U ($0{,}21$), ba hành lang ($0{,}25$--$0{,}33$) và P3 với $d=4$ ($p_{Holm}=7{,}2\cdot10^{-5}$, $A_{12}=0{,}26$). Hai bản không khác có ý nghĩa ở P1 seed 101 ($p_{Holm}=0{,}052$) và $d=2$ ($p_{Holm}=0{,}77$). Bản OMPL tốt hơn ở $d=3$ ($p_{Holm}=0{,}041$, $A_{12}=0{,}63$).
+    \item \textbf{BIT*:} cả hai bản Informed RRT* tốt hơn BIT* ở mọi bài toán, trừ bản OMPL ở bẫy chữ U ($p_{Holm}=0{,}65$). BIT* tốt hơn RRT* ở hai bản đồ P1, kém RRT* ở ba hành lang, và không khác RRT* có ý nghĩa ở bẫy chữ U và ở cả ba bài toán P3 ($p_{Holm}$ từ 0,051 tới 0,89).
+    \item \textbf{Thời gian tới lời giải đầu:} RRT-Connect nhanh nhất có ý nghĩa ở 7/9 bài toán (trừ hai hành lang hẹp nhất). Ở P3, planner tự cài có thời gian ngắn hơn planner OMPL có ý nghĩa ($A_{12}$ 0,04--0,18 khi so với Informed RRT* (OMPL)). Kết quả này không dùng để kết luận, vì planner OMPL chỉ được hỏi lời giải sau mỗi bước 5~ms (median 5,04--5,08~ms đúng bằng bước đầu tiên), còn planner tự cài được đo từng vòng.
   \end{itemize}
 \end{itemize}
 
@@ -183,15 +183,15 @@ Bảng~\ref{tab:gap} cho median và IQR của gap ở cuối ngân sách (5~s ch
 \toprule
 Bài toán & RRT* & Informed RRT* & Informed RRT* (OMPL) & BIT* (OMPL) \\
 \midrule
-P1, seed 100 & 0,72 [0,54; 0,95] & 0,22 [0,18; 0,28] & 0,35 [0,26; 0,42] & 0,46 [0,40; 0,54] \\
-P1, seed 101 & 0,41 [0,36; 0,48] & 0,16 [0,13; 0,20] & 0,17 [0,11; 0,20] & 0,28 [0,24; 0,36] \\
-P2, bẫy chữ U & 0,94 [0,80; 1,04] & 0,58 [0,52; 0,70] & 0,72 [0,53; 0,84] & 0,71 [0,59; 0,82] \\
-P2, $w=0{,}04$ & 0,50 [0,43; 0,56] & 0,41 [0,34; 0,46] & 0,46 [0,36; 0,51] & 0,58 [0,51; 0,72] \\
-P2, $w=0{,}02$ & 0,47 [0,42; 0,55] & 0,41 [0,35; 0,47] & 0,43 [0,37; 0,57] & 0,70 [0,59; 0,84] \\
-P2, $w=0{,}01$ & 0,53 [0,46; 0,67] & 0,43 [0,36; 0,54] & 0,47 [0,34; 0,65] & 0,65 [0,54; 0,81] \\
-P3, $d=2$ & 0,42 [0,39; 0,49] & 0,18 [0,14; 0,22] & 0,14 [0,11; 0,17] & 0,35 [0,31; 0,39] \\
-P3, $d=3$ & 3,09 [2,72; 3,28] & 0,77 [0,72; 0,84] & 0,62 [0,56; 0,72] & 2,77 [2,48; 3,08] \\
-P3, $d=4$ & 8,73 [7,76; 9,79] & 2,20 [2,03; 2,39] & 2,21 [1,98; 2,47] & 8,46 [7,74; 9,21] \\
+P1, seed 100 & 0,57 [0,47; 0,69] & 0,18 [0,15; 0,21] & 0,35 [0,26; 0,42] & 0,46 [0,40; 0,54] \\
+P1, seed 101 & 0,36 [0,32; 0,44] & 0,14 [0,11; 0,17] & 0,17 [0,11; 0,20] & 0,28 [0,24; 0,36] \\
+P2, bẫy chữ U & 0,75 [0,63; 0,87] & 0,49 [0,40; 0,54] & 0,72 [0,53; 0,84] & 0,71 [0,59; 0,82] \\
+P2, $w=0{,}04$ & 0,44 [0,37; 0,51] & 0,36 [0,31; 0,41] & 0,46 [0,36; 0,51] & 0,58 [0,51; 0,72] \\
+P2, $w=0{,}02$ & 0,41 [0,36; 0,48] & 0,33 [0,28; 0,39] & 0,43 [0,37; 0,57] & 0,70 [0,59; 0,84] \\
+P2, $w=0{,}01$ & 0,44 [0,39; 0,52] & 0,36 [0,31; 0,47] & 0,47 [0,34; 0,65] & 0,65 [0,54; 0,81] \\
+P3, $d=2$ & 0,37 [0,34; 0,42] & 0,14 [0,11; 0,16] & 0,14 [0,11; 0,17] & 0,35 [0,31; 0,39] \\
+P3, $d=3$ & 2,79 [2,53; 3,04] & 0,71 [0,62; 0,76] & 0,62 [0,56; 0,72] & 2,77 [2,48; 3,08] \\
+P3, $d=4$ & 8,14 [7,32; 8,91] & 1,98 [1,73; 2,11] & 2,21 [1,98; 2,47] & 8,46 [7,74; 9,21] \\
 \bottomrule
 \end{tabularx}
 \caption{Gap cuối (\%), median [Q1; Q3] của 50 lần chạy. RRT-Connect có gap 41--70\%, không đưa vào bảng.}
@@ -205,9 +205,9 @@ P3, $d=4$ & 8,73 [7,76; 9,79] & 2,20 [2,03; 2,39] & 2,21 [1,98; 2,47] & 8,46 [7,
 \end{figure}
 
 \begin{itemize}
-  \item \textbf{Theo số chiều:} thời gian median để đạt $1{,}05\,c^*$ của Informed RRT* là 0,013~s, 0,068~s và 0,56~s ở $d=2,3,4$. RRT* cần 0,027~s và 1,34~s ở $d=2,3$; ở $d=4$ không lần nào trong 50 lần đạt được sau 15~s. BIT* đạt ở $d=2,3$ (0,055~s và 0,135~s) nhưng không lần nào đạt ở $d=4$. Bản OMPL của Informed RRT* cần 0,055~s, 0,056~s và 0,56~s; hai giá trị đầu đúng bằng mốc kiểm tra đầu tiên sau lời giải đầu (bước 50~ms), nên chỉ là cận trên.
-  \item \textbf{Đối chiếu với dự đoán:} mục~\ref{sec:phs} dự đoán Informed RRT* có mật độ mẫu có ích cao hơn RRT* 2,5; 7,1 và 22,5 lần ở $d=2,3,4$ khi đã hội tụ. Tỉ số thời gian đo được (RRT* chia Informed RRT*) là 2,0 ở $d=2$; 19,5 ở $d=3$; và lớn hơn 26 ở $d=4$ (15~s chia 0,56~s). Xu hướng tăng theo $d$ khớp với dự đoán. Tỉ số thời gian không phải tỉ số mật độ: mật độ cao hơn còn làm chi phí giảm nhanh hơn, làm tập informed co lại, nên lợi ích cộng dồn và tỉ số thời gian ở $d=3,4$ vượt tỉ số mật độ.
-  \item \textbf{Ở 2D:} chênh lệch gap giữa Informed RRT* và RRT* nhỏ (0,06--0,50 điểm phần trăm), vì sau 5~s cả hai planner đã gần $c^*$.
+  \item \textbf{Theo số chiều:} thời gian median để đạt $1{,}05\,c^*$ của Informed RRT* là 0,008~s, 0,048~s và 0,36~s ở $d=2,3,4$. RRT* cần 0,016~s và 0,92~s ở $d=2,3$; ở $d=4$ không lần nào trong 50 lần đạt được sau 15~s. BIT* đạt ở $d=2,3$ (0,055~s và 0,135~s) nhưng không lần nào đạt ở $d=4$. Bản OMPL của Informed RRT* cần 0,055~s, 0,056~s và 0,56~s; hai giá trị đầu đúng bằng mốc kiểm tra đầu tiên sau lời giải đầu (bước 50~ms), nên chỉ là cận trên.
+  \item \textbf{Đối chiếu với dự đoán:} mục~\ref{sec:phs} dự đoán Informed RRT* có mật độ mẫu có ích cao hơn RRT* 2,5; 7,1 và 22,5 lần ở $d=2,3,4$ khi đã hội tụ. Tỉ số thời gian đo được (RRT* chia Informed RRT*) là 2,0 ở $d=2$; 19,0 ở $d=3$; và lớn hơn 42 ở $d=4$ (15~s chia 0,36~s). Xu hướng tăng theo $d$ khớp với dự đoán. Tỉ số thời gian không phải tỉ số mật độ: mật độ cao hơn còn làm chi phí giảm nhanh hơn, làm tập informed co lại, nên lợi ích cộng dồn và tỉ số thời gian ở $d=3,4$ vượt tỉ số mật độ.
+  \item \textbf{Ở 2D:} chênh lệch gap giữa Informed RRT* và RRT* nhỏ (0,08--0,39 điểm phần trăm), vì sau 5~s cả hai planner đã gần $c^*$.
 \end{itemize}
 
 \section{Scaling và profiling}
@@ -354,7 +354,7 @@ Kết quả của mục này có hai giới hạn. Phần scaling đo trên mi�
   \end{itemize}
   \item \textbf{Kiểm soát:} mọi biến thể dùng chung bản đồ, điểm đầu, điểm đích, seed, $\eta$, goal bias, kd-tree và bộ kiểm tra va chạm. Mỗi biến thể Informed RRT* khác bản mặc định đúng một tham số; một test kiểm tra điều này trên file cấu hình. Cùng seed thì các biến thể lấy mẫu và tỉa cây có cùng lời giải đầu, nên khác biệt chỉ đến từ pha cải thiện.
   \item \textbf{Kiểm định:} mỗi biến thể so với một mốc định trước, không so mọi cặp. Mốc của các biến thể Informed RRT* và của RRT* là bản mặc định (lấy mẫu trực tiếp); mốc của các biến thể bán kính là RRT* với $\gamma=1{,}1\gamma^*$. Dùng Mann--Whitney trên chi phí cuối, hiệu chỉnh Holm trong từng bài toán, mức 0,05. Vì các biến thể dùng chung seed, nhóm làm thêm phân tích độ nhạy bằng Wilcoxon signed-rank ghép cặp theo seed~\cite{wilcoxon1945}, cùng hiệu chỉnh Holm. Phân tích này được thêm sau khi đã xem kết quả chính, nên chỉ dùng để đối chiếu.
-  \item \textbf{Máy chạy:} cùng máy, điều kiện và commit với thực nghiệm chính (Bảng~\ref{tab:thiet_lap}), 4 tiến trình, thứ tự chạy xáo trộn. Thí nghiệm cùng số vòng lặp còn được chạy trên một máy thứ hai (Intel i7-10875H, Windows 11) và cho gap trùng nhau ở cả 35 ô của Bảng~\ref{tab:ablation_iters}.
+  \item \textbf{Máy chạy:} cùng máy và điều kiện với thực nghiệm chính (Bảng~\ref{tab:thiet_lap}), commit \texttt{7b535ce} (kd-tree lá 64), 4 tiến trình, thứ tự chạy xáo trộn. Thí nghiệm cùng số vòng lặp còn được chạy trên một máy thứ hai (Intel i7-10875H, Windows 11) và cho gap trùng nhau ở cả 35 ô của Bảng~\ref{tab:ablation_iters}.
 \end{itemize}
 
 \begin{table}[H]
@@ -414,10 +414,10 @@ IRRT* r-informed & 2{,}63 {\scriptsize(0{,}194)} & 1{,}28 {\scriptsize(1{,}000)}
   \item \textbf{Lợi ích đến từ tập informed, không từ cách sinh mẫu:} thay lấy mẫu informed bằng lấy mẫu đều (vẫn tỉa cây) làm gap tăng 1,3--2,7 lần, có ý nghĩa ở cả năm bài toán. Lấy mẫu loại bỏ không khác có ý nghĩa so với trực tiếp ($p$ nhỏ nhất 0,053), đúng với việc hai cách có cùng phân phối.
   \item \textbf{Tỉ lệ mẫu có ích:} khi lấy mẫu đều, RRT* chỉ có 44\%, 26\% và 19\% số mẫu sau lời giải đầu rơi vào tập informed ở $d=2,3,4$. Vậy Informed RRT* có mật độ mẫu có ích cao hơn 2,3; 3,9; và 5,2 lần. Mục~\ref{sec:phs} dự đoán 2,5; 7,1; và 22,5 lần \emph{khi đã hội tụ}. Ở $d=4$ số đo thấp hơn nhiều vì sau 3.000 vòng gap của RRT* còn 14\%, nên tập informed còn lớn.
   \item \textbf{Đối chứng P2:} thể tích PHS lớn hơn miền trong suốt quá trình chạy, nên lấy mẫu trực tiếp và loại bỏ chạy cùng một nhánh mã và cho chi phí trùng nhau ở cả 30 lần. Mật độ mẫu chỉ tăng 1,28 lần (dự đoán 1,33), và lợi ích cũng nhỏ nhất: 1,28\% so với 1,66\%.
-  \item \textbf{Chi phí mỗi vòng lặp:} mẫu dồn vào tập informed nên mỗi đỉnh có nhiều láng giềng hơn. Với cùng 3.000 vòng, Informed RRT* tốn thời gian gấp 1,15--1,27 lần RRT* ở 2D, 1,45 lần ở $d=3$ và 2,14 lần ở $d=4$ (27.021 so với 5.059 lần kiểm tra cạnh). Vì vậy cần thêm phép so cùng thời gian.
+  \item \textbf{Chi phí mỗi vòng lặp:} mẫu dồn vào tập informed nên mỗi đỉnh có nhiều láng giềng hơn. Với cùng 3.000 vòng, Informed RRT* tốn thời gian gấp 1,05--1,70 lần RRT* ở 2D, 1,40 lần ở $d=3$ và 2,03 lần ở $d=4$ (27.021 so với 5.059 lần kiểm tra cạnh). Vì vậy cần thêm phép so cùng thời gian.
 \end{itemize}
 
-\textbf{Cùng thời gian.} Bảng~\ref{tab:ablation_time} và Hình~\ref{fig:ablation_time} tính cả chi phí của mỗi vòng lặp. Cả 1.440 lần chạy đều có lời giải hợp lệ. Trước lời giải đầu, sáu biến thể Informed RRT* chạy cùng các bước, nên thời gian tới lời giải đầu gần nhau: median 2--4 ms ở P3 và 39--45 ms ở P1.
+\textbf{Cùng thời gian.} Bảng~\ref{tab:ablation_time} và Hình~\ref{fig:ablation_time} tính cả chi phí của mỗi vòng lặp. Cả 1.440 lần chạy đều có lời giải hợp lệ. Trước lời giải đầu, sáu biến thể Informed RRT* chạy cùng các bước, nên thời gian tới lời giải đầu gần nhau: median 2--3 ms ở P3 và 28--29 ms ở P1.
 
 \begin{table}[H]
 \centering\small
@@ -426,18 +426,18 @@ IRRT* r-informed & 2{,}63 {\scriptsize(0{,}194)} & 1{,}28 {\scriptsize(1{,}000)}
 \toprule
 \textbf{Biến thể} & \textbf{P1} & \textbf{P3, $d=2$} & \textbf{P3, $d=3$} & \textbf{P3, $d=4$} \\
 \midrule
-IRRT* direct & 0{,}31 & 0{,}21 & 0{,}93 & 2{,}51 \\
-IRRT* rejection & 0{,}30 {\scriptsize(1{,}000)} & 0{,}21 {\scriptsize(1{,}000)} & 0{,}96 {\scriptsize(0{,}378)} & 2{,}64 {\scriptsize(0{,}955)} \\
-IRRT* uniform & \textbf{0{,}68} {\scriptsize($<$0{,}001)} & \textbf{0{,}48} {\scriptsize($<$0{,}001)} & \textbf{2{,}64} {\scriptsize($<$0{,}001)} & \textbf{7{,}51} {\scriptsize($<$0{,}001)} \\
-IRRT* no-prune & 0{,}34 {\scriptsize(0{,}549)} & 0{,}22 {\scriptsize(1{,}000)} & 0{,}94 {\scriptsize(0{,}666)} & 2{,}61 {\scriptsize(0{,}955)} \\
-IRRT* prune-cost & 0{,}31 {\scriptsize(1{,}000)} & 0{,}21 {\scriptsize(1{,}000)} & 0{,}84 {\scriptsize(0{,}271)} & 2{,}39 {\scriptsize(0{,}955)} \\
-IRRT* r-informed & \textbf{0{,}39} {\scriptsize(0{,}027)} & \textbf{0{,}35} {\scriptsize($<$0{,}001)} & \textbf{2{,}55} {\scriptsize($<$0{,}001)} & \textbf{7{,}75} {\scriptsize($<$0{,}001)} \\
-RRT* gamma0.5 & \textbf{10{,}85} {\scriptsize($<$0{,}001)} & \textbf{5{,}30} {\scriptsize($<$0{,}001)} & \textbf{31{,}08} {\scriptsize($<$0{,}001)} & \textbf{67{,}94} {\scriptsize($<$0{,}001)} \\
-RRT* gamma1.1 & \textbf{1{,}00} {\scriptsize($<$0{,}001)} & \textbf{0{,}53} {\scriptsize($<$0{,}001)} & \textbf{3{,}41} {\scriptsize($<$0{,}001)} & \textbf{9{,}27} {\scriptsize($<$0{,}001)} \\
-RRT* gamma2 & \textbf{0{,}50} {\scriptsize($<$0{,}001)} & \textbf{0{,}36} {\scriptsize($<$0{,}001)} & \textbf{1{,}57} {\scriptsize($<$0{,}001)} & \textbf{4{,}46} {\scriptsize($<$0{,}001)} \\
-RRT* gamma4 & 0{,}81 {\scriptsize(0{,}635)} & \textbf{0{,}38} {\scriptsize($<$0{,}001)} & \textbf{1{,}51} {\scriptsize($<$0{,}001)} & \textbf{4{,}39} {\scriptsize($<$0{,}001)} \\
-RRT* knn & \textbf{0{,}75} {\scriptsize(0{,}005)} & 0{,}53 {\scriptsize(1{,}000)} & 3{,}42 {\scriptsize(0{,}796)} & 10{,}44 {\scriptsize(0{,}246)} \\
-RRT* exp d+1 & \textbf{0{,}64} {\scriptsize($<$0{,}001)} & \textbf{0{,}38} {\scriptsize($<$0{,}001)} & \textbf{1{,}49} {\scriptsize($<$0{,}001)} & \textbf{5{,}36} {\scriptsize($<$0{,}001)} \\
+IRRT* direct & 0{,}23 & 0{,}17 & 0{,}80 & 2{,}22 \\
+IRRT* rejection & 0{,}25 {\scriptsize(0{,}965)} & 0{,}18 {\scriptsize(1{,}000)} & 0{,}88 {\scriptsize(0{,}329)} & 2{,}32 {\scriptsize(1{,}000)} \\
+IRRT* uniform & \textbf{0{,}53} {\scriptsize($<$0{,}001)} & \textbf{0{,}38} {\scriptsize($<$0{,}001)} & \textbf{2{,}35} {\scriptsize($<$0{,}001)} & \textbf{6{,}98} {\scriptsize($<$0{,}001)} \\
+IRRT* no-prune & 0{,}28 {\scriptsize(0{,}131)} & 0{,}18 {\scriptsize(1{,}000)} & 0{,}81 {\scriptsize(1{,}000)} & 2{,}30 {\scriptsize(0{,}667)} \\
+IRRT* prune-cost & 0{,}24 {\scriptsize(0{,}965)} & 0{,}18 {\scriptsize(1{,}000)} & 0{,}72 {\scriptsize(0{,}329)} & 2{,}12 {\scriptsize(1{,}000)} \\
+IRRT* r-informed & \textbf{0{,}34} {\scriptsize($<$0{,}001)} & \textbf{0{,}29} {\scriptsize($<$0{,}001)} & \textbf{2{,}41} {\scriptsize($<$0{,}001)} & \textbf{7{,}15} {\scriptsize($<$0{,}001)} \\
+RRT* gamma0.5 & \textbf{10{,}24} {\scriptsize($<$0{,}001)} & \textbf{4{,}52} {\scriptsize($<$0{,}001)} & \textbf{27{,}64} {\scriptsize($<$0{,}001)} & \textbf{66{,}62} {\scriptsize($<$0{,}001)} \\
+RRT* gamma1.1 & \textbf{0{,}78} {\scriptsize($<$0{,}001)} & \textbf{0{,}46} {\scriptsize($<$0{,}001)} & \textbf{3{,}17} {\scriptsize($<$0{,}001)} & \textbf{8{,}87} {\scriptsize($<$0{,}001)} \\
+RRT* gamma2 & \textbf{0{,}39} {\scriptsize($<$0{,}001)} & \textbf{0{,}27} {\scriptsize($<$0{,}001)} & \textbf{1{,}26} {\scriptsize($<$0{,}001)} & \textbf{4{,}08} {\scriptsize($<$0{,}001)} \\
+RRT* gamma4 & 0{,}68 {\scriptsize(0{,}514)} & \textbf{0{,}31} {\scriptsize($<$0{,}001)} & \textbf{1{,}27} {\scriptsize($<$0{,}001)} & \textbf{3{,}97} {\scriptsize($<$0{,}001)} \\
+RRT* knn & \textbf{0{,}51} {\scriptsize($<$0{,}001)} & 0{,}45 {\scriptsize(1{,}000)} & 3{,}22 {\scriptsize(1{,}000)} & 9{,}07 {\scriptsize(1{,}000)} \\
+RRT* exp d+1 & \textbf{0{,}49} {\scriptsize($<$0{,}001)} & \textbf{0{,}27} {\scriptsize($<$0{,}001)} & \textbf{1{,}23} {\scriptsize($<$0{,}001)} & \textbf{4{,}74} {\scriptsize($<$0{,}001)} \\
 \bottomrule
 \end{tabular}
 \caption{Median optimality gap (\%) khi hết ngân sách (3 s ở 2D, 8 s ở 3D và 4D), 30 lần chạy. Trong ngoặc: $p$ sau hiệu chỉnh Holm; in đậm: khác mốc có ý nghĩa. Mốc của năm dòng RRT* khác là RRT* với $\gamma=1{,}1\gamma^*$; mốc của các dòng còn lại là Informed RRT* mặc định}
@@ -451,25 +451,25 @@ RRT* exp d+1 & \textbf{0{,}64} {\scriptsize($<$0{,}001)} & \textbf{0{,}38} {\scr
 \end{figure}
 
 \begin{itemize}
-  \item \textbf{Toàn bộ phần informed:} lợi ích vẫn còn khi tính cả chi phí mỗi vòng lặp. Gap của RRT* gấp 2,5; 3,7; và 3,7 lần Informed RRT* ở P3 với $d=2,3,4$, và gấp 3,2 lần ở P1 ($p<0{,}001$, $A_{12}$ từ 0,994 tới 1,000). Để đạt chi phí dưới $1{,}05\,c^*$ ở $d=3$, Informed RRT* cần 0,09 s, RRT* cần 1,5 s. Ở $d=4$, Informed RRT* cần 0,51 s, còn RRT* quá nửa số lần chạy chưa đạt sau 8 s.
-  \item \textbf{Trực tiếp so với loại bỏ:} không khác có ý nghĩa ($p$ nhỏ nhất 0,378). Lấy mẫu loại bỏ chậm hơn mỗi mẫu (Hình~\ref{fig:phs_time}), nhưng lấy mẫu chỉ là phần nhỏ của một vòng lặp: số vòng giảm không quá 11\%. Với $d\le4$, lý do chọn lấy mẫu trực tiếp là nó không suy biến khi $c_{best}\to c_{min}$, không phải tốc độ.
-  \item \textbf{Bán kính theo tập informed:} gap lớn hơn 1,7; 2,7; và 3,1 lần ở P3 với $d=2,3,4$, và 1,3 lần ở P1; khác biệt có ý nghĩa ở cả bốn bài toán (ở P1 $p=0{,}027$). Mỗi vòng rẻ hơn (38.089 so với 17.307 vòng ở $d=4$) nhưng không bù được số lần rewire mất đi. Với cùng số vòng, ở P1 kiểm định chính chưa đủ để kết luận ($p=0{,}19$), còn phân tích ghép cặp cho thấy nó kém hơn ($p=0{,}004$).
-  \item \textbf{Hệ số bán kính:} $\gamma=0{,}5\gamma^*$ vi phạm điều kiện của Định lý~\ref{thm:ao} và gap lớn hơn 7--11 lần. $\gamma=2\gamma^*$ giảm gap 1,5--2,2 lần ở cả bốn bài toán. $\gamma=4\gamma^*$ cũng tốt hơn ở P3, nhưng ở P1 không khác có ý nghĩa ($p=0{,}64$): mỗi vòng đắt hơn nên số vòng giảm từ 24.435 xuống 7.066.
-  \item \textbf{Tập láng giềng:} $k$ gần nhất chỉ tốt hơn ở P1 ($p=0{,}005$); ba bài toán còn lại không khác có ý nghĩa.
+  \item \textbf{Toàn bộ phần informed:} lợi ích vẫn còn khi tính cả chi phí mỗi vòng lặp. Gap của RRT* gấp 2,7; 3,9; và 4,0 lần Informed RRT* ở P3 với $d=2,3,4$, và gấp 3,4 lần ở P1 ($p<0{,}001$, $A_{12}$ từ 0,996 tới 1,000). Để đạt chi phí dưới $1{,}05\,c^*$ ở $d=3$, Informed RRT* cần 0,05 s, RRT* cần 1,04 s. Ở $d=4$, Informed RRT* cần 0,35 s, còn RRT* quá nửa số lần chạy chưa đạt sau 8 s.
+  \item \textbf{Trực tiếp so với loại bỏ:} không khác có ý nghĩa ($p$ nhỏ nhất 0,329). Lấy mẫu loại bỏ chậm hơn mỗi mẫu (Hình~\ref{fig:phs_time}), nhưng lấy mẫu chỉ là phần nhỏ của một vòng lặp: số vòng giảm 8--17\%. Với $d\le4$, lý do chọn lấy mẫu trực tiếp là nó không suy biến khi $c_{best}\to c_{min}$, không phải tốc độ.
+  \item \textbf{Bán kính theo tập informed:} gap lớn hơn 1,7; 3,0; và 3,2 lần ở P3 với $d=2,3,4$, và 1,5 lần ở P1; khác biệt có ý nghĩa ở cả bốn bài toán ($p<0{,}001$). Mỗi vòng rẻ hơn (54.941 so với 28.507 vòng ở $d=4$) nhưng không bù được số lần rewire mất đi. Với cùng số vòng, ở P1 kiểm định chính chưa đủ để kết luận ($p=0{,}19$), còn phân tích ghép cặp cho thấy nó kém hơn ($p=0{,}004$).
+  \item \textbf{Hệ số bán kính:} $\gamma=0{,}5\gamma^*$ vi phạm điều kiện của Định lý~\ref{thm:ao} và gap lớn hơn 7--13 lần. $\gamma=2\gamma^*$ giảm gap 1,7--2,5 lần ở cả bốn bài toán. $\gamma=4\gamma^*$ cũng tốt hơn ở P3, nhưng ở P1 không khác có ý nghĩa ($p=0{,}51$): mỗi vòng đắt hơn nên số vòng giảm từ 32.801 xuống 9.859.
+  \item \textbf{Tập láng giềng:} $k$ gần nhất chỉ tốt hơn ở P1 ($p<0{,}001$); ba bài toán còn lại không khác có ý nghĩa.
   \item \textbf{Số mũ $1/(d+1)$:} tốt hơn ở cả bốn bài toán. Số mũ này làm bán kính lớn hơn, giống tăng $\gamma$, nên thí nghiệm không tách được ảnh hưởng của riêng số mũ.
 \end{itemize}
 
 \textbf{Nếu bỏ từng thành phần.}
 \begin{itemize}
-  \item \textbf{Bỏ lấy mẫu informed} (chỉ còn tỉa cây): gap tăng 2,2--3,0 lần, có ý nghĩa ở cả bốn bài toán. Đây là thành phần tạo ra lợi ích.
-  \item \textbf{Bỏ tỉa cây} (chỉ còn lấy mẫu informed): theo kiểm định chính, không khác có ý nghĩa ở bài toán nào, cả khi cùng thời gian ($p\ge0{,}55$) lẫn cùng số vòng ($p\ge0{,}11$). Phân tích ghép cặp chỉ thấy khác biệt ở P3, $d=4$ với cùng số vòng: gap 4,43\% so với 4,11\% ($p=0{,}006$); khi cùng thời gian thì không ($p=0{,}50$). Lợi ích của tỉa cây nếu có thì nhỏ hơn nhiều so với lấy mẫu informed. Khi cùng thời gian, tiêu chuẩn chấp nhận được chỉ bỏ 0,4--7\% số đỉnh (median), vì mẫu mới đã nằm trong tập informed. Nhóm vẫn bật tỉa cây vì nó giữ cây nhỏ hơn và không làm chi phí cuối kém đi ở bài toán nào.
+  \item \textbf{Bỏ lấy mẫu informed} (chỉ còn tỉa cây): gap tăng 2,2--3,1 lần, có ý nghĩa ở cả bốn bài toán. Đây là thành phần tạo ra lợi ích.
+  \item \textbf{Bỏ tỉa cây} (chỉ còn lấy mẫu informed): theo kiểm định chính, không khác có ý nghĩa ở bài toán nào, cả khi cùng thời gian ($p\ge0{,}13$) lẫn cùng số vòng ($p\ge0{,}11$). Phân tích ghép cặp thấy khác biệt ở hai chỗ, đều nghiêng về bản có tỉa cây: P3, $d=4$ với cùng số vòng (gap 4,43\% so với 4,11\%, $p=0{,}006$) và P1 với cùng thời gian (0,28\% so với 0,23\%, $p=0{,}022$). Lợi ích của tỉa cây nếu có thì nhỏ hơn nhiều so với lấy mẫu informed. Khi cùng thời gian, tiêu chuẩn chấp nhận được chỉ bỏ 0,3--5\% số đỉnh (median), vì mẫu mới đã nằm trong tập informed. Nhóm vẫn bật tỉa cây vì nó giữ cây nhỏ hơn và không làm chi phí cuối kém đi ở bài toán nào.
 \end{itemize}
 
-\textbf{Phân tích ghép cặp theo seed.} Hai kiểm định cho cùng kết luận ở 72/74 phép so (cả 44 phép so cùng thời gian, 28/30 cùng số vòng). Hai phép so còn lại chỉ có ý nghĩa khi ghép cặp, đều với cùng số vòng: bán kính theo tập informed ở P1 và tắt tỉa cây ở P3, $d=4$. Cả hai đều nghiêng về bản mặc định.
+\textbf{Phân tích ghép cặp theo seed.} Hai kiểm định cho cùng kết luận ở 71/74 phép so (43/44 cùng thời gian, 28/30 cùng số vòng). Ba phép so còn lại chỉ có ý nghĩa khi ghép cặp: bán kính theo tập informed ở P1 và tắt tỉa cây ở P3, $d=4$ (cùng số vòng), và tắt tỉa cây ở P1 (cùng thời gian). Cả ba đều nghiêng về bản mặc định.
 
 \textbf{Giới hạn.}
 \begin{itemize}
-  \item \textbf{Phụ thuộc bán kính:} RRT* với $\gamma=2\gamma^*$ đã thu được một phần lợi ích mà không cần tập informed (4,46\% ở $d=4$, so với 9,27\% của RRT* gốc và 2,51\% của Informed RRT*). Nhóm chưa thử $\gamma=2\gamma^*$ cho Informed RRT*, nên các tỉ số trên chỉ đúng với $\gamma=1{,}1\gamma^*$.
+  \item \textbf{Phụ thuộc bán kính:} RRT* với $\gamma=2\gamma^*$ đã thu được một phần lợi ích mà không cần tập informed (4,08\% ở $d=4$, so với 8,87\% của RRT* gốc và 2,22\% của Informed RRT*). Nhóm chưa thử $\gamma=2\gamma^*$ cho Informed RRT*, nên các tỉ số trên chỉ đúng với $\gamma=1{,}1\gamma^*$.
   \item \textbf{Phạm vi:} P1 chỉ có một bản đồ, P3 chỉ có một vật cản và $d\le4$. ``Không khác có ý nghĩa'' với 30 lần chạy không có nghĩa là bằng nhau.
   \item \textbf{Phụ thuộc máy:} kết quả cùng thời gian phụ thuộc tốc độ máy; thí nghiệm cùng số vòng thì không, và đã cho cùng gap trên hai máy khác nhau. Các kết luận ở trên đều được cả hai thí nghiệm ủng hộ, trừ các điểm đã nêu riêng.
 \end{itemize}
@@ -478,11 +478,11 @@ RRT* exp d+1 & \textbf{0{,}64} {\scriptsize($<$0{,}001)} & \textbf{0{,}38} {\scr
 \label{sec:so_bai_bao}
 Gammell và cộng sự~\cite{gammell2018} đưa ra ba nhận định mà thí nghiệm của nhóm kiểm tra được:
 \begin{itemize}
-  \item \textbf{Lợi ích tăng theo số chiều:} bài báo chứng minh xác suất một mẫu đều cải thiện được lời giải giảm nhanh hơn hàm mũ theo $d$ (Định lý 14). Ở P3, tỉ số gap cuối của RRT* so với Informed RRT* tăng từ 2,4 ở $d=2$ lên 4,0 ở $d=3$ và 4,0 ở $d=4$; tỉ số thời gian để đạt $1{,}05\,c^*$ tăng từ 2,0 lên 19,5 rồi lớn hơn 26 (mục~\ref{sec:gap}). Kết quả cùng chiều với bài báo.
-  \item \textbf{Lợi ích phụ thuộc $c_{best}/c_{min}$:} bài báo cho biết lợi ích nhỏ khi PHS lớn so với miền. Ở ba hành lang của P2, nơi PHS lớn hơn miền ngay cả khi đã đạt $c^*$, lợi ích nhỏ nhất: $A_{12}$ từ 0,26 tới 0,32, so với $A_{12}\le0{,}012$ ở P1 và P3 (mục~\ref{sec:kiem_dinh}).
+  \item \textbf{Lợi ích tăng theo số chiều:} bài báo chứng minh xác suất một mẫu đều cải thiện được lời giải giảm nhanh hơn hàm mũ theo $d$ (Định lý 14). Ở P3, tỉ số gap cuối của RRT* so với Informed RRT* tăng từ 2,7 ở $d=2$ lên 3,9 ở $d=3$ và 4,1 ở $d=4$; tỉ số thời gian để đạt $1{,}05\,c^*$ tăng từ 2,0 lên 19,0 rồi lớn hơn 42 (mục~\ref{sec:gap}). Kết quả cùng chiều với bài báo.
+  \item \textbf{Lợi ích phụ thuộc $c_{best}/c_{min}$:} bài báo cho biết lợi ích nhỏ khi PHS lớn so với miền. Ở ba hành lang của P2, nơi PHS lớn hơn miền ngay cả khi đã đạt $c^*$, lợi ích nhỏ nhất: $A_{12}$ từ 0,25 tới 0,28, so với $A_{12}\le0{,}005$ ở P1 và P3 (mục~\ref{sec:kiem_dinh}).
   \item \textbf{Không làm chậm lời giải đầu:} trước lời giải đầu, Informed RRT* chạy giống RRT*. Bản cài của nhóm cho cùng đường đi tới lời giải đầu khi cùng seed (mục~\ref{sec:kiem_dinh}), nên thời gian tới lời giải đầu không khác.
 \end{itemize}
-Nhóm không so số tuyệt đối với bài báo vì ba lý do. (1) Bản cài viết bằng Python, chậm hơn C++ của OMPL nhiều lần mỗi vòng: ở $d=4$, trong cùng 15~s bản OMPL kiểm tra 678 nghìn cạnh, bản tự cài 154 nghìn. (2) Ngân sách 5--15~s ngắn hơn và bài toán khác bài báo, nên chỉ so được xu hướng. (3) Bài toán điểm của nhóm dừng ở $d=4$. Mục~\ref{sec:vamp} kiểm tra thêm tay máy 7 bậc tự do bằng VAMP và cũng thấy lợi ích của PHS ở cả 7/7 bộ bài toán.
+Nhóm không so số tuyệt đối với bài báo vì ba lý do. (1) Bản cài viết bằng Python, chậm hơn C++ của OMPL nhiều lần mỗi vòng: ở $d=4$, trong cùng 15~s bản OMPL kiểm tra 678 nghìn cạnh, bản tự cài 198 nghìn. (2) Ngân sách 5--15~s ngắn hơn và bài toán khác bài báo, nên chỉ so được xu hướng. (3) Bài toán điểm của nhóm dừng ở $d=4$. Mục~\ref{sec:vamp} kiểm tra thêm tay máy 7 bậc tự do bằng VAMP và cũng thấy lợi ích của PHS ở cả 7/7 bộ bài toán.
 
 \section{Đã thử nhưng không áp dụng}
 \label{sec:da_thu}
