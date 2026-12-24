@@ -2,6 +2,15 @@
 
 Biên dịch: `make report` ở thư mục gốc repo, ra `report/main.pdf`. Trên Overleaf, chọn Compiler → XeLaTeX.
 
+Chạy `make figures` trước để có đủ hình (thiếu hình thì PDF hiện khung TODO). BasicTeX trên macOS thiếu vài gói; cài một lần:
+
+```bash
+sudo tlmgr update --self
+sudo tlmgr install lastpage ifoddpage makecell multirow algorithm2e enumitem relsize
+```
+
+Gặp lỗi `File 'xxx.sty' not found` thì cài thêm gói đó bằng `sudo tlmgr install xxx`.
+
 Bố cục theo mẫu HCMUT: bìa trường, header logo, bảng phân công và khai báo AI ngay sau mục lục, mỗi gói viết chương của mình.
 
 **Trạng thái hiện tại:** Chương 1–4 và phần thiết lập của Chương 5 là bản nháp. Người phụ trách phải đọc, kiểm chứng và sửa lại theo cách hiểu của mình. Các mục cần số liệu thực nghiệm còn để `\todo{...}` (chữ cam). Trước khi nộp, lệnh sau phải không còn kết quả:
