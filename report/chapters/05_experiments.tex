@@ -494,5 +494,4 @@ Nhóm không so số tuyệt đối với bài báo vì ba lý do. (1) Bản cà
   \item \textbf{Bán kính theo tập informed} (công thức 22 trong~\cite{gammell2018}): trên tập chỉnh (seed 0--9), chi phí cuối kém hơn có ý nghĩa ở 4/5 bài toán, nên không áp dụng. Mục~\ref{sec:ablation} xác nhận lại trên tập báo cáo.
   \item \textbf{Chạy song song trên mọi lõi:} máy có 4 lõi nhanh và 6 lõi tiết kiệm điện. Chạy 9 tiến trình thì mỗi lần chạy RRT* làm được ít hơn 35--40\% số vòng lặp so với khi chạy 4 tiến trình, vì một phần tiến trình rơi vào lõi chậm. Với ngân sách tính bằng giây, điều này làm kết quả phụ thuộc vào lõi được cấp. Nhóm chạy số tiến trình bằng số lõi nhanh.
   \item \textbf{Để mỗi tiến trình con tự dựng bài toán:} tiến trình con tính lại $c^*$ bằng visibility graph trước khi chạy, nên đỉnh bộ nhớ nền ở P1 lên khoảng 115 MB thay vì 88 MB như ở các bài toán khác, và phần bộ nhớ tăng thêm do planner bị đo thấp hơn thật. Bộ chạy hiện dựng bài toán một lần ở tiến trình cha rồi gửi bản sao sang.
-  \item \todo{Mỗi gói bổ sung 1--2 dòng: phương án, kết quả đo, lý do bỏ.}
 \end{itemize}

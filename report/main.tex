@@ -28,7 +28,7 @@
 % \hinh[tùy chọn]{file}: chèn hình nếu đã có, nếu chưa chạy make figures thì hiện khung TODO
 \makeatletter
 \newcommand{\hinh}[2][width=\linewidth]{\def\hinh@found{}%
-  \@for\hinh@dir:={,figures/,../figures/main/,../figures/ablation/,../figures/extension/,../results/scaling/,../results/phs/}\do{%
+  \@for\hinh@dir:={,figures/,../figures/main/,../figures/ablation/,../figures/extension/,../figures/vamp/,../figures/scaling/,../figures/phs/,../results/scaling/,../results/phs/}\do{%
     \ifx\hinh@found\@empty\IfFileExists{\hinh@dir#2}{\edef\hinh@found{\hinh@dir#2}}{}\fi}%
   \ifx\hinh@found\@empty\fbox{\parbox{0.9\linewidth}{\centering\todo{chưa có \texttt{\detokenize{#2}} -- chạy make figures}}}%
   \else\includegraphics[#1]{\hinh@found}\fi}
