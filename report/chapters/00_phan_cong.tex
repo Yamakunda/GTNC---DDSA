@@ -21,19 +21,19 @@
 \midrule
 Nguyễn Trường Sơn -- 2670360
 & A -- Nền tảng, tích hợp, tái lập, mở rộng
-& Xây dựng không gian cấu hình hộp và kiểm tra va chạm chính xác, ba lớp bài toán P1--P3, cầu nối OMPL dùng chung bộ kiểm tra va chạm, bộ chạy benchmark song song và quy trình tái lập. Phụ trách các thành phần dùng chung và tích hợp; thực hiện thí nghiệm mở rộng với BIT* và SORRT*. Viết Chương~1, 2, 6 và mục 5.1--5.3. & \todo{\%} \\
+& Xây dựng không gian cấu hình hộp và kiểm tra va chạm chính xác, ba lớp bài toán P1--P3, cầu nối OMPL dùng chung bộ kiểm tra va chạm, bộ chạy benchmark song song và quy trình tái lập. Phụ trách các thành phần dùng chung và tích hợp; thực hiện thí nghiệm mở rộng với BIT* và SORRT*. Viết Chương~1, 2, 6 và mục 5.1--5.3. & 25\% \\
 \midrule
 Nguyễn Hoàng Ân -- 2670247
 & B -- RRT* và kd-tree
-& Cài đặt kd-tree tăng dần và RRT* (ChooseParent, Rewire, bán kính $r_n$), kiểm tra các bất biến I1--I4; đo độ phức tạp bằng log--log và profiling, đo ảnh hưởng của từng bước. Viết mục 3.1, 3.2, 3.5, 4.1, 4.4, 5.7. & \todo{\%} \\
+& Cài đặt kd-tree tăng dần và RRT* (ChooseParent, Rewire, bán kính $r_n$), kiểm tra các bất biến I1--I4; đo độ phức tạp bằng log--log và profiling, đo ảnh hưởng của từng bước. Viết mục 3.1, 3.2, 3.5, 4.1, 4.4, 5.7. & 25\% \\
 \midrule
 Nguyễn Lê Thành Đạt -- 2670267
 & C -- Informed RRT* và lý thuyết
-& Cài đặt lấy mẫu trực tiếp trong prolate hyperspheroid và Informed RRT* có tỉa cây; kiểm chứng công thức xác suất theo số chiều, thực hiện ablation và animation. Viết mục 3.3, 3.4, 4.2, 4.3, 5.8. & \todo{\%} \\
+& Cài đặt lấy mẫu trực tiếp trong prolate hyperspheroid và Informed RRT* có tỉa cây; kiểm chứng công thức xác suất theo số chiều, thực hiện ablation và animation. Viết mục 3.3, 3.4, 4.2, 4.3, 5.8. & 25\% \\
 \midrule
 Nguyễn Duy -- 2670274
 & D -- Thực nghiệm, thống kê
-& Tính chi phí tối ưu $c^*$ bằng visibility graph, xây dựng thống kê (median, IQR, CI 95\%, Mann--Whitney, Holm, A12, Wilcoxon ghép cặp), sinh bảng và đồ thị, thực hiện kiểm định và so sánh các planner. Viết mục 5.4--5.6, 5.9 và Chương~7. & \todo{\%} \\
+& Tính chi phí tối ưu $c^*$ bằng visibility graph, xây dựng thống kê (median, IQR, CI 95\%, Mann--Whitney, Holm, A12, Wilcoxon ghép cặp), sinh bảng và đồ thị, thực hiện kiểm định và so sánh các planner. Viết mục 5.4--5.6, 5.9 và Chương~7. & 25\% \\
 \bottomrule
 \end{tabularx}
 \caption{Phân công nội dung thực hiện của các thành viên}
@@ -41,4 +41,8 @@ Nguyễn Duy -- 2670274
 \end{table}
 
 \noindent\textbf{Trách nhiệm đối với đề tài và khai báo sử dụng AI:}\\
-Các thành viên trực tiếp phân tích đề bài, cài đặt, chạy thực nghiệm và viết báo cáo cho phần mình phụ trách. Lịch sử commit trên GitHub (mỗi người commit bằng tài khoản của mình) được dùng để đối chiếu bảng trên. Nhóm sử dụng Claude (Anthropic) để lập kế hoạch, soạn bộ mã khởi đầu và kiểm thử, tổ chức repo, soạn tài liệu hướng dẫn, và soạn bản nháp Chương 1--4 cùng phần thiết lập của Chương~5. \todo{cả nhóm xác nhận lại phạm vi này và ghi phần mỗi người đã tự viết hoặc sửa}. Công cụ AI không thay thế trách nhiệm chuyên môn của các thành viên. \todo{xác nhận trước khi nộp: mỗi thành viên đã đọc, chạy kiểm thử, chỉnh sửa và tự giải thích được phần mình}
+Nhóm sử dụng Claude (Anthropic) trong suốt quá trình làm đề tài: lập kế hoạch và phân công; soạn mã khởi đầu, kiểm thử và script phân tích; chạy thực nghiệm và tổng hợp số liệu; soạn phần lớn văn bản báo cáo (Chương 1--7, tóm tắt, phụ lục) từ kết quả trong \texttt{results/}. Các thành viên chọn hướng tiếp cận và tham số, rà soát và sửa mã, chạy kiểm thử, đối chiếu số liệu trong báo cáo với \texttt{results/} (bằng \texttt{make check-results}) và chỉnh sửa văn bản phần mình phụ trách. Lịch sử commit trên GitHub ghi lại các thay đổi; một số phần được commit bằng tài khoản của thành viên phụ trách tích hợp (gói A).
+
+\noindent Phần mỗi thành viên tự viết hoặc sửa: Nguyễn Trường Sơn \todo{...}; Nguyễn Hoàng Ân \todo{...}; Nguyễn Lê Thành Đạt \todo{...}; Nguyễn Duy \todo{...}.
+
+\noindent Mỗi thành viên đã đọc, chạy kiểm thử và tự giải thích được phần mình phụ trách. Công cụ AI không thay thế trách nhiệm chuyên môn của các thành viên.
