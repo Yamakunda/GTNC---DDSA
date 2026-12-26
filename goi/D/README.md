@@ -55,5 +55,5 @@ python -m ipp.analysis.make_figures results/main          # D4, sáng ngày 4
 | Việc | Trạng thái |
 |---|---|
 | c\*, thống kê, sinh đồ thị | Có mã và test |
-| D4. Bảng, đồ thị, kiểm định từ `results/main` | Chờ A3 |
-| Viết báo cáo: 5.4–5.6, 5.9, Chương 7 | Chờ bản chốt |
+| D4. Bảng, đồ thị, kiểm định từ `results/main` | Đã có từ bản chốt 24/12, gói A chạy; còn đối chiếu lại số với `results/` |
+| Viết báo cáo: 5.4–5.6, 5.9, Chương 7 | Có bản nháp do gói A soạn 24/12, đã chỉnh 5.4, 5.5 và phần Hạn chế |

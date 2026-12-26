@@ -144,17 +144,17 @@ P3, $d=4$ & 4 & 1 & 0{,}9602 & 1{,}20 & Số chiều tăng, $c^*$ giữ nguyên 
 
 \begin{figure}[H]\centering
 \hinh{time_first_box.pdf}
-\caption{Thời gian tới lời giải đầu ở 9 bài toán}
+\caption[Thời gian tới lời giải đầu ở 9 bài toán]{Thời gian tới lời giải đầu ở 9 bài toán. Planner tối ưu của OMPL chỉ được hỏi lời giải sau mỗi bước 5~ms, nên thời gian của chúng bị làm tròn lên theo bước này; RRT-Connect dừng ngay khi có lời giải nên không bị ảnh hưởng}
 \label{fig:t_first}
 \end{figure}
 
 \begin{figure}[H]\centering
 \hinh{time_first_vs_w.pdf}
-\caption{Thời gian tới lời giải đầu ở P2 theo độ rộng hành lang $w$}
+\caption{Thời gian tới lời giải đầu ở P2 theo độ rộng hành lang $w$. Bước 5~ms của OMPL ảnh hưởng như ở Hình~\ref{fig:t_first}}
 \label{fig:t_first_w}
 \end{figure}
 
-Đường cost--time của 8 bài toán còn lại ở cùng thư mục \texttt{figures/main/} và có cùng xu hướng.
+Đường cost--time của 8 bài toán còn lại ở cùng thư mục \texttt{figures/main/}. Informed RRT* tự cài có gap thấp hơn RRT* ở cả 8 bài toán đó, nhưng hai điểm khác với $d=4$: ở các bài toán 2D mức chênh nhỏ hơn nhiều (0,08--0,39 điểm phần trăm, so với 6,16 ở $d=4$), và ở P3 với $d=3$ bản OMPL có gap thấp hơn bản tự cài (0,62\% so với 0,71\%, Bảng~\ref{tab:gap}).
 
 \section{Kiểm định thống kê}
 \label{sec:kiem_dinh}
@@ -163,10 +163,11 @@ P3, $d=4$ & 4 & 1 & 0{,}9602 & 1{,}20 & Số chiều tăng, $c^*$ giữ nguyên 
   \item \textbf{Xử lý:} với mỗi bài toán, so 10 cặp planner bằng kiểm định Mann--Whitney U hai phía~\cite{mannwhitney1947} trên chi phí cuối và thời gian tới lời giải đầu. Giá trị $p$ của 10 cặp được hiệu chỉnh Holm~\cite{holm1979} ở mức 0,05. Độ lớn khác biệt đo bằng $A_{12}$~\cite{vargha2000}.
   \item \textbf{Cặp RRT* và Informed RRT* tự cài:} cùng seed thì hai planner chạy giống hệt nhau tới lời giải đầu. Vì vậy nhóm không kiểm định thời gian tới lời giải đầu của cặp này (Holm còn 9 cặp), và với chi phí cuối thì làm thêm Wilcoxon signed-rank ghép cặp theo seed. Kết luận chính vẫn theo Mann--Whitney; phép ghép cặp chỉ để đối chiếu.
   \item \textbf{Cơ sở lý thuyết:} Mann--Whitney chỉ dùng thứ hạng, nên không cần giả thiết phân phối chuẩn và xử lý được lần chạy chưa giải (xếp cuối). $A_{12}$ là xác suất một lần chạy của planner thứ nhất có giá trị lớn hơn planner thứ hai, cộng một nửa xác suất bằng nhau; 0,5 nghĩa là không khác biệt.
-  \item \textbf{Kết quả:} 9 bài toán $\times$ 10 cặp cho 90 phép so chi phí cuối và 90 phép so thời gian tới lời giải đầu (81 phép, vì bỏ cặp RRT* và Informed RRT* tự cài). Sau hiệu chỉnh Holm, 79/90 phép so chi phí và 54/81 phép so thời gian có ý nghĩa.
+  \item \textbf{Kết quả:} với 9 bài toán, có 90 phép so chi phí cuối (10 cặp mỗi bài toán) và 81 phép so thời gian tới lời giải đầu (9 cặp, vì bỏ cặp RRT* và Informed RRT* tự cài). Sau hiệu chỉnh Holm, 79/90 phép so chi phí và 54/81 phép so thời gian có ý nghĩa.
   \begin{itemize}
     \item \textbf{Informed RRT* so với RRT* (tự cài):} Informed RRT* có chi phí cuối thấp hơn có ý nghĩa ở cả 9/9 bài toán. Ở P1 và P3, $p_{Holm}\le 8{,}7\cdot10^{-17}$ và $A_{12}\le0{,}005$, tức gần như mọi lần chạy của Informed RRT* tốt hơn mọi lần chạy của RRT*. Ở P2 khác biệt nhỏ hơn: $A_{12}$ từ 0,10 (bẫy chữ U) tới 0,28 (hành lang $w=0{,}01$, $p_{Holm}=5{,}4\cdot10^{-4}$). Wilcoxon ghép cặp theo seed cho cùng kết luận ở cả 9 bài toán ($p_{Holm}\le1{,}3\cdot10^{-8}$).
     \item \textbf{Bản tự cài so với OMPL:} bản tự cài tốt hơn có ý nghĩa ở 6/9 bài toán: P1 seed 100 ($A_{12}=0{,}06$), bẫy chữ U ($0{,}21$), ba hành lang ($0{,}25$--$0{,}33$) và P3 với $d=4$ ($p_{Holm}=7{,}2\cdot10^{-5}$, $A_{12}=0{,}26$). Hai bản không khác có ý nghĩa ở P1 seed 101 ($p_{Holm}=0{,}052$) và $d=2$ ($p_{Holm}=0{,}77$). Bản OMPL tốt hơn ở $d=3$ ($p_{Holm}=0{,}041$, $A_{12}=0{,}63$).
+    \item \textbf{Informed RRT* (OMPL) so với RRT* tự cài:} bản OMPL tốt hơn có ý nghĩa ở P1 và P3, nhưng không khác có ý nghĩa ở cả bốn bài toán P2 (gap median 0,43--0,72\% so với 0,41--0,75\%). Kết quả này khớp với nhận xét ở mục~\ref{sec:ket_qua}: ở P2, tập informed giúp ít nhất.
     \item \textbf{BIT*:} cả hai bản Informed RRT* tốt hơn BIT* ở mọi bài toán, trừ bản OMPL ở bẫy chữ U ($p_{Holm}=0{,}65$). BIT* tốt hơn RRT* ở hai bản đồ P1, kém RRT* ở ba hành lang, và không khác RRT* có ý nghĩa ở bẫy chữ U và ở cả ba bài toán P3 ($p_{Holm}$ từ 0,051 tới 0,89).
     \item \textbf{Thời gian tới lời giải đầu:} RRT-Connect nhanh nhất có ý nghĩa ở 7/9 bài toán (trừ hai hành lang hẹp nhất). Ở P3, planner tự cài có thời gian ngắn hơn planner OMPL có ý nghĩa ($A_{12}$ 0,04--0,18 khi so với Informed RRT* (OMPL)). Kết quả này không dùng để kết luận, vì planner OMPL chỉ được hỏi lời giải sau mỗi bước 5~ms (median 5,04--5,08~ms đúng bằng bước đầu tiên), còn planner tự cài được đo từng vòng.
   \end{itemize}
