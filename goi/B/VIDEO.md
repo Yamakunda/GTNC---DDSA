@@ -26,9 +26,8 @@ make anim               # video/rrt_clutter.mp4
 - **Vì sao rewire không tạo chu trình?** Tổ tiên của x_new có chi phí không lớn hơn cost(x_new), nên không bao giờ thỏa điều kiện đổi cha.
 - **Mỗi vòng kiểm tra bao nhiêu cạnh?** Tối đa số láng giềng cộng 1. ChooseParent chỉ thử đỉnh rẻ hơn x_new, Rewire chỉ thử đỉnh đắt hơn, nên không cạnh nào bị kiểm tra hai lần.
 - **Rewire phải cập nhật cả cây con, sao vẫn nói O(N log N)?** Cận đó chưa gồm phần này. Đo thật thì trung bình mỗi vòng chỉ cập nhật vài đỉnh.
-- **Vì sao lá 64 điểm?** Đo thấy nhanh hơn lá 16 từ 19 tới 32%, lá to hơn nữa thì gần như không lợi thêm.
-- **Kd-tree có luôn nhanh hơn không?** Không. Dưới khoảng 2.400 vòng (d = 2) hoặc 5.100 vòng (d = 4), brute force bằng NumPy nhanh hơn.
-- **Brute force d = 4 sao dốc hơn 2?** Do NumPy phải cấp phát lại mảng tạm lớn ở mỗi truy vấn, không phải do thuật toán.
+- **Vì sao lá 64 điểm?** Đo thấy nhanh hơn lá 16 từ 16 tới 30%, lá to hơn nữa thì gần như không lợi thêm.
+- **Kd-tree có luôn nhanh hơn không?** Không. Dưới khoảng 1.100 vòng (d = 2) hoặc 2.000 vòng (d = 4), brute force bằng NumPy nhanh hơn.
 
 ## Nếu có sự cố
 
