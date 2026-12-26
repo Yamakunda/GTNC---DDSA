@@ -18,3 +18,4 @@ report/*.bbl
 report/*.blg
 report/*.pdf
 .DS_Store
+CLAUDE.md

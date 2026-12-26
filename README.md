@@ -172,7 +172,6 @@ Tham số đã chốt và lý do nằm ở mục "Quyết định đã chốt" t
 ├── report/                     # báo cáo XeLaTeX, xem report/README.md
 ├── .github/                    # CI và mẫu pull request
 ├── Makefile  pyproject.toml
-├── CLAUDE.md                   # ngữ cảnh cho Claude Code
 └── CONTRIBUTING.md             # quy ước làm việc của nhóm
 ```
 

@@ -13,6 +13,7 @@ Nhóm cài đặt RRT* và Informed RRT* bằng Python (kd-tree, lấy mẫu tr�
 \begin{itemize}
   \item Cài đặt bằng Python nên hằng số lớn; thời gian tuyệt đối không so trực tiếp được với C++.
   \item Robot là điểm, vật cản là hộp trục song song, chi phí là độ dài $L_2$, không có ràng buộc động lực học.
+  \item Chất lượng đường đi chỉ đo bằng độ dài; nhóm chưa đo khoảng cách an toàn tới vật cản (clearance) và độ trơn. Bộ chạy không lưu đường đi, nên không tính lại được hai đại lượng này từ bản kết quả đã chốt. Vì mục tiêu là độ dài và đường được phép chạm mặt hộp, đường tối ưu ở cả 9 bài toán đều chạm vật cản, tức clearance bằng 0. Muốn có đường an toàn hơn thì phải đổi hàm chi phí.
   \item Mỗi lần chạy có seed riêng, nhưng ngân sách tính bằng giây nên chạy lại cùng seed vẫn cho số vòng lặp khác, kể cả với planner của OMPL.
   \item Các bài toán do nhóm cài chỉ có tối đa 4 chiều. Thí nghiệm Panda 7 bậc tự do (mục~\ref{sec:vamp}) dùng planner của VAMP, không phải bản cài của nhóm, và chỉ 10 bài toán mỗi bộ.
 \end{itemize}

@@ -43,6 +43,12 @@ Nguyễn Duy -- 2670274
 \noindent\textbf{Trách nhiệm đối với đề tài và khai báo sử dụng AI:}\\
 Nhóm sử dụng Claude (Anthropic) trong suốt quá trình làm đề tài: lập kế hoạch và phân công; soạn mã khởi đầu, kiểm thử và script phân tích; chạy thực nghiệm và tổng hợp số liệu; soạn phần lớn văn bản báo cáo (Chương 1--7, tóm tắt, phụ lục) từ kết quả trong \texttt{results/}. Các thành viên chọn hướng tiếp cận và tham số, rà soát và sửa mã, chạy kiểm thử, đối chiếu số liệu trong báo cáo với \texttt{results/} (bằng \texttt{make check-results}) và chỉnh sửa văn bản phần mình phụ trách. Lịch sử commit trên GitHub ghi lại các thay đổi; một số phần được commit bằng tài khoản của thành viên phụ trách tích hợp (gói A).
 
-\noindent Phần mỗi thành viên tự viết hoặc sửa: Nguyễn Trường Sơn \todo{...}; Nguyễn Hoàng Ân rà soát toàn bộ phần RRT* và kd-tree do Claude soạn (mã, kiểm thử và các mục 3.1, 3.2, 3.5, 4.1, 4.4, 5.7); Nguyễn Lê Thành Đạt \todo{...}; Nguyễn Duy \todo{...}.
+\noindent Phần mỗi thành viên phụ trách viết hoặc sửa, có Claude hỗ trợ:
+\begin{itemize}
+    \item \textbf{Nguyễn Trường Sơn:} phụ trách bộ mã khởi đầu, phần đo bộ nhớ đỉnh, bước kiểm tra và chốt kết quả (\texttt{make check-results}, \texttt{make manifest}) và thí nghiệm VAMP; chạy lại thực nghiệm chính, scaling và PHS trên cùng một máy; cập nhật số liệu trong báo cáo, các mục 5.1--5.3, Chương~6 và tóm tắt; tích hợp phần của các gói.
+    \item \textbf{Nguyễn Hoàng Ân:} rà soát toàn bộ phần RRT* và kd-tree do Claude soạn: mã (sửa lỗi đệ quy không dừng khi dựng lại kd-tree, đổi cỡ lá sang 64, xử lý trường hợp điểm đầu trùng điểm đích trong RRT*), kiểm thử, thí nghiệm tắt từng bước của RRT* và đo scaling; các mục 3.1, 3.2, 3.5, 4.1, 4.4, 5.7.
+    \item \textbf{Nguyễn Lê Thành Đạt:} sửa bước lấy mẫu PHS khi tập informed suy biến, đổi tiêu chuẩn tỉa cây của Informed RRT* theo Gammell et al.\ (2018), bổ sung kiểm thử; thêm các biến thể ablation, kiểm định theo mốc định trước và kiểm định ghép cặp; các mục 3.3, 4.2, 4.3, 5.8.
+    \item \textbf{Nguyễn Duy:} chọn và duyệt các thay đổi của phần thống kê và đồ thị do Claude soạn (cách tính lần chạy chưa giải, IQR, kiểm định ghép cặp, hình theo số lần kiểm tra cạnh, kiểm thử); rà soát các mục 5.4--5.6, 5.9 và Chương~7 do Duy và Claude soạn.
+\end{itemize}
 
 \noindent Mỗi thành viên đã đọc, chạy kiểm thử và tự giải thích được phần mình phụ trách. Công cụ AI không thay thế trách nhiệm chuyên môn của các thành viên.
